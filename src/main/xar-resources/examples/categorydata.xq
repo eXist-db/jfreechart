@@ -1,16 +1,14 @@
 (:
  : SPDX-FileCopyrightText: 2009 The eXist-db Project
  : SPDX-License-Identifier: LGPL-2.1-or-later
+ :
+ : A bar chart with only a few options.
  :)
-(: 
-    Example code for jfreechart module 
-    Load the data files into /db
-    
-    $Id$ 
-:)
 import module namespace  jfreechart = "http://exist-db.org/xquery/jfreechart";
+import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config := <configuration>
+    <imageType>{request:get-parameter("imageType", "png")}</imageType>
     <orientation>Horizontal</orientation>
     <height>500</height>
     <width>500</width>

@@ -10,29 +10,70 @@ import org.exist.xquery.XPathException;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.CategoryLabelPositions;
+import org.jfree.chart.axis.CyclicNumberAxis;
 import org.jfree.chart.axis.DateAxis;
 import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.axis.SubCategoryAxis;
 import org.jfree.chart.axis.SymbolAxis;
+import org.jfree.chart.axis.ValueAxis;
 import org.jfree.chart.labels.CategoryItemLabelGenerator;
 import org.jfree.chart.labels.StandardCategoryToolTipGenerator;
 import org.jfree.chart.labels.StandardPieSectionLabelGenerator;
 import org.jfree.chart.plot.CategoryPlot;
+import org.jfree.chart.plot.FastScatterPlot;
 import org.jfree.chart.plot.MultiplePiePlot;
 import org.jfree.chart.plot.PiePlot;
+import org.jfree.chart.plot.Plot;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.plot.PolarPlot;
 import org.jfree.chart.plot.SpiderWebPlot;
 import org.jfree.chart.plot.XYPlot;
+import org.jfree.chart.plot.flow.FlowPlot;
+import org.jfree.chart.renderer.AbstractRenderer;
 import org.jfree.chart.renderer.category.CategoryItemRenderer;
+import org.jfree.chart.renderer.category.CategoryStepRenderer;
+import org.jfree.chart.renderer.category.GroupedStackedBarRenderer;
+import org.jfree.chart.renderer.category.IntervalBarRenderer;
+import org.jfree.chart.renderer.category.LayeredBarRenderer;
+import org.jfree.chart.renderer.category.LevelRenderer;
 import org.jfree.chart.renderer.category.LineAndShapeRenderer;
+import org.jfree.chart.renderer.category.MinMaxCategoryRenderer;
+import org.jfree.chart.renderer.category.ScatterRenderer;
+import org.jfree.chart.renderer.category.StatisticalBarRenderer;
+import org.jfree.chart.renderer.category.StatisticalLineAndShapeRenderer;
+import org.jfree.chart.renderer.xy.CandlestickRenderer;
+import org.jfree.chart.renderer.xy.ClusteredXYBarRenderer;
+import org.jfree.chart.renderer.xy.CyclicXYItemRenderer;
+import org.jfree.chart.renderer.xy.DeviationRenderer;
+import org.jfree.chart.renderer.xy.DeviationStepRenderer;
+import org.jfree.chart.renderer.xy.SamplingXYLineRenderer;
+import org.jfree.chart.renderer.xy.StackedXYBarRenderer;
+import org.jfree.chart.renderer.xy.VectorRenderer;
 import org.jfree.chart.renderer.xy.XYBarRenderer;
+import org.jfree.chart.renderer.xy.XYBezierRenderer;
+import org.jfree.chart.renderer.xy.XYBoxAndWhiskerRenderer;
+import org.jfree.chart.renderer.xy.XYDifferenceRenderer;
 import org.jfree.chart.renderer.xy.XYDotRenderer;
+import org.jfree.chart.renderer.xy.XYErrorRenderer;
 import org.jfree.chart.renderer.xy.XYItemRenderer;
+import org.jfree.chart.renderer.xy.XYSplineRenderer;
 import org.jfree.chart.title.LegendTitle;
 import org.jfree.chart.title.TextTitle;
 import org.jfree.chart.ui.RectangleEdge;
 import org.jfree.data.category.CategoryDataset;
+import org.jfree.data.category.IntervalCategoryDataset;
+import org.jfree.data.flow.FlowDataset;
 import org.jfree.data.general.PieDataset;
+import org.jfree.data.general.ValueDataset;
+import org.jfree.data.statistics.BoxAndWhiskerCategoryDataset;
+import org.jfree.data.statistics.BoxAndWhiskerXYDataset;
 import org.jfree.data.xy.IntervalXYDataset;
+import org.jfree.data.xy.OHLCDataset;
+import org.jfree.data.xy.DefaultTableXYDataset;
+import org.jfree.data.xy.TableXYDataset;
+import org.jfree.data.xy.WindDataset;
 import org.jfree.data.xy.XYDataset;
+import org.jfree.data.xy.XYSeriesCollection;
 import org.jfree.data.xy.XYZDataset;
 
 import javax.xml.stream.XMLStreamException;
@@ -45,6 +86,8 @@ import java.text.DecimalFormat;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.StringTokenizer;
 
 /**
@@ -61,13 +104,32 @@ public class JFreeChartFactory {
     /**
      * Description of the supported chart types.
      */
-    static final String CHART_TYPES = "CategoryDataset: AreaChart BarChart LineChart " +
-            "MultiplePieChart MultiplePieChart3D SpiderWebChart StackedAreaChart StackedBarChart WaterfallChart. " +
+    static final String CHART_TYPES = "CategoryDataset: AreaChart BarChart CategoryStepChart GroupedStackedBarChart " +
+            "LayeredBarChart LevelChart LineChart MinMaxChart MultiplePieChart MultiplePieChart3D SpiderWebChart StackedAreaChart StackedBarChart WaterfallChart. " +
             "PieDataset: PieChart PieChart3D RingChart. " +
-            "XYDataset: ScatterPlot XYAreaChart XYBarChart XYLineChart. " +
-            "XYDataset with xs:dateTime or xs:date values for X: TimeSeriesChart. " +
-            "XYZDataset: BubbleChart. " +
+            "XYDataset: ClusteredXYBarChart CyclicXYLineChart FastScatterPlot PolarChart SamplingXYLineChart ScatterPlot " +
+            "StackedXYAreaChart StackedXYBarChart XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYLineChart " +
+            "XYSplineChart XYStepAreaChart XYStepChart. " +
+            "XYDataset with xs:dateTime or xs:date values for X: TimeSeriesBarChart TimeSeriesChart. " +
+            "XYZDataset: BubbleChart ColorScatterPlot HeatMapChart WaferMapChart. " +
+            "YIntervalDataset: DeviationChart DeviationStepChart XYErrorChart XYIntervalBarChart. " +
+            "StatisticalDataset: StatisticalBarChart StatisticalLineChart. " +
+            "IntervalDataset: IntervalBarChart. " +
+            "OHLCDataset: CandlestickChart HighLowChart. " +
+            "WindDataset: WindPlot. " +
+            "TaskDataset: GanttChart. " +
+            "HistogramDataset: Histogram. " +
+            "BoxAndWhiskerDataset: BoxAndWhiskerChart CategoryScatterPlot. " +
+            "BoxAndWhiskerXYDataset: XYBoxAndWhiskerChart. " +
+            "VectorDataset: VectorPlot. " +
+            "CombinedDataset: CombinedDomainChart CombinedRangeChart OverlayChart PieComparisonChart. " +
+            "ValueDataset: CompassChart DialChart MeterChart ThermometerChart. " +
+            "FlowDataset: FlowChart. " +
             "BarChart3D, LineChart3D and StackedBarChart3D are rendered as the chart without 3D.";
+
+    // Areas of the XYDifferenceChart where the first series is above, and below, the second one
+    private static final Color POSITIVE_COLOR = new Color(0, 160, 0, 96);
+    private static final Color NEGATIVE_COLOR = new Color(200, 0, 0, 96);
 
     /**
      * Create JFreeChart graph using the supplied parameters.
@@ -85,11 +147,19 @@ public class JFreeChartFactory {
 
         LOGGER.debug("Generating " + chartType);
 
-        // Currently four dataset types supported
+        if (CombinedChartFactory.CHART_TYPES.contains(chartType)) {
+            final JFreeChart combinedChart = CombinedChartFactory.createChart(chartType, conf, reader);
+            setCommonParameters(combinedChart, conf);
+            return combinedChart;
+        }
+
+        // Several of the other dataset types are a variant of a CategoryDataset or XYDataset
         CategoryDataset categoryDataset = null;
         PieDataset pieDataset = null;
         XYDataset xyDataset = null;
         XYZDataset xyzDataset = null;
+        ValueDataset valueDataset = null;
+        FlowDataset<String> flowDataset = null;
 
         switch (chartType) {
             case "PieChart":
@@ -98,18 +168,122 @@ public class JFreeChartFactory {
                 LOGGER.debug("Reading PieDataset");
                 pieDataset = DatasetBuilder.readPieDataset(reader);
                 break;
+            case "CyclicXYLineChart":
+            case "FastScatterPlot":
+            case "PolarChart":
+            case "SamplingXYLineChart":
             case "ScatterPlot":
             case "XYAreaChart":
             case "XYBarChart":
+            case "XYBezierChart":
             case "XYLineChart":
+            case "XYSplineChart":
+            case "XYStepAreaChart":
+            case "XYStepChart":
                 LOGGER.debug("Reading XYDataset");
                 xyDataset = DatasetBuilder.readXYDataset(reader);
+                break;
+            case "XYDifferenceChart":
+                LOGGER.debug("Reading XYDataset");
+                xyDataset = DatasetBuilder.readXYDataset(reader);
+                if (xyDataset.getSeriesCount() != 1 && xyDataset.getSeriesCount() != 2) {
+                    throw new IllegalArgumentException("The XYDifferenceChart needs one or two <Series>, but found " + xyDataset.getSeriesCount() + ".");
+                }
+                break;
+            case "ClusteredXYBarChart":
+                LOGGER.debug("Reading XYDataset for bars");
+                final XYSeriesCollection barDataset = (XYSeriesCollection) DatasetBuilder.readXYDataset(reader);
+                barDataset.setIntervalWidth(IntervalFactory.getBarWidth(barDataset));
+                xyDataset = barDataset;
+                break;
+            case "TimeSeriesBarChart":
+                LOGGER.debug("Reading XYDataset with dates for bars");
+                final XYSeriesCollection timeDataset = (XYSeriesCollection) DatasetBuilder.readTimeSeriesDataset(reader, conf.getTimeZone());
+                timeDataset.setIntervalWidth(IntervalFactory.getBarWidth(timeDataset));
+                xyDataset = timeDataset;
+                break;
+            case "StackedXYBarChart":
+                LOGGER.debug("Reading XYDataset for stacked bars");
+                final DefaultTableXYDataset tableDataset = DatasetBuilder.readTableXYDataset(reader);
+                tableDataset.setIntervalWidth(IntervalFactory.getBarWidth(tableDataset));
+                xyDataset = tableDataset;
+                break;
+            case "VectorPlot":
+                LOGGER.debug("Reading VectorDataset");
+                xyDataset = DatasetBuilder.readVectorDataset(reader);
+                break;
+            case "XYBoxAndWhiskerChart":
+                LOGGER.debug("Reading BoxAndWhiskerXYDataset");
+                xyDataset = DatasetBuilder.readBoxAndWhiskerXYDataset(reader, conf.getTimeZone());
+                break;
+            case "CategoryScatterPlot":
+                LOGGER.debug("Reading BoxAndWhiskerDataset, for the values");
+                categoryDataset = DatasetBuilder.readMultiValueDataset(reader);
+                break;
+            case "GroupedStackedBarChart":
+                LOGGER.debug("Reading CategoryDataset with groups");
+                categoryDataset = DatasetBuilder.readGroupedCategoryDataset(reader);
+                break;
+            case "StackedXYAreaChart":
+                LOGGER.debug("Reading XYDataset for stacked values");
+                xyDataset = DatasetBuilder.readTableXYDataset(reader);
+                break;
+            case "StatisticalBarChart":
+            case "StatisticalLineChart":
+                LOGGER.debug("Reading StatisticalDataset");
+                categoryDataset = DatasetBuilder.readStatisticalDataset(reader);
+                break;
+            case "IntervalBarChart":
+                LOGGER.debug("Reading IntervalDataset");
+                categoryDataset = DatasetBuilder.readIntervalDataset(reader);
+                break;
+            case "DeviationChart":
+            case "DeviationStepChart":
+            case "XYErrorChart":
+            case "XYIntervalBarChart":
+                LOGGER.debug("Reading YIntervalDataset");
+                xyDataset = DatasetBuilder.readYIntervalDataset(reader);
+                break;
+            case "CandlestickChart":
+            case "HighLowChart":
+                LOGGER.debug("Reading OHLCDataset");
+                xyDataset = DatasetBuilder.readOHLCDataset(reader, conf.getTimeZone());
+                break;
+            case "WindPlot":
+                LOGGER.debug("Reading WindDataset");
+                xyDataset = DatasetBuilder.readWindDataset(reader, conf.getTimeZone());
+                break;
+            case "Histogram":
+                LOGGER.debug("Reading HistogramDataset");
+                xyDataset = DatasetBuilder.readHistogramDataset(reader, conf.getHistogramBins());
+                break;
+            case "GanttChart":
+                LOGGER.debug("Reading TaskDataset");
+                categoryDataset = DatasetBuilder.readTaskDataset(reader, conf.getTimeZone());
+                break;
+            case "BoxAndWhiskerChart":
+                LOGGER.debug("Reading BoxAndWhiskerDataset");
+                categoryDataset = DatasetBuilder.readBoxAndWhiskerDataset(reader);
+                break;
+            case "CompassChart":
+            case "DialChart":
+            case "MeterChart":
+            case "ThermometerChart":
+                LOGGER.debug("Reading ValueDataset");
+                valueDataset = DatasetBuilder.readValueDataset(reader);
+                break;
+            case "FlowChart":
+                LOGGER.debug("Reading FlowDataset");
+                flowDataset = DatasetBuilder.readFlowDataset(reader);
                 break;
             case "TimeSeriesChart":
                 LOGGER.debug("Reading XYDataset with dates");
                 xyDataset = DatasetBuilder.readTimeSeriesDataset(reader, conf.getTimeZone());
                 break;
             case "BubbleChart":
+            case "ColorScatterPlot":
+            case "HeatMapChart":
+            case "WaferMapChart":
                 LOGGER.debug("Reading XYZDataset");
                 xyzDataset = DatasetBuilder.readXYZDataset(reader);
                 break;
@@ -118,6 +292,10 @@ public class JFreeChartFactory {
             case "BarChart3D":
             case "LineChart":
             case "LineChart3D":
+            case "CategoryStepChart":
+            case "LayeredBarChart":
+            case "LevelChart":
+            case "MinMaxChart":
             case "MultiplePieChart":
             case "MultiplePieChart3D":
             case "SpiderWebChart":
@@ -292,7 +470,359 @@ public class JFreeChartFactory {
                         conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
                 setPlotAndNumberAxisParameters(chart, conf);
                 break;
+            case "StackedXYAreaChart":
+                chart = ChartFactory.createStackedXYAreaChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), (TableXYDataset) xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
 
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "XYStepChart":
+                chart = ChartFactory.createXYStepChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                // JFreeChart uses dates on the domain axis, and whole numbers on the range axis
+                chart.getXYPlot().setDomainAxis(createNumberAxis(chart.getXYPlot().getDomainAxis()));
+                chart.getXYPlot().getRangeAxis().setStandardTickUnits(NumberAxis.createStandardTickUnits());
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "XYStepAreaChart":
+                chart = ChartFactory.createXYStepAreaChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "XYSplineChart":
+                chart = ChartFactory.createXYLineChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getXYPlot().setRenderer(new XYSplineRenderer());
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "XYDifferenceChart":
+                chart = ChartFactory.createXYLineChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getXYPlot().setRenderer(new XYDifferenceRenderer(POSITIVE_COLOR, NEGATIVE_COLOR, false));
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "DeviationChart":
+                chart = ChartFactory.createXYLineChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getXYPlot().setRenderer(new DeviationRenderer(true, false));
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                setDeviationColors(chart);
+                break;
+            case "Histogram":
+                chart = ChartFactory.createHistogram(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), (IntervalXYDataset) xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "CandlestickChart":
+                chart = ChartFactory.createCandlestickChart(
+                        conf.getTitle(), conf.getTimeAxisLabel(), conf.getValueAxisLabel(), (OHLCDataset) xyDataset,
+                        conf.isGenerateLegend());
+                // the bars cannot be drawn when there are no volumes
+                ((CandlestickRenderer) chart.getXYPlot().getRenderer()).setDrawVolume(hasVolume((OHLCDataset) xyDataset));
+
+                setTimeSeriesParameters(chart, conf);
+                break;
+            case "HighLowChart":
+                chart = ChartFactory.createHighLowChart(
+                        conf.getTitle(), conf.getTimeAxisLabel(), conf.getValueAxisLabel(), (OHLCDataset) xyDataset,
+                        conf.isGenerateLegend());
+
+                setTimeSeriesParameters(chart, conf);
+                break;
+            case "WindPlot":
+                chart = ChartFactory.createWindPlot(
+                        conf.getTitle(), conf.getTimeAxisLabel(), conf.getValueAxisLabel(), (WindDataset) xyDataset,
+                        conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+
+                setTimeSeriesParameters(chart, conf);
+                break;
+            case "PolarChart":
+                chart = ChartFactory.createPolarChart(
+                        conf.getTitle(), xyDataset,
+                        conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+
+                setPolarParameters(chart, conf);
+                break;
+            case "GanttChart":
+                // time always runs from left to right, regardless of the orientation
+                chart = ChartFactory.createGanttChart(
+                        conf.getTitle(), conf.getCategoryAxisLabel(), conf.getTimeAxisLabel(), (IntervalCategoryDataset) categoryDataset,
+                        conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+
+                setCategoryChartParameters(chart, conf);
+                setTimeAxisParameters((DateAxis) chart.getCategoryPlot().getRangeAxis(), conf);
+                break;
+            case "BoxAndWhiskerChart":
+                chart = ChartFactory.createBoxAndWhiskerChart(
+                        conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), (BoxAndWhiskerCategoryDataset) categoryDataset,
+                        conf.isGenerateLegend());
+                chart.getCategoryPlot().setOrientation(conf.getOrientation());
+
+                setCategoryChartParameters(chart, conf);
+                break;
+            case "DialChart":
+                chart = createChart(GaugeFactory.createDialPlot(valueDataset, conf), conf);
+                break;
+            case "MeterChart":
+                chart = createChart(GaugeFactory.createMeterPlot(valueDataset, conf), conf);
+                break;
+            case "ThermometerChart":
+                chart = createChart(GaugeFactory.createThermometerPlot(valueDataset, conf), conf);
+                break;
+            case "CompassChart":
+                chart = createChart(GaugeFactory.createCompassPlot(valueDataset, conf), conf);
+                break;
+            case "StatisticalBarChart":
+                chart = ChartFactory.createBarChart(
+                        conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getCategoryPlot().setRenderer(new StatisticalBarRenderer());
+                ChartFactory.getChartTheme().apply(chart);
+
+                setCategoryChartParameters(chart, conf);
+                break;
+            case "StatisticalLineChart":
+                chart = ChartFactory.createLineChart(
+                        conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getCategoryPlot().setRenderer(new StatisticalLineAndShapeRenderer(true, true));
+                ChartFactory.getChartTheme().apply(chart);
+
+                setCategoryChartParameters(chart, conf);
+                break;
+            case "IntervalBarChart":
+                chart = ChartFactory.createBarChart(
+                        conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getCategoryPlot().setRenderer(new IntervalBarRenderer());
+                ChartFactory.getChartTheme().apply(chart);
+
+                setCategoryChartParameters(chart, conf);
+                break;
+            case "XYErrorChart":
+                chart = ChartFactory.createScatterPlot(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                final XYErrorRenderer errorRenderer = new XYErrorRenderer();
+                errorRenderer.setDrawXError(false);
+                chart.getXYPlot().setRenderer(errorRenderer);
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "XYIntervalBarChart":
+                chart = ChartFactory.createXYBarChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), false,
+                        conf.getRangeAxisLabel(), IntervalFactory.addWidth((IntervalXYDataset) xyDataset),
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                ((XYBarRenderer) chart.getXYPlot().getRenderer()).setUseYInterval(true);
+                // calculate the range again, with the intervals
+                chart.getXYPlot().getRangeAxis().configure();
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "HeatMapChart":
+            case "ColorScatterPlot":
+                // the usual legend shows the series, these charts need the colors
+                chart = ChartFactory.createScatterPlot(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyzDataset,
+                        conf.getOrientation(), false, conf.isGenerateTooltips(), conf.isGenerateUrls());
+                final ColorMap colorMap = new ColorMap(xyzDataset, conf);
+                final XYPlot colorPlot = chart.getXYPlot();
+                if ("HeatMapChart".equals(chartType)) {
+                    colorPlot.setRenderer(colorMap.createBlockRenderer());
+                    for (final ValueAxis axis : List.of(colorPlot.getDomainAxis(), colorPlot.getRangeAxis())) {
+                        axis.setLowerMargin(0);
+                        axis.setUpperMargin(0);
+                    }
+                } else {
+                    colorPlot.setRenderer(colorMap.createShapeRenderer());
+                }
+                if (conf.isGenerateLegend()) {
+                    chart.addSubtitle(colorMap.createLegend(conf.getValueAxisLabel(), colorPlot.getRangeAxis()));
+                }
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "MinMaxChart":
+                chart = ChartFactory.createBarChart(
+                        conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                final MinMaxCategoryRenderer minMaxRenderer = new MinMaxCategoryRenderer();
+                minMaxRenderer.setDrawLines(false);
+                chart.getCategoryPlot().setRenderer(minMaxRenderer);
+                ChartFactory.getChartTheme().apply(chart);
+
+                setCategoryChartParameters(chart, conf);
+                break;
+            case "LayeredBarChart":
+                chart = ChartFactory.createBarChart(
+                        conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getCategoryPlot().setRenderer(createLayeredBarRenderer(categoryDataset.getRowCount()));
+                ChartFactory.getChartTheme().apply(chart);
+
+                setCategoryChartParameters(chart, conf);
+                break;
+            case "LevelChart":
+                chart = ChartFactory.createBarChart(
+                        conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getCategoryPlot().setRenderer(new LevelRenderer());
+                ChartFactory.getChartTheme().apply(chart);
+
+                setCategoryChartParameters(chart, conf);
+                break;
+            case "CategoryStepChart":
+                chart = ChartFactory.createLineChart(
+                        conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getCategoryPlot().setRenderer(new CategoryStepRenderer(true));
+                ChartFactory.getChartTheme().apply(chart);
+
+                setCategoryChartParameters(chart, conf);
+                break;
+            case "CategoryScatterPlot":
+                chart = ChartFactory.createLineChart(
+                        conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getCategoryPlot().setRenderer(new ScatterRenderer());
+                ChartFactory.getChartTheme().apply(chart);
+
+                setCategoryChartParameters(chart, conf);
+                break;
+            case "GroupedStackedBarChart":
+                chart = ChartFactory.createStackedBarChart(
+                        conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                final GroupedCategoryDataset groupedDataset = (GroupedCategoryDataset) categoryDataset;
+                final GroupedStackedBarRenderer groupedRenderer = new GroupedStackedBarRenderer();
+                groupedRenderer.setSeriesToGroupMap(groupedDataset.createGroupMap());
+                chart.getCategoryPlot().setRenderer(groupedRenderer);
+                final SubCategoryAxis groupAxis = new SubCategoryAxis(conf.getCategoryAxisLabel());
+                groupedDataset.getGroups().forEach(groupAxis::addSubCategory);
+                chart.getCategoryPlot().setDomainAxis(groupAxis);
+                ChartFactory.getChartTheme().apply(chart);
+
+                setCategoryChartParameters(chart, conf);
+                break;
+            case "XYBezierChart":
+                chart = ChartFactory.createXYLineChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getXYPlot().setRenderer(new XYBezierRenderer());
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "SamplingXYLineChart":
+                chart = ChartFactory.createXYLineChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getXYPlot().setRenderer(new SamplingXYLineRenderer());
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "VectorPlot":
+                chart = ChartFactory.createXYLineChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getXYPlot().setRenderer(new VectorRenderer());
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "DeviationStepChart":
+                chart = ChartFactory.createXYLineChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getXYPlot().setRenderer(new DeviationStepRenderer(true, false));
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                setDeviationColors(chart);
+                break;
+            case "CyclicXYLineChart":
+                if (conf.getDomainCyclePeriod() == null) {
+                    throw new IllegalArgumentException("The CyclicXYLineChart needs a domainCyclePeriod in the configuration.");
+                }
+                chart = ChartFactory.createXYLineChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getXYPlot().setRenderer(new CyclicXYItemRenderer());
+                final CyclicNumberAxis cyclicAxis = new CyclicNumberAxis(conf.getDomainCyclePeriod());
+                copyAxisStyle(chart.getXYPlot().getDomainAxis(), cyclicAxis);
+                chart.getXYPlot().setDomainAxis(cyclicAxis);
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "ClusteredXYBarChart":
+                chart = ChartFactory.createXYBarChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), false,
+                        conf.getRangeAxisLabel(), (IntervalXYDataset) xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getXYPlot().setRenderer(new ClusteredXYBarRenderer());
+                ChartFactory.getChartTheme().apply(chart);
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "StackedXYBarChart":
+                chart = ChartFactory.createXYBarChart(
+                        conf.getTitle(), conf.getDomainAxisLabel(), false,
+                        conf.getRangeAxisLabel(), (IntervalXYDataset) xyDataset,
+                        conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+                chart.getXYPlot().setRenderer(new StackedXYBarRenderer());
+                ChartFactory.getChartTheme().apply(chart);
+
+                setPlotAndNumberAxisParameters(chart, conf);
+                break;
+            case "TimeSeriesBarChart":
+                chart = ChartFactory.createXYBarChart(
+                        conf.getTitle(), conf.getTimeAxisLabel(), true,
+                        conf.getValueAxisLabel(), (IntervalXYDataset) xyDataset,
+                        PlotOrientation.VERTICAL, conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+
+                setTimeSeriesParameters(chart, conf);
+                break;
+            case "XYBoxAndWhiskerChart":
+                chart = ChartFactory.createBoxAndWhiskerChart(
+                        conf.getTitle(), conf.getTimeAxisLabel(), conf.getValueAxisLabel(), (BoxAndWhiskerXYDataset) xyDataset,
+                        conf.isGenerateLegend());
+
+                setTimeSeriesParameters(chart, conf);
+                final List<Color> boxColors = getSeriesColors(conf);
+                if (!boxColors.isEmpty()) {
+                    ((XYBoxAndWhiskerRenderer) chart.getXYPlot().getRenderer()).setBoxPaint(boxColors.get(0));
+                }
+                break;
+            case "FastScatterPlot":
+                chart = createChart(createFastScatterPlot(xyDataset, conf), conf);
+                break;
+            case "WaferMapChart":
+                chart = createChart(WaferMapFactory.createWaferMapPlot(xyzDataset, conf), conf);
+                if (conf.isGenerateLegend()) {
+                    final LegendTitle waferLegend = new LegendTitle(chart.getPlot());
+                    waferLegend.setPosition(RectangleEdge.BOTTOM);
+                    chart.addSubtitle(waferLegend);
+                }
+                break;
+            case "FlowChart":
+                final FlowPlot flowPlot = new FlowPlot(flowDataset);
+                chart = createChart(flowPlot, conf);
+                final List<Color> nodeColors = getSeriesColors(conf);
+                if (!nodeColors.isEmpty()) {
+                    flowPlot.setNodeColorSwatch(nodeColors);
+                }
+                break;
 
             default:
                 // not possible, the type has been verified when reading the data
@@ -305,6 +835,128 @@ public class JFreeChartFactory {
         return chart;
     }
 
+
+    /**
+     * Create a chart for a plot that ChartFactory does not support.
+     */
+    private static JFreeChart createChart(final Plot plot, final Configuration config) {
+        final JFreeChart chart = new JFreeChart(config.getTitle(), JFreeChart.DEFAULT_TITLE_FONT, plot, false);
+        // the same as for charts that are created by the ChartFactory
+        chart.setBackgroundPaint(Color.WHITE);
+        plot.setOutlineVisible(config.isOutlineVisible());
+        plot.setOutlinePaint(config.getOutlineColor()); //null
+        if (config.getForegroundAlpha() != null) {
+            plot.setForegroundAlpha(config.getForegroundAlpha());
+        }
+        return chart;
+    }
+
+    /**
+     * Create an axis that looks the same as another one.
+     */
+    private static NumberAxis createNumberAxis(final ValueAxis axis) {
+        final NumberAxis numberAxis = new NumberAxis();
+        copyAxisStyle(axis, numberAxis);
+        return numberAxis;
+    }
+
+    private static void copyAxisStyle(final ValueAxis axis, final ValueAxis numberAxis) {
+        numberAxis.setLabel(axis.getLabel());
+        numberAxis.setLabelFont(axis.getLabelFont());
+        numberAxis.setLabelPaint(axis.getLabelPaint());
+        numberAxis.setTickLabelFont(axis.getTickLabelFont());
+        numberAxis.setTickLabelPaint(axis.getTickLabelPaint());
+    }
+
+    /**
+     * Each of the bars is narrower than the previous one, that is behind it.
+     */
+    private static LayeredBarRenderer createLayeredBarRenderer(final int seriesCount) {
+        final LayeredBarRenderer renderer = new LayeredBarRenderer();
+        for (int i = 0; i < seriesCount; i++) {
+            // JFreeChart makes the first bar 40% narrower and the last one 0%, correct this
+            final double reduction = seriesCount == 1 ? 0 : 0.4 * (seriesCount - 1 - i) / (seriesCount - 1);
+            renderer.setSeriesBarWidth(i, (1 - 0.8 * i / seriesCount) / (1 - reduction));
+        }
+        return renderer;
+    }
+
+    private static FastScatterPlot createFastScatterPlot(final XYDataset dataset, final Configuration config) {
+        int count = 0;
+        for (int series = 0; series < dataset.getSeriesCount(); series++) {
+            count += dataset.getItemCount(series);
+        }
+        final float[][] data = new float[2][count];
+        int index = 0;
+        for (int series = 0; series < dataset.getSeriesCount(); series++) {
+            for (int item = 0; item < dataset.getItemCount(series); item++) {
+                data[0][index] = (float) dataset.getXValue(series, item);
+                data[1][index] = (float) dataset.getYValue(series, item);
+                index++;
+            }
+        }
+
+        // only used for the style of the axes
+        final XYPlot example = ChartFactory.createScatterPlot(null, config.getDomainAxisLabel(), config.getRangeAxisLabel(), null).getXYPlot();
+        final NumberAxis domainAxis = createNumberAxis(example.getDomainAxis());
+        domainAxis.setAutoRangeIncludesZero(config.isDomainAutoRangeIncludesZero());
+        final NumberAxis rangeAxis = createNumberAxis(example.getRangeAxis());
+        rangeAxis.setAutoRangeIncludesZero(config.isRangeAutoRangeIncludesZero());
+
+        // this plot also draws a gridline for each of the minor ticks
+        domainAxis.setMinorTickCount(1);
+        rangeAxis.setMinorTickCount(1);
+
+        final FastScatterPlot plot = new FastScatterPlot(data, domainAxis, rangeAxis);
+        final List<Color> colors = getSeriesColors(config);
+        plot.setPaint(colors.isEmpty() ? Color.RED : colors.get(0));
+        plot.setDomainGridlinePaint(getGridlineColor(config));
+        plot.setRangeGridlinePaint(getGridlineColor(config));
+        plot.setDomainGridlinesVisible(config.isDomainGridlinesVisible());
+        plot.setRangeGridlinesVisible(config.isRangeGridlinesVisible());
+        return plot;
+    }
+
+    private static boolean hasVolume(final OHLCDataset dataset) {
+        for (int i = 0; i < dataset.getItemCount(0); i++) {
+            if (dataset.getVolumeValue(0, i) > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Use the color of each line for the area around it.
+     */
+    private static void setDeviationColors(final JFreeChart chart) {
+        final AbstractRenderer renderer = (AbstractRenderer) chart.getXYPlot().getRenderer();
+        for (int i = 0; i < chart.getXYPlot().getSeriesCount(); i++) {
+            renderer.setSeriesFillPaint(i, renderer.lookupSeriesPaint(i));
+        }
+    }
+
+    private static void setPolarParameters(final JFreeChart chart, final Configuration config) {
+        final PolarPlot plot = (PolarPlot) chart.getPlot();
+        if (config.getForegroundAlpha() != null) {
+            plot.setForegroundAlpha(config.getForegroundAlpha());
+        }
+        plot.setAngleGridlinePaint(getGridlineColor(config));
+        plot.setRadiusGridlinePaint(getGridlineColor(config));
+        plot.setAngleGridlinesVisible(config.isDomainGridlinesVisible());
+        plot.setRadiusGridlinesVisible(config.isRangeGridlinesVisible());
+        plot.setRadiusMinorGridlinesVisible(false);
+        plot.setOutlineVisible(config.isOutlineVisible());
+        plot.setOutlinePaint(config.getOutlineColor()); //null
+
+        if (config.getRangeUpperBound() != null) {
+            plot.getAxis().setUpperBound(config.getRangeUpperBound());
+        }
+        if (config.getRangeLowerBound() != null) {
+            plot.getAxis().setLowerBound(config.getRangeLowerBound());
+        }
+        setSeriesColors(plot.getRenderer(), config.getSeriesColors());
+    }
 
     private static void setCategoryChartParameters(final JFreeChart chart, final Configuration config) throws XPathException {
         setPlotAndNumberAxisParameters(chart, config);
@@ -330,10 +982,12 @@ public class JFreeChartFactory {
             categoryPlot.setOutlineVisible(config.isOutlineVisible());
             categoryPlot.setOutlinePaint(config.getOutlineColor()); //null
 
-            final NumberAxis rangeAxis = (NumberAxis) categoryPlot.getRangeAxis();
-            rangeAxis.setAutoRangeIncludesZero(config.isRangeAutoRangeIncludesZero());
-            if (config.isRangeIntegerTickUnits()) {
-                rangeAxis.setStandardTickUnits(NumberAxis.createIntegerTickUnits());
+            // the GanttChart has a time axis
+            if (categoryPlot.getRangeAxis() instanceof final NumberAxis rangeAxis) {
+                rangeAxis.setAutoRangeIncludesZero(config.isRangeAutoRangeIncludesZero());
+                if (config.isRangeIntegerTickUnits()) {
+                    rangeAxis.setStandardTickUnits(NumberAxis.createIntegerTickUnits());
+                }
             }
 
         } else if (chart.getPlot() instanceof final XYPlot xyPlot) {
@@ -461,26 +1115,30 @@ public class JFreeChartFactory {
         final XYPlot plot = chart.getXYPlot();
 
         final DateAxis timeAxis = (DateAxis) plot.getDomainAxis();
-        timeAxis.setTimeZone(config.getTimeZone());
-        if (config.getDateFormat() != null) {
-            final DateFormat dateFormat = new SimpleDateFormat(config.getDateFormat());
-            dateFormat.setTimeZone(config.getTimeZone());
-            timeAxis.setDateFormatOverride(dateFormat);
-        }
+        setTimeAxisParameters(timeAxis, config);
         if (config.getDomainLowerMargin() != null) {
             timeAxis.setLowerMargin(config.getDomainLowerMargin());
         }
         if (config.getDomainUpperMargin() != null) {
             timeAxis.setUpperMargin(config.getDomainUpperMargin());
         }
-        if (config.getTimeAxisColor() != null) {
-            timeAxis.setLabelPaint(config.getTimeAxisColor());
-        }
         if (config.getValueAxisColor() != null) {
             plot.getRangeAxis().setLabelPaint(config.getValueAxisColor());
         }
 
         setPlotAndNumberAxisParameters(chart, config);
+    }
+
+    private static void setTimeAxisParameters(final DateAxis timeAxis, final Configuration config) {
+        timeAxis.setTimeZone(config.getTimeZone());
+        if (config.getDateFormat() != null) {
+            final DateFormat dateFormat = new SimpleDateFormat(config.getDateFormat());
+            dateFormat.setTimeZone(config.getTimeZone());
+            timeAxis.setDateFormatOverride(dateFormat);
+        }
+        if (config.getTimeAxisColor() != null) {
+            timeAxis.setLabelPaint(config.getTimeAxisColor());
+        }
     }
 
     private static void setRenderer(final JFreeChart chart, final Configuration config) {
@@ -593,6 +1251,23 @@ public class JFreeChartFactory {
         }
     }
 
+    /**
+     * Get the configured colors, without the invalid ones.
+     */
+    static List<Color> getSeriesColors(final Configuration config) {
+        final List<Color> colors = new ArrayList<>();
+        if (config.getSeriesColors() != null) {
+            for (final String colorName : config.getSeriesColors().split(",")) {
+                try {
+                    colors.add(Colour.getColor(colorName.trim()));
+                } catch (final XPathException e) {
+                    LOGGER.warn("Invalid colour name or hex value specified for SeriesColors: " + colorName + ", it will be ignored.");
+                }
+            }
+        }
+        return colors;
+    }
+
     private static void setSeriesColors(final Object renderer, final String seriesColors) {
         if (seriesColors != null) {
             final StringTokenizer st = new StringTokenizer(seriesColors, ",");
@@ -608,6 +1283,8 @@ public class JFreeChartFactory {
                         ((SpiderWebPlot) renderer).setSeriesPaint(i, color);
                     } else if (renderer instanceof XYItemRenderer) {
                         ((XYItemRenderer) renderer).setSeriesPaint(i, color);
+                    } else if (renderer instanceof AbstractRenderer) {
+                        ((AbstractRenderer) renderer).setSeriesPaint(i, color);
                     } else {
                         ((CategoryItemRenderer) renderer).setSeriesPaint(i, color);
                     }
@@ -642,7 +1319,7 @@ public class JFreeChartFactory {
         }
     }
 
-    private static void setPieChartParameters(final JFreeChart chart, final Configuration config) {
+    static void setPieChartParameters(final JFreeChart chart, final Configuration config) {
         setPlotAndNumberAxisParameters(chart, config);
         setPieSectionLabel(chart, config);
         setSectionColors(chart, config);

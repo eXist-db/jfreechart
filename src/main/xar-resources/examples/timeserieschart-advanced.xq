@@ -11,13 +11,14 @@ xquery version "3.1";
  :)
 
 import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
+import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
     <configuration>
+        <imageType>{request:get-parameter("imageType", "png")}</imageType>
         <height>500</height>
         <width>700</width>
         <title>TimeSeriesChart</title>
-        <titleColor>black</titleColor>
         <timeAxisLabel>Time in Amsterdam</timeAxisLabel>
         <timeAxisColor>blue</timeAxisColor>
         <timeZone>Europe/Amsterdam</timeZone>

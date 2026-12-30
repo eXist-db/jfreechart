@@ -38,6 +38,17 @@
             <li>Switched the build from Maven to Gradle.</li>
             <li>Added TimeSeriesChart, for a XYDataset with xs:dateTime or xs:date values, with the new configuration
                 options timeZone (default UTC) and dateFormat.</li>
+            <li>Added all other charts of JFreeChart: BoxAndWhiskerChart, CandlestickChart, CategoryScatterPlot,
+                CategoryStepChart, ClusteredXYBarChart, ColorScatterPlot, CompassChart, CyclicXYLineChart, DeviationChart,
+                DeviationStepChart, DialChart, FastScatterPlot, FlowChart, GanttChart, GroupedStackedBarChart,
+                HeatMapChart, HighLowChart, Histogram, IntervalBarChart, LayeredBarChart, LevelChart, MeterChart,
+                MinMaxChart, PolarChart, SamplingXYLineChart, StackedXYAreaChart, StackedXYBarChart, StatisticalBarChart,
+                StatisticalLineChart, ThermometerChart, TimeSeriesBarChart, VectorPlot, WaferMapChart, WindPlot,
+                XYBezierChart, XYBoxAndWhiskerChart, XYDifferenceChart, XYErrorChart, XYIntervalBarChart, XYSplineChart,
+                XYStepAreaChart and XYStepChart, with the new configuration options histogramBins and
+                domainCyclePeriod.</li>
+            <li>Added charts that combine several datasets: CombinedDomainChart, CombinedRangeChart, OverlayChart and
+                PieComparisonChart.</li>
             <li>Chart data is read directly from the nodes, without serializing and parsing it. XIncludes in the data
                 are no longer expanded; use util:expand() for this.</li>
             <li>Fixed: the last item of each series in an XYDataset or XYZDataset was added twice.</li>

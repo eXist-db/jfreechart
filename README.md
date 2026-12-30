@@ -15,6 +15,56 @@ Installable XAR files are available on the [releases](../../releases) page or vi
 ## Documentation
 Some documentation can be found on the wiki of the [JFreeChart extension](https://github.com/eXist-db/jfreechart/wiki).
 
+### Chart types
+
+| Data | Contents of an `<Item>` | Chart types |
+| --- | --- | --- |
+| `CategoryDataset` | `Key` `Value` | AreaChart, BarChart, CategoryStepChart, GroupedStackedBarChart (needs `<Series name="..." group="...">`), LayeredBarChart, LevelChart, LineChart, MinMaxChart, MultiplePieChart, MultiplePieChart3D, SpiderWebChart, StackedAreaChart, StackedBarChart, WaterfallChart |
+| `PieDataset` ¹ | `Key` `Value` | PieChart, PieChart3D, RingChart |
+| `XYDataset` | `X` `Y` | ClusteredXYBarChart, CyclicXYLineChart, FastScatterPlot, PolarChart, SamplingXYLineChart, ScatterPlot, StackedXYAreaChart, StackedXYBarChart, XYAreaChart, XYBarChart, XYBezierChart, XYDifferenceChart, XYLineChart, XYSplineChart, XYStepAreaChart, XYStepChart |
+| `XYDataset` | `X` (date ²) `Y` | TimeSeriesBarChart, TimeSeriesChart |
+| `XYZDataset` | `X` `Y` `Z` | BubbleChart, ColorScatterPlot, HeatMapChart, WaferMapChart |
+| `YIntervalDataset` | `X` `Y` `YLow` `YHigh` | DeviationChart, DeviationStepChart, XYErrorChart, XYIntervalBarChart |
+| `StatisticalDataset` | `Key` `Value` `Deviation` | StatisticalBarChart, StatisticalLineChart |
+| `IntervalDataset` | `Key` `Low` `High` | IntervalBarChart |
+| `OHLCDataset` | `X` (date ²) `Open` `High` `Low` `Close` `Volume` (optional) | CandlestickChart, HighLowChart |
+| `WindDataset` | `X` (date ²) `Direction` (hour of the clock) `Force` | WindPlot |
+| `TaskDataset` | `Key` `Start` (date ²) `End` (date ²) `PercentComplete` (optional) | GanttChart |
+| `BoxAndWhiskerDataset` | `Key` and one or more `Value` | BoxAndWhiskerChart, CategoryScatterPlot |
+| `BoxAndWhiskerXYDataset` | `X` (date ²) and one or more `Value` | XYBoxAndWhiskerChart |
+| `VectorDataset` | `X` `Y` `DeltaX` `DeltaY` | VectorPlot |
+| `HistogramDataset` | no items, the `Series` have one or more `Value` | Histogram |
+| `FlowDataset` ¹ | `Stage` (default 0) `Source` `Destination` `Value` | FlowChart |
+| `ValueDataset` | no series and items, only one `Value` | CompassChart, DialChart, MeterChart, ThermometerChart |
+| `CombinedDataset` | contains the other datasets | CombinedDomainChart, CombinedRangeChart, OverlayChart, PieComparisonChart |
+
+The items are grouped in `<Series name="...">` elements, except where noted.
+
+¹ The items are not in a `Series`.<br/>
+² A `xs:dateTime` or `xs:date`.
+
+A `CombinedDataset` has a dataset for each of the charts. For these charts, except the PieComparisonChart, the
+configuration has a `<chart>` for each of the datasets, in the same order:
+
+```xml
+<configuration>
+    <title>Price and volume</title>
+    <chart type="CandlestickChart" weight="3">
+        <valueAxisLabel>Price</valueAxisLabel>
+    </chart>
+    <chart type="TimeSeriesBarChart">
+        <valueAxisLabel>Volume</valueAxisLabel>
+    </chart>
+</configuration>
+```
+
+- CombinedDomainChart: the charts are above each other, `weight` is the relative size.
+- CombinedRangeChart: the charts are next to each other, `weight` is the relative size.
+- OverlayChart: the charts are on top of each other. Each one has its own range axis, unless it has
+  `sharedRangeAxis="true"`.
+
+The [example application](src/main/xar-resources/examples) has queries and data for all of the chart types, except the 3D variants.
+
 ## Requirements
 - Java 21 or newer (Gradle is provided by the included wrapper)
 - Git.

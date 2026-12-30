@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    One single value, for charts that look like a gauge.
+    The meter, dial, thermometer and compass all show this value.
+-->
+<ValueDataset>
+    <Value>63</Value>
+</ValueDataset>

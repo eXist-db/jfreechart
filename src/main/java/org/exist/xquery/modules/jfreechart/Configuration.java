@@ -10,6 +10,7 @@ import org.exist.xquery.XPathException;
 import org.jfree.chart.axis.CategoryLabelPositions;
 import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.chart.util.TableOrder;
+import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
 import java.awt.Color;
@@ -17,6 +18,8 @@ import java.text.MessageFormat;
 import java.text.SimpleDateFormat;
 import java.time.DateTimeException;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.TimeZone;
 
 /**
@@ -39,6 +42,12 @@ public class Configuration {
     private int dotWidth = 1;
     // for XYBarRenderer
     private Double barWidth = 0.9;
+    // for CyclicXYLineChart
+    private Double domainCyclePeriod;
+    // for combined charts
+    private final List<Chart> charts = new ArrayList<>();
+    // for Histogram
+    private int histogramBins = 10;
     // Chart title
     private String title;
     private String imageType = DEFAULT_IMAGE_TYPE;
@@ -268,6 +277,27 @@ public class Configuration {
         return barWidth;
     }
 
+    /**
+     * One of the charts of a combined chart.
+     *
+     * @param weight          Size, compared to the other charts
+     * @param sharedRangeAxis Use the range axis of the first chart
+     */
+    public record Chart(String type, int weight, boolean sharedRangeAxis, Configuration configuration) {
+    }
+
+    public List<Chart> getCharts() {
+        return charts;
+    }
+
+    public Double getDomainCyclePeriod() {
+        return domainCyclePeriod;
+    }
+
+    public int getHistogramBins() {
+        return histogramBins;
+    }
+
     public TimeZone getTimeZone() {
         return timeZone;
     }
@@ -395,14 +425,45 @@ public class Configuration {
      */
     public void parse(final Node configuration) throws XPathException {
 
-        if (configuration.getNodeType() == Node.ELEMENT_NODE && "configuration".equals(configuration.getLocalName())) {
+        parse(configuration, "configuration");
+    }
+
+    /**
+     * Read the configuration of one of the charts of a combined chart.
+     */
+    private void parseChart(final Element element) throws XPathException {
+        final String type = element.getAttribute("type");
+        if (type.isEmpty()) {
+            throw new XPathException("Attribute \"type\" is missing on \"chart\"");
+        }
+
+        int weight = 1;
+        if (!element.getAttribute("weight").isEmpty()) {
+            final Integer value = parseInteger(element.getAttribute("weight"));
+            if (value == null || value < 1) {
+                throw new XPathException("Wrong value for \"weight\"");
+            }
+            weight = value;
+        }
+
+        final Configuration configuration = new Configuration();
+        configuration.parse(element, "chart");
+        charts.add(new Chart(type, weight, "true".equals(element.getAttribute("sharedRangeAxis")), configuration));
+    }
+
+    private void parse(final Node configuration, final String elementName) throws XPathException {
+
+        if (configuration.getNodeType() == Node.ELEMENT_NODE && elementName.equals(configuration.getLocalName())) {
 
             //Get the First Child
             Node child = configuration.getFirstChild();
             while (child != null) {
 
                 //Parse each of the child nodes
-                if (child.getNodeType() == Node.ELEMENT_NODE && child.hasChildNodes()) {
+                if (child.getNodeType() == Node.ELEMENT_NODE && "chart".equals(child.getLocalName())) {
+                    parseChart((Element) child);
+
+                } else if (child.getNodeType() == Node.ELEMENT_NODE && child.hasChildNodes()) {
 
                     final String localName = child.getLocalName();
                     final String value = getValue(child);
@@ -433,6 +494,21 @@ public class Configuration {
                             break;
                         case "timeAxisColor":
                             timeAxisColor = Colour.getColor(value);
+                            break;
+                        case "domainCyclePeriod":
+                            domainCyclePeriod = parseDouble(value);
+                            verifyValue(localName, domainCyclePeriod);
+                            if (!(domainCyclePeriod > 0)) {
+                                throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
+                            }
+                            break;
+                        case "histogramBins":
+                            final Integer bins = parseInteger(value);
+                            verifyValue(localName, bins);
+                            if (bins < 1) {
+                                throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
+                            }
+                            histogramBins = bins;
                             break;
                         case "timeZone":
                             try {

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Sales for each quarter in two regions, and the average for each year.
+    Each dataset belongs to one of the combined charts, which share the value axis.
+-->
+<CombinedDataset>
+    <CategoryDataset>
+        <Series name="North">
+            <Item>
+                <Key>Q1</Key>
+                <Value>42</Value>
+            </Item>
+            <Item>
+                <Key>Q2</Key>
+                <Value>55</Value>
+            </Item>
+            <Item>
+                <Key>Q3</Key>
+                <Value>61</Value>
+            </Item>
+            <Item>
+                <Key>Q4</Key>
+                <Value>58</Value>
+            </Item>
+        </Series>
+        <Series name="South">
+            <Item>
+                <Key>Q1</Key>
+                <Value>35</Value>
+            </Item>
+            <Item>
+                <Key>Q2</Key>
+                <Value>31</Value>
+            </Item>
+            <Item>
+                <Key>Q3</Key>
+                <Value>48</Value>
+            </Item>
+            <Item>
+                <Key>Q4</Key>
+                <Value>64</Value>
+            </Item>
+        </Series>
+    </CategoryDataset>
+    <CategoryDataset>
+        <Series name="Average">
+            <Item>
+                <Key>2023</Key>
+                <Value>38</Value>
+            </Item>
+            <Item>
+                <Key>2024</Key>
+                <Value>41</Value>
+            </Item>
+            <Item>
+                <Key>2025</Key>
+                <Value>44</Value>
+            </Item>
+            <Item>
+                <Key>2026</Key>
+                <Value>49</Value>
+            </Item>
+        </Series>
+    </CategoryDataset>
+</CombinedDataset>

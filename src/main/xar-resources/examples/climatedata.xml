@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Rainfall and temperature for each month, drawn over each other.
+    Each dataset belongs to one of the combined charts: first the bars, then the line.
+-->
+<CombinedDataset>
+    <CategoryDataset>
+        <Series name="Rainfall">
+            <Item>
+                <Key>Jan</Key>
+                <Value>70</Value>
+            </Item>
+            <Item>
+                <Key>Feb</Key>
+                <Value>55</Value>
+            </Item>
+            <Item>
+                <Key>Mar</Key>
+                <Value>60</Value>
+            </Item>
+            <Item>
+                <Key>Apr</Key>
+                <Value>45</Value>
+            </Item>
+            <Item>
+                <Key>May</Key>
+                <Value>60</Value>
+            </Item>
+            <Item>
+                <Key>Jun</Key>
+                <Value>68</Value>
+            </Item>
+            <Item>
+                <Key>Jul</Key>
+                <Value>78</Value>
+            </Item>
+            <Item>
+                <Key>Aug</Key>
+                <Value>80</Value>
+            </Item>
+            <Item>
+                <Key>Sep</Key>
+                <Value>75</Value>
+            </Item>
+            <Item>
+                <Key>Oct</Key>
+                <Value>82</Value>
+            </Item>
+            <Item>
+                <Key>Nov</Key>
+                <Value>85</Value>
+            </Item>
+            <Item>
+                <Key>Dec</Key>
+                <Value>80</Value>
+            </Item>
+        </Series>
+    </CategoryDataset>
+    <CategoryDataset>
+        <Series name="Temperature">
+            <Item>
+                <Key>Jan</Key>
+                <Value>3</Value>
+            </Item>
+            <Item>
+                <Key>Feb</Key>
+                <Value>3.5</Value>
+            </Item>
+            <Item>
+                <Key>Mar</Key>
+                <Value>6</Value>
+            </Item>
+            <Item>
+                <Key>Apr</Key>
+                <Value>9.5</Value>
+            </Item>
+            <Item>
+                <Key>May</Key>
+                <Value>13.5</Value>
+            </Item>
+            <Item>
+                <Key>Jun</Key>
+                <Value>16</Value>
+            </Item>
+            <Item>
+                <Key>Jul</Key>
+                <Value>18</Value>
+            </Item>
+            <Item>
+                <Key>Aug</Key>
+                <Value>18</Value>
+            </Item>
+            <Item>
+                <Key>Sep</Key>
+                <Value>15</Value>
+            </Item>
+            <Item>
+                <Key>Oct</Key>
+                <Value>11</Value>
+            </Item>
+            <Item>
+                <Key>Nov</Key>
+                <Value>7</Value>
+            </Item>
+            <Item>
+                <Key>Dec</Key>
+                <Value>4</Value>
+            </Item>
+        </Series>
+    </CategoryDataset>
+</CombinedDataset>

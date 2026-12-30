@@ -2,6 +2,9 @@
 <!--
     SPDX-FileCopyrightText: 2014 The eXist-db Project
     SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Four values without series.
+    Each <Item> is a section of the ring: <Key> is the name and <Value> is the size.
 -->
 <PieDataset>
         <Item>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Number of open connections, which stays the same until the next change.
+    Each <Item> is a step: <X> is the hour of the change and <Y> is the new number.
+-->
+<XYDataset>
+    <Series name="Connections">
+        <Item>
+            <X>0</X>
+            <Y>2</Y>
+        </Item>
+        <Item>
+            <X>2</X>
+            <Y>5</Y>
+        </Item>
+        <Item>
+            <X>5</X>
+            <Y>3</Y>
+        </Item>
+        <Item>
+            <X>6</X>
+            <Y>8</Y>
+        </Item>
+        <Item>
+            <X>9</X>
+            <Y>6</Y>
+        </Item>
+        <Item>
+            <X>12</X>
+            <Y>4</Y>
+        </Item>
+        <Item>
+            <X>14</X>
+            <Y>7</Y>
+        </Item>
+        <Item>
+            <X>16</X>
+            <Y>2</Y>
+        </Item>
+    </Series>
+</XYDataset>

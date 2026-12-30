@@ -1,24 +1,22 @@
-xquery version "3.0";
+xquery version "3.1";
 (:
  : SPDX-FileCopyrightText: 2014 The eXist-db Project
  : SPDX-License-Identifier: LGPL-2.1-or-later
+ :
+ : Two series of numbers, as areas.
+ : Shows the options for the range, the ticks and the grid lines of both axes.
  :)
-(:
-Advanced Example code for jfreechart module
-Load the data files into /db
-:)
 
 import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
-
-(: Example use of all advanced config parameters :)
+import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
     <configuration>
+        <imageType>{request:get-parameter("imageType", "png")}</imageType>
         <orientation>Vertical</orientation>
         <height>500</height>
         <width>700</width>
         <title>XYAreaChart</title>
-        <titleColor>red</titleColor>
         <!--rangeLowerBound>0</rangeLowerBound>
         <rangeUpperBound>10</rangeUpperBound-->
         <!--domainLowerBound>0</domainLowerBound>

@@ -25,12 +25,15 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.lang.reflect.Proxy;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.TimeZone;
+import java.util.stream.Stream;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
@@ -59,7 +62,7 @@ public class DatabaseNodesTest {
                     xmldb:store("/db", "data.xml", document { comment { "before" }, $data, comment { "after" } }),
                     xmldb:store("/db", "nested.xml", <charts><p>text</p>{%s, $data, %s}</charts>)
                 )""".formatted(SERIES, OTHER, OTHER), (broker, result) -> null);
-        for (final String file : List.of("piedata.xml", "categorydata.xml", "xydata.xml", "xyzdata.xml", "timeseriesdata.xml")) {
+        for (final String file : listExamples(".xml")) {
             final String xml = Files.readString(InMemoryNodes.EXAMPLES.resolve(file));
             final String literal = '"' + xml.replace("&", "&amp;").replace("\"", "\"\"") + '"';
             query("xmldb:store('/db', '" + file + "', " + literal + ")", (broker, result) -> null);
@@ -197,13 +200,24 @@ public class DatabaseNodesTest {
     }
 
     @Test
-    public void timeSeriesExample() throws Exception {
-        final String example = Files.readString(InMemoryNodes.EXAMPLES.resolve("timeserieschart-advanced.xq"))
-                .replace("jfreechart:stream-render(", "jfreechart:render(")
-                .replace("doc(\"", "doc(\"/db/");
-        final BufferedImage image = ImageIO.read(new ByteArrayInputStream(query(example, DatabaseNodesTest::readBinary)));
-        assertEquals(700, image.getWidth());
-        assertEquals(500, image.getHeight());
+    public void examples() throws Exception {
+        final List<String> examples = listExamples(".xq");
+        assertTrue(examples.size() > 20);
+        for (final String file : examples) {
+            final String example = Files.readString(InMemoryNodes.EXAMPLES.resolve(file))
+                    .replace("jfreechart:stream-render(", "jfreechart:render(")
+                    .replace("doc(\"", "doc(\"/db/")
+                    .replace("doc('", "doc('/db/");
+            final BufferedImage image = ImageIO.read(new ByteArrayInputStream(query(example, DatabaseNodesTest::readBinary)));
+            assertTrue(file, example.contains("<width>" + image.getWidth() + "</width>"));
+            assertTrue(file, example.contains("<height>" + image.getHeight() + "</height>"));
+        }
+    }
+
+    private static List<String> listExamples(final String extension) throws IOException {
+        try (Stream<Path> files = Files.list(InMemoryNodes.EXAMPLES)) {
+            return files.map(file -> file.getFileName().toString()).filter(name -> name.endsWith(extension)).sorted().toList();
+        }
     }
 
     @Test

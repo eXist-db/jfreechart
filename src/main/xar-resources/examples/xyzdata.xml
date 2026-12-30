@@ -2,6 +2,9 @@
 <!--
     SPDX-FileCopyrightText: 2014 The eXist-db Project
     SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Two series of three bubbles.
+    Each <Item> is a bubble at position <X> and <Y>; <Z> is its size.
 -->
 <XYZDataset>
     <Series name="series 1">

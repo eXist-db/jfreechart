@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Income and costs for each month.
+    Each <Item> is a point of a line: <X> is the month and <Y> is the amount.
+    The chart colors the area between the two lines: profit or loss.
+-->
+<XYDataset>
+    <Series name="Income">
+        <Item>
+            <X>1</X>
+            <Y>40</Y>
+        </Item>
+        <Item>
+            <X>2</X>
+            <Y>55</Y>
+        </Item>
+        <Item>
+            <X>3</X>
+            <Y>48</Y>
+        </Item>
+        <Item>
+            <X>4</X>
+            <Y>62</Y>
+        </Item>
+        <Item>
+            <X>5</X>
+            <Y>70</Y>
+        </Item>
+        <Item>
+            <X>6</X>
+            <Y>52</Y>
+        </Item>
+        <Item>
+            <X>7</X>
+            <Y>45</Y>
+        </Item>
+        <Item>
+            <X>8</X>
+            <Y>66</Y>
+        </Item>
+    </Series>
+    <Series name="Costs">
+        <Item>
+            <X>1</X>
+            <Y>50</Y>
+        </Item>
+        <Item>
+            <X>2</X>
+            <Y>46</Y>
+        </Item>
+        <Item>
+            <X>3</X>
+            <Y>52</Y>
+        </Item>
+        <Item>
+            <X>4</X>
+            <Y>50</Y>
+        </Item>
+        <Item>
+            <X>5</X>
+            <Y>54</Y>
+        </Item>
+        <Item>
+            <X>6</X>
+            <Y>60</Y>
+        </Item>
+        <Item>
+            <X>7</X>
+            <Y>58</Y>
+        </Item>
+        <Item>
+            <X>8</X>
+            <Y>50</Y>
+        </Item>
+    </Series>
+</XYDataset>

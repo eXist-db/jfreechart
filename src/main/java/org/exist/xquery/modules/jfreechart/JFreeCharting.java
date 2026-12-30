@@ -53,17 +53,20 @@ public class JFreeCharting extends StrictResponseFunction {
             " Output is directly streamed into the servlet output stream.";
 
     private static final String chartText = "The type of chart to render.  Supported chart types: " + JFreeChartFactory.CHART_TYPES;
+    private static final String dataText = "The dataset for the chart type, supplied as JFreechart XML.";
     // see wiki? /ljo
     private static final String parametersText = "The configuration for the chart.  The " +
             "configuration should be supplied as follows: <configuration>" +
             "<param1>Value1</param1><param2>Value2</param2></configuration>.  " +
+            "Combined charts need a <chart type=\"\"> element with these parameters for each of the datasets, with the optional " +
+            "attributes weight (relative size) and sharedRangeAxis (true or false, for the OverlayChart).  " +
             "Supported parameters: width height title categoryAxisLabel timeAxisLabel " +
             "timeZone dateFormat valueAxisLabel domainAxisLabel rangeAxisLabel pieSectionLabel pieSectionNumberFormat pieSectionPercentFormat orientation " +
             "titleColor chartBackgroundColor plotBackgroundColor rangeLowerBound rangeUpperBound categoryItemLabelGeneratorClass seriesColors sectionColors sectionColorsDelimiter " +
             "categoryAxisColor valueAxisColor timeAxisColor " +
             "tableOrder legend tooltips urls " +
             "domainLowerMargin domainUpperMargin foregroundAlpha dotHeight dotWidth " +
-            "useDomainSymbolAxis useDomainNumberAxis domainGridbandsVisible useRangeSymbolAxis rangeGridbandsVisible lineWidth " +
+            "histogramBins domainCyclePeriod useDomainSymbolAxis useDomainNumberAxis domainGridbandsVisible useRangeSymbolAxis rangeGridbandsVisible lineWidth " +
             "imageType (png, jpg, svg or svgz) outlineColor pieShadowColor categoryLabelPositions " +
             "categoryItemLabelGeneratorParameter categoryItemLabelGeneratorNumberFormat " +
             "rangeLowerMargin rangeUpperMargin domainLowerBound domainUpperBound " +
@@ -82,7 +85,7 @@ public class JFreeCharting extends StrictResponseFunction {
                             new FunctionParameterSequenceType("chart-type", Type.STRING, Cardinality.EXACTLY_ONE, chartText),
                             new FunctionParameterSequenceType("configuration", Type.NODE, Cardinality.EXACTLY_ONE, parametersText),
                             new FunctionParameterSequenceType("data", Type.NODE, Cardinality.EXACTLY_ONE,
-                                    "The CategoryDataset, PieDataset, XYDataset or XYZDataset, supplied as JFreechart XML.")
+                                    dataText)
                     },
                     new FunctionReturnSequenceType(Type.BASE64_BINARY, Cardinality.ZERO_OR_ONE, "the generated image")
             ),
@@ -94,7 +97,7 @@ public class JFreeCharting extends StrictResponseFunction {
                             new FunctionParameterSequenceType("chart-type", Type.STRING, Cardinality.EXACTLY_ONE, chartText),
                             new FunctionParameterSequenceType("configuration", Type.NODE, Cardinality.EXACTLY_ONE, parametersText),
                             new FunctionParameterSequenceType("data", Type.NODE, Cardinality.EXACTLY_ONE,
-                                    "The CategoryDataset, PieDataset, XYDataset or XYZDataset, supplied as JFreechart XML.")
+                                    dataText)
                     },
                     new SequenceType(Type.EMPTY_SEQUENCE, Cardinality.EMPTY_SEQUENCE)
             )

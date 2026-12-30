@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Ratings of two models on five properties.
+    Each <Series> is a shape in the web; <Key> is the property and <Value> is the rating.
+-->
+<CategoryDataset>
+    <Series name="Model A">
+        <Item>
+            <Key>Speed</Key>
+            <Value>9</Value>
+        </Item>
+        <Item>
+            <Key>Range</Key>
+            <Value>5</Value>
+        </Item>
+        <Item>
+            <Key>Comfort</Key>
+            <Value>6</Value>
+        </Item>
+        <Item>
+            <Key>Safety</Key>
+            <Value>7</Value>
+        </Item>
+        <Item>
+            <Key>Price</Key>
+            <Value>4</Value>
+        </Item>
+    </Series>
+    <Series name="Model B">
+        <Item>
+            <Key>Speed</Key>
+            <Value>5</Value>
+        </Item>
+        <Item>
+            <Key>Range</Key>
+            <Value>8</Value>
+        </Item>
+        <Item>
+            <Key>Comfort</Key>
+            <Value>8</Value>
+        </Item>
+        <Item>
+            <Key>Safety</Key>
+            <Value>9</Value>
+        </Item>
+        <Item>
+            <Key>Price</Key>
+            <Value>6</Value>
+        </Item>
+    </Series>
+</CategoryDataset>

@@ -2,6 +2,9 @@
 <!--
     SPDX-FileCopyrightText: 2014 The eXist-db Project
     SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Two simple series of five points.
+    Each <Item> is a point at position <X> and <Y>.
 -->
 <XYDataset>
     <Series name="series 1">

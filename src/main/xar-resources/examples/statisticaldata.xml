@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Average growth for each week, with and without treatment.
+    Each <Item> has the week <Key> and the average <Value>; <Deviation> is the size of the error bar.
+-->
+<StatisticalDataset>
+    <Series name="Treatment">
+        <Item>
+            <Key>Week 1</Key>
+            <Value>12.1</Value>
+            <Deviation>1.4</Deviation>
+        </Item>
+        <Item>
+            <Key>Week 2</Key>
+            <Value>15.4</Value>
+            <Deviation>2.1</Deviation>
+        </Item>
+        <Item>
+            <Key>Week 3</Key>
+            <Value>19.8</Value>
+            <Deviation>1.8</Deviation>
+        </Item>
+        <Item>
+            <Key>Week 4</Key>
+            <Value>22.3</Value>
+            <Deviation>2.6</Deviation>
+        </Item>
+    </Series>
+    <Series name="Control">
+        <Item>
+            <Key>Week 1</Key>
+            <Value>11.8</Value>
+            <Deviation>1.2</Deviation>
+        </Item>
+        <Item>
+            <Key>Week 2</Key>
+            <Value>12.5</Value>
+            <Deviation>1.9</Deviation>
+        </Item>
+        <Item>
+            <Key>Week 3</Key>
+            <Value>13.1</Value>
+            <Deviation>1.5</Deviation>
+        </Item>
+        <Item>
+            <Key>Week 4</Key>
+            <Value>13.6</Value>
+            <Deviation>1.7</Deviation>
+        </Item>
+    </Series>
+</StatisticalDataset>
