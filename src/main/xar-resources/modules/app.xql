@@ -2,7 +2,7 @@ xquery version "3.0";
 
 module namespace app="http://exist-db.org/showcase/jfreechart/templates";
 
-import module namespace templates="http://exist-db.org/xquery/templates" ;
+import module namespace templates="http://exist-db.org/xquery/html-templating" ;
 import module namespace config="http://exist-db.org/showcase/jfreechart/config" at "config.xqm";
 
 (:~

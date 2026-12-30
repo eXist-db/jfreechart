@@ -155,8 +155,7 @@ public class XYSeriesHandler extends DefaultHandler
     public void endElement(final String namespaceURI,
                            final String localName,
                            final String qName) {
-        if (this.root instanceof XYDatasetHandler) {
-            final XYDatasetHandler handler = (XYDatasetHandler) this.root;
+        if (this.root instanceof final XYDatasetHandler handler) {
             handler.setDataset(values);
             this.root.popSubHandler();
         }

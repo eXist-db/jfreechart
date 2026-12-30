@@ -118,16 +118,14 @@ public class XYZItemHandler extends DefaultHandler implements XYZDatasetTags {
     }
 
     public void addSeriesItem() {
-        if (this.parent instanceof XYSeriesHandler) {
-            final XYSeriesHandler handler = (XYSeriesHandler) this.parent;
+        if (this.parent instanceof final XYSeriesHandler handler) {
             if (this.valueY != null) {
                 handler.addItem((double) this.valueX, (double) this.valueY);
             } else {
                 handler.addItem((double) this.valueX);
             }
             //System.out.println("addSeriesItem: X: " + this.valueX + " Y: " + this.valueY);
-        } else if (this.parent instanceof XYZSeriesHandler) {
-            final XYZSeriesHandler handler = (XYZSeriesHandler) this.parent;
+        } else if (this.parent instanceof final XYZSeriesHandler handler) {
             handler.addItem((double) this.valueX, (double) this.valueY, (double) this.valueZ);
             //System.out.println("addSeriesItem: X: " + this.valueX + " Y: " + this.valueY + " Z: " + this.valueZ);
         }

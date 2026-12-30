@@ -1,0 +1,11 @@
+# Text files always have Unix (LF) line endings, on every platform
+* text=auto eol=lf
+
+# except Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# never convert binary files
+*.gif binary
+*.jar binary
+*.png binary

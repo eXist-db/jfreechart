@@ -169,10 +169,9 @@ public class XYZSeriesHandler extends DefaultHandler implements XYZDatasetTags {
                            final String localName,
                            final String qName) {
 
-        if (this.root instanceof XYZDatasetHandler) {
-            final XYZDatasetHandler handler = (XYZDatasetHandler) this.root;
+        if (this.root instanceof final XYZDatasetHandler handler) {
             final int seriesCount = getSeriesCount();
-            final int itemCount = this.valuesX.get(0).size();
+            final int itemCount = this.valuesX.getFirst().size();
             for (int series = 0; series < seriesCount; series++) {
                 final double[] valuesX = new double[itemCount];
                 final double[] valuesY = new double[itemCount];

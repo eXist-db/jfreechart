@@ -31,7 +31,11 @@ import org.jfree.chart.axis.SymbolAxis;
 import org.jfree.chart.labels.CategoryItemLabelGenerator;
 import org.jfree.chart.labels.StandardCategoryToolTipGenerator;
 import org.jfree.chart.labels.StandardPieSectionLabelGenerator;
-import org.jfree.chart.plot.*;
+import org.jfree.chart.plot.CategoryPlot;
+import org.jfree.chart.plot.MultiplePiePlot;
+import org.jfree.chart.plot.PiePlot;
+import org.jfree.chart.plot.SpiderWebPlot;
+import org.jfree.chart.plot.XYPlot;
 import org.jfree.chart.renderer.category.CategoryItemRenderer;
 import org.jfree.chart.renderer.category.LineAndShapeRenderer;
 import org.jfree.chart.renderer.xy.XYBarRenderer;
@@ -88,40 +92,38 @@ public class JFreeChartFactory {
         XYDataset xyDataset = null;
         XYZDataset xyzDataset = null;
 
-        try {
-            if (null != chartType) switch (chartType) {
-                case "PieChart":
-                case "PieChart3D":
-                case "RingChart":
-                    LOGGER.debug("Reading XML PieDataset");
-                    pieDataset = DatasetReader.readPieDatasetFromXML(is);
-                    break;
-                case "ScatterPlot":
-                case "XYAreaChart":
-                case "XYBarChart":
-                case "XYLineChart":
-                    LOGGER.debug("Reading XML XYDataset");
-                    xyDataset = XYDatasetReader.readXYDatasetFromXML(is);
-                    break;
-                case "BubbleChart":
-                    LOGGER.debug("Reading XML XYZDataset");
-                    xyzDataset = XYDatasetReader.readXYZDatasetFromXML(is);
-                    break;
-                default:
-                    LOGGER.debug("Reading XML CategoryDataset");
-                    categoryDataset = DatasetReader.readCategoryDatasetFromXML(is);
-                    break;
-            }
-
-        } catch (final IOException ex) {
-            throw new XPathException(ex.getMessage());
-
-        } finally {
+        try (is) {
             try {
-                is.close();
+                if (null != chartType) switch (chartType) {
+                    case "PieChart":
+                    case "PieChart3D":
+                    case "RingChart":
+                        LOGGER.debug("Reading XML PieDataset");
+                        pieDataset = DatasetReader.readPieDatasetFromXML(is);
+                        break;
+                    case "ScatterPlot":
+                    case "XYAreaChart":
+                    case "XYBarChart":
+                    case "XYLineChart":
+                        LOGGER.debug("Reading XML XYDataset");
+                        xyDataset = XYDatasetReader.readXYDatasetFromXML(is);
+                        break;
+                    case "BubbleChart":
+                        LOGGER.debug("Reading XML XYZDataset");
+                        xyzDataset = XYDatasetReader.readXYZDatasetFromXML(is);
+                        break;
+                    default:
+                        LOGGER.debug("Reading XML CategoryDataset");
+                        categoryDataset = DatasetReader.readCategoryDatasetFromXML(is);
+                        break;
+                }
+
             } catch (final IOException ex) {
-                //
+                throw new XPathException(ex.getMessage());
+
             }
+        } catch (final IOException ex) {
+            //
         }
 
         // Return chart
@@ -304,8 +306,7 @@ public class JFreeChartFactory {
 
     private static void setPlotAndNumberAxisParameters(final JFreeChart chart, final Configuration config) {
         setRenderer(chart, config);
-        if (chart.getPlot() instanceof CategoryPlot) {
-            final CategoryPlot categoryPlot = (CategoryPlot) chart.getPlot();
+        if (chart.getPlot() instanceof final CategoryPlot categoryPlot) {
             if (config.getForegroundAlpha() != null) {
                 categoryPlot.setForegroundAlpha(config.getForegroundAlpha());
             }
@@ -322,8 +323,7 @@ public class JFreeChartFactory {
                 rangeAxis.setStandardTickUnits(NumberAxis.createIntegerTickUnits());
             }
 
-        } else if (chart.getPlot() instanceof XYPlot) {
-            final XYPlot xyPlot = (XYPlot) chart.getPlot();
+        } else if (chart.getPlot() instanceof final XYPlot xyPlot) {
             if (config.getForegroundAlpha() != null) {
                 xyPlot.setForegroundAlpha(config.getForegroundAlpha());
             }
@@ -363,8 +363,7 @@ public class JFreeChartFactory {
                 xyPlot.setDomainAxis(xAxis);
             }
 
-            if (xyPlot.getDomainAxis() instanceof NumberAxis) {
-                final NumberAxis domainAxis = (NumberAxis) xyPlot.getDomainAxis();
+            if (xyPlot.getDomainAxis() instanceof final NumberAxis domainAxis) {
                 final Double domainLowerBound = config.getDomainLowerBound();
                 final Double domainUpperBound = config.getDomainUpperBound();
                 final Double domainLowerMargin = config.getDomainLowerMargin();
@@ -390,8 +389,7 @@ public class JFreeChartFactory {
                 domainAxis.setAutoRangeIncludesZero(config.isDomainAutoRangeIncludesZero());
             }
 
-            if (xyPlot.getRangeAxis() instanceof NumberAxis) {
-                final NumberAxis rangeAxis = (NumberAxis) xyPlot.getRangeAxis();
+            if (xyPlot.getRangeAxis() instanceof final NumberAxis rangeAxis) {
                 final Double rangeLowerBound = config.getRangeLowerBound();
                 final Double rangeUpperBound = config.getRangeUpperBound();
                 final Double rangeLowerMargin = config.getRangeLowerMargin();
@@ -437,14 +435,12 @@ public class JFreeChartFactory {
     }
 
     private static void setRenderer(final JFreeChart chart, final Configuration config) {
-        if (chart.getPlot() instanceof CategoryPlot && config.isOnlyShape()) {
+        if (chart.getPlot() instanceof final CategoryPlot plot && config.isOnlyShape()) {
             final CategoryItemRenderer renderer = new LineAndShapeRenderer(false, true);
-            final CategoryPlot plot = (CategoryPlot) chart.getPlot();
             plot.setDomainGridlinesVisible(true);
             plot.setRangeGridlinesVisible(true);
             plot.setRenderer(renderer);
-        } else if (chart.getPlot() instanceof XYPlot) {
-            final XYPlot xyPlot = (XYPlot) chart.getPlot();
+        } else if (chart.getPlot() instanceof final XYPlot xyPlot) {
             if (config.getDotWidth() != 1 || config.getDotHeight() != 1) {
                 final XYDotRenderer xyDotRenderer = new XYDotRenderer();
                 if (config.getDotWidth() != 1) {
@@ -454,9 +450,8 @@ public class JFreeChartFactory {
                     xyDotRenderer.setDotHeight(config.getDotHeight());
                 }
                 xyPlot.setRenderer(xyDotRenderer);
-            } else if (xyPlot.getRenderer() instanceof XYBarRenderer) {
+            } else if (xyPlot.getRenderer() instanceof final XYBarRenderer xyPlotRenderer) {
                 if (config.isUseYInterval()) {
-                    final XYBarRenderer xyPlotRenderer = (XYBarRenderer) xyPlot.getRenderer();
                     xyPlotRenderer.setUseYInterval(true);
                     xyPlot.setRenderer(xyPlotRenderer);
                 }
@@ -496,14 +491,14 @@ public class JFreeChartFactory {
 
         if (className != null) {
             try {
-                final Class generatorClass = Class.forName(className);
+                final Class<?> generatorClass = Class.forName(className);
 
                 final Class[] argsClass = new Class[]{String.class, NumberFormat.class};
                 final String param = config.getCategoryItemLabelGeneratorParameter();
                 final NumberFormat fmt = new DecimalFormat(config.getCategoryItemLabelGeneratorNumberFormat());
                 final Object[] args = new Object[]{param, fmt};
 
-                final Constructor argsConstructor = generatorClass.getConstructor(argsClass);
+                final Constructor<?> argsConstructor = generatorClass.getConstructor(argsClass);
 
                 generator = (CategoryItemLabelGenerator) argsConstructor.newInstance(args);
 
@@ -609,9 +604,9 @@ public class JFreeChartFactory {
         final String pieSectionPercentFormat = config.getPieSectionPercentFormat();
         if (pieSectionLabel != null) {
             if (chart.getPlot() instanceof MultiplePiePlot) {
-                ((PiePlot) ((MultiplePiePlot) chart.getPlot()).getPieChart().getPlot()).setLabelGenerator(new StandardPieSectionLabelGenerator(pieSectionLabel, new DecimalFormat(pieSectionNumberFormat), new DecimalFormat(pieSectionPercentFormat)));
+                ((PiePlot<?>) ((MultiplePiePlot) chart.getPlot()).getPieChart().getPlot()).setLabelGenerator(new StandardPieSectionLabelGenerator(pieSectionLabel, new DecimalFormat(pieSectionNumberFormat), new DecimalFormat(pieSectionPercentFormat)));
             } else {
-                ((PiePlot) chart.getPlot()).setLabelGenerator(new StandardPieSectionLabelGenerator(pieSectionLabel, new DecimalFormat(pieSectionNumberFormat), new DecimalFormat(pieSectionPercentFormat)));
+                ((PiePlot<?>) chart.getPlot()).setLabelGenerator(new StandardPieSectionLabelGenerator(pieSectionLabel, new DecimalFormat(pieSectionNumberFormat), new DecimalFormat(pieSectionPercentFormat)));
             }
         }
     }

@@ -20,20 +20,32 @@
  */
 package org.exist.xquery.modules.jfreechart;
 
+import com.evolvedbinary.j8fu.function.ConsumerE;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.dom.QName;
 import org.exist.http.servlets.ResponseWrapper;
+import org.exist.storage.DBBroker;
 import org.exist.storage.serializers.Serializer;
 import org.exist.validation.internal.node.NodeInputStream;
-import org.exist.xquery.*;
+import org.exist.xquery.Cardinality;
+import org.exist.xquery.ErrorCodes;
+import org.exist.xquery.FunctionSignature;
+import org.exist.xquery.XPathException;
+import org.exist.xquery.XQueryContext;
 import org.exist.xquery.functions.response.StrictResponseFunction;
 import org.exist.xquery.modules.jfreechart.render.Renderer;
 import org.exist.xquery.modules.jfreechart.render.RendererFactory;
-import org.exist.xquery.value.*;
+import org.exist.xquery.value.Base64BinaryValueType;
+import org.exist.xquery.value.BinaryValueFromInputStream;
+import org.exist.xquery.value.FunctionParameterSequenceType;
+import org.exist.xquery.value.FunctionReturnSequenceType;
+import org.exist.xquery.value.NodeValue;
+import org.exist.xquery.value.Sequence;
+import org.exist.xquery.value.SequenceType;
+import org.exist.xquery.value.Type;
 import org.jfree.chart.JFreeChart;
 
-import javax.annotation.Nonnull;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -108,7 +120,7 @@ public class JFreeCharting extends StrictResponseFunction {
                             new FunctionParameterSequenceType("data", Type.NODE, Cardinality.EXACTLY_ONE,
                                     "The CategoryDataset or PieDataset, supplied as JFreechart XML.")
                     },
-                    new SequenceType(Type.EMPTY, Cardinality.EMPTY)
+                    new SequenceType(Type.EMPTY_SEQUENCE, Cardinality.EMPTY_SEQUENCE)
             )
     };
 
@@ -117,7 +129,7 @@ public class JFreeCharting extends StrictResponseFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final ResponseWrapper response) throws XPathException {
+    public Sequence eval(final Sequence[] args, final ResponseWrapper response) throws XPathException {
 
         //was an image and a mime-type specified
         if (args[1].isEmpty() || args[2].isEmpty()) {
@@ -133,11 +145,18 @@ public class JFreeCharting extends StrictResponseFunction {
             config.parse(((NodeValue) args[1].itemAt(0)).getNode());
 
             // Get datastream
-            @SuppressWarnings("resource")
-            final Serializer serializer = context.getBroker().getSerializer();
+            final DBBroker broker = context.getBroker();
+            final ConsumerE<ConsumerE<Serializer, IOException>, IOException> withSerializerFn = fn -> {
+                final Serializer serializer = broker.borrowSerializer();
+                try {
+                    fn.accept(serializer);
+                } finally {
+                    broker.returnSerializer(serializer);
+                }
+            };
 
             final NodeValue node = (NodeValue) args[2].itemAt(0);
-            final InputStream is = new NodeInputStream(context.getDatabase(), serializer, node);
+            final InputStream is = new NodeInputStream(broker.getBrokerPool(), withSerializerFn, node);
 
             // get chart
             final JFreeChart chart;
@@ -158,7 +177,7 @@ public class JFreeCharting extends StrictResponseFunction {
             // Render output
             if (isCalledAs("render")) {
                 final byte[] image = renderer.render(chart, config);
-                return BinaryValueFromInputStream.getInstance(context, new Base64BinaryValueType(), new ByteArrayInputStream(image));
+                return BinaryValueFromInputStream.getInstance(context, new Base64BinaryValueType(), new ByteArrayInputStream(image), this);
 
             } else {
 
@@ -198,7 +217,7 @@ public class JFreeCharting extends StrictResponseFunction {
             response.setHeader("Content-Encoding", contentEncoding);
         }
 
-        try (OutputStream os = response.getOutputStream()) {
+        try (final OutputStream os = response.getOutputStream()) {
             renderer.render(chart, config, os);
 
         } catch (final IOException ex) {

@@ -1,0 +1,37 @@
+<changelog xmlns="http://exist-db.org/xquery/repo">
+    <change version="0.2">
+        <ul xmlns="http://www.w3.org/1999/xhtml">
+            <li>Adding initial support for two new datasets: XYDataset and XYZDataset.</li>
+            <li>Added XYAreaChart, XYBarChart, ScatterPlot and XYLineChart (XYDataset) and BubbleChart
+                XYZDataset.</li>
+            <li>Added new configuration options for CategoryAxis and NumberAxis: foregroundAlpha, rangeLowerMargin,
+                rangeUpperMargin, domainLowerMargin (NumberAxis only), domainUpperMargin (NumberAxis only),
+                domainLowerBound (NumberAxis only), domainUpperBound (NumberAxis only), rangeAutoRangeIncludesZero,
+                domainAutoRangeIncludesZero (NumberAxis only), rangeZeroBaselineVisible, domainZeroBaselineVisible
+                (NumberAxis only), rangeIntegerTickUnits, domainIntegerTickUnits (NumberAxis only),
+                rangeGridlinesVisible, domainGridlinesVisible, and for ScatterPlot: dotHeight, dotWidth.
+            </li>
+            <li>Added new configuration options for plot: outlineVisible, pieSectionOutlinesVisible,
+                pieShadowColor. Also now possible to set null for pieShadowColor and plotBackgroundColor
+            </li>
+            <li>Switched to Java7.</li>
+        </ul>
+    </change>
+    <change version="0.5.0">
+        <ul xmlns="http://www.w3.org/1999/xhtml">
+            <li>Mavenized build.</li>
+            <li>Switch to Java8.</li>
+            <li>Compatible with eXist-db v4.6 and newer.</li>
+            <li>Made examples to output compressed SVG.</li>
+            <li>Removed deprecated draft map constructor for compatibility with forthcoming eXist 5.0.0-RC8.</li>
+        </ul>
+    </change>
+    <change version="0.6.0">
+        <ul xmlns="http://www.w3.org/1999/xhtml">
+            <li>Requires eXist-db v7 and Java 21.</li>
+            <li>Updated JFreeChart to 1.5.6 and Apache Batik to 1.20.</li>
+            <li>The example application now uses the HTML Templating Library package.</li>
+            <li>Switched the build from Maven to Gradle.</li>
+        </ul>
+    </change>
+</changelog>

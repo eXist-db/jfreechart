@@ -47,15 +47,15 @@ public class RendererFactory {
         // Construct the object
         try {
             final String renderer = "org.exist.xquery.modules.jfreechart.render." + type + "renderer";
-            final Class clazz = Class.forName(renderer);
-            final Object obj = clazz.newInstance();
+            final Class<?> clazz = Class.forName(renderer);
+            final Object obj = clazz.getDeclaredConstructor().newInstance();
 
             if (obj instanceof Renderer) {
                 retVal = (Renderer) obj;
             }
 
 
-        } catch (final ClassNotFoundException | InstantiationException | IllegalAccessException ex) {
+        } catch (final ReflectiveOperationException ex) {
             LOG.error(ex.getMessage());
 
         }

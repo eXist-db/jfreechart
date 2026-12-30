@@ -392,7 +392,7 @@ public class Configuration {
      */
     public void parse(final Node configuration) throws XPathException {
 
-        if (configuration.getNodeType() == Node.ELEMENT_NODE && configuration.getLocalName().equals("configuration")) {
+        if (configuration.getNodeType() == Node.ELEMENT_NODE && "configuration".equals(configuration.getLocalName())) {
 
             //Get the First Child
             Node child = configuration.getFirstChild();
@@ -711,7 +711,7 @@ public class Configuration {
                             break;
 
                         default:
-                            throw new XPathException("Unexpected key/value: " + localName + "/" +value);
+                            throw new XPathException("Unexpected key/value: " + localName + "/" + value);
                     }
 
                 }
@@ -728,9 +728,9 @@ public class Configuration {
      * otherwise NULL is returned.
      */
     private Boolean parseBoolean(final String value) {
-        if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("yes")) {
+        if ("true".equalsIgnoreCase(value) || "yes".equalsIgnoreCase(value)) {
             return true;
-        } else if (value.equalsIgnoreCase("false") || value.equalsIgnoreCase("no")) {
+        } else if ("false".equalsIgnoreCase(value) || "no".equalsIgnoreCase(value)) {
             return false;
         }
         return null;
