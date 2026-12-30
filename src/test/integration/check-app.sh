@@ -129,4 +129,43 @@ while IFS=$'\t' read -r name data; do
 done < <(tr -d '\n' < "$tmp/index.html" | grep -oE '<figure.*</figure>' | sed 's/<\/figure>/\
 /g' | sed -nE 's/.*src="examples\/([^"?]+)[^"]*".*href="examples\/([^"]+)".*/\1\t\2/p' | sed 's/\\t/\t/')
 
+# it must not be possible to get other documents, or to use the parameters of eXist-db
+while read -r path; do
+    result="$(curl --silent --path-as-is --max-time 60 --output "$tmp/body" --write-out '%{http_code}' "$app/$path" || true)"
+    if [[ "$result" == 40[034] ]]; then
+        echo "ok      rejected $path"
+    else
+        fail "$path is not rejected: $result"
+    fi
+done <<'EOF'
+examples
+examples/
+examples/../repo.xml
+examples/%2e%2e/repo.xml
+examples/..%2frepo.xml
+examples/%252e%252e/repo.xml
+examples/../../../system/config/db/collection.xconf
+examples/%2e%2e/%2e%2e/%2e%2e/system/config/db/collection.xconf
+examples/..%2f..%2f..%2fsystem%2fconfig%2fdb%2fcollection.xconf
+resources/css/../../repo.xml
+%2e%2e/jfreechart/repo.xml
+examples/../index.html
+repo.xml
+controller.xql
+modules/view.xql
+templates/page.html
+examples/salesdata.xml?_xsl=/db/apps/jfreechart/repo.xml
+examples/salesdata.xml?_query=1
+examples/areachart-advanced.xq?_source=yes
+index.html?_query=1
+EOF
+
+result="$(curl --silent --max-time 60 --output /dev/null --write-out '%{http_code}' --header 'Content-Type: application/xml' \
+    --data '<query xmlns="http://exist.sourceforge.net/NS/exist"><text>1</text></query>' "$app/examples/salesdata.xml" || true)"
+if [[ "$result" == 40[0345] ]]; then
+    echo "ok      rejected POST"
+else
+    fail "POST is not rejected: $result"
+fi
+
 exit "$failed"
