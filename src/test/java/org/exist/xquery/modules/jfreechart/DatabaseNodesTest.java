@@ -1,0 +1,245 @@
+/*
+ * SPDX-FileCopyrightText: 2026 The eXist-db Project
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ */
+package org.exist.xquery.modules.jfreechart;
+
+import org.exist.http.servlets.RequestWrapper;
+import org.exist.http.servlets.ResponseWrapper;
+import org.exist.storage.BrokerPool;
+import org.exist.storage.DBBroker;
+import org.exist.test.ExistEmbeddedServer;
+import org.exist.xquery.CompiledXQuery;
+import org.exist.xquery.XPathException;
+import org.exist.xquery.XQuery;
+import org.exist.xquery.XQueryContext;
+import org.exist.xquery.value.BinaryValue;
+import org.exist.xquery.value.NodeValue;
+import org.exist.xquery.value.Sequence;
+import org.jfree.data.xy.XYDataset;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
+import org.junit.Test;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.lang.reflect.Proxy;
+import java.nio.file.Files;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.TimeZone;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * Uses nodes from a running database as chart data.
+ */
+public class DatabaseNodesTest {
+
+    private static final String SERIES = """
+            <Series name="a"><Item><X>1</X><Y>10</Y></Item><Item><X>2</X><Y>20</Y></Item></Series>,
+            <Series name="b"><Item><X>3</X><Y>30</Y></Item></Series>""";
+
+    private static final String OTHER = "<XYDataset><Series name='other'/></XYDataset>";
+
+    @ClassRule
+    public static final ExistEmbeddedServer SERVER = new ExistEmbeddedServer(true, true);
+
+    @BeforeClass
+    public static void storeData() throws Exception {
+        query("""
+                let $data := <XYDataset>{%s}</XYDataset>
+                return (
+                    xmldb:store("/db", "data.xml", document { comment { "before" }, $data, comment { "after" } }),
+                    xmldb:store("/db", "nested.xml", <charts><p>text</p>{%s, $data, %s}</charts>)
+                )""".formatted(SERIES, OTHER, OTHER), (broker, result) -> null);
+        for (final String file : List.of("piedata.xml", "categorydata.xml", "xydata.xml", "xyzdata.xml", "timeseriesdata.xml")) {
+            final String xml = Files.readString(InMemoryNodes.EXAMPLES.resolve(file));
+            final String literal = '"' + xml.replace("&", "&amp;").replace("\"", "\"\"") + '"';
+            query("xmldb:store('/db', '" + file + "', " + literal + ")", (broker, result) -> null);
+        }
+    }
+
+    @Test
+    public void storedDocument() throws Exception {
+        assertDataset(true, "doc('/db/data.xml')");
+    }
+
+    @Test
+    public void storedElement() throws Exception {
+        assertDataset(true, "doc('/db/data.xml')/XYDataset");
+    }
+
+    @Test
+    public void storedElementBetweenSiblings() throws Exception {
+        assertDataset(true, "doc('/db/nested.xml')/charts/XYDataset[2]");
+    }
+
+    @Test
+    public void inMemoryDocument() throws Exception {
+        assertDataset(false, "document { comment { 'before' }, <XYDataset>{" + SERIES + "}</XYDataset> }");
+    }
+
+    @Test
+    public void inMemoryElement() throws Exception {
+        assertDataset(false, "<XYDataset>{" + SERIES + "}</XYDataset>");
+    }
+
+    @Test
+    public void inMemoryElementBetweenSiblings() throws Exception {
+        assertDataset(false, "<charts>{" + OTHER + ", <XYDataset>{" + SERIES + "}</XYDataset>, " + OTHER + "}</charts>/XYDataset[2]");
+    }
+
+    @Test
+    public void inMemoryElementWithStoredNodes() throws Exception {
+        assertDataset(false, "<XYDataset>{doc('/db/data.xml')//Series}</XYDataset>");
+    }
+
+    @Test
+    public void inMemoryDocumentWithStoredNodes() throws Exception {
+        assertDataset(false, "document { doc('/db/data.xml')/XYDataset }");
+    }
+
+    @Test
+    public void inMemoryElementAfterStoredNodes() throws Exception {
+        assertDataset(false, """
+                <charts>{doc('/db/nested.xml')//p, doc('/db/nested.xml')//XYDataset[1], <XYDataset>{
+                    doc('/db/data.xml')//Series[1], <Series name="b"><Item><X>3</X><Y>30</Y></Item></Series>
+                }</XYDataset>}</charts>/XYDataset[2]""");
+    }
+
+    @Test
+    public void updatedStoredDocument() throws Exception {
+        query("""
+                xmldb:store("/db", "updated.xml", <XYDataset><Series name="a"><Item><X>1</X><Y>10</Y></Item></Series></XYDataset>)""",
+                (broker, result) -> null);
+        query("""
+                update insert <Item><X>2</X><Y>20</Y></Item> into doc("/db/updated.xml")//Series,
+                update insert <Series name="b"><Item><X>3</X><Y>30</Y></Item></Series> into doc("/db/updated.xml")/XYDataset""",
+                (broker, result) -> null);
+        assertDataset(true, "doc('/db/updated.xml')");
+    }
+
+    @Test
+    public void nodeThatIsNotAnElement() {
+        for (final String node : List.of("text { 'x' }", "document { 'x' }", "doc('/db/data.xml')//@name")) {
+            assertThrows(node, IllegalArgumentException.class,
+                    () -> query(node, (broker, result) -> NodeReader.open(broker, (NodeValue) result.itemAt(0))));
+        }
+    }
+
+    @Test
+    public void renderFromXQuery() throws Exception {
+        for (final String[] chart : new String[][]{{"PieChart", "piedata.xml"}, {"BarChart", "categorydata.xml"},
+                {"XYLineChart", "xydata.xml"}, {"BubbleChart", "xyzdata.xml"}, {"TimeSeriesChart", "timeseriesdata.xml"}}) {
+            final byte[] stored = render(chart[0], "doc('/db/" + chart[1] + "')");
+            final byte[] inMemory = render(chart[0], "<data>{doc('/db/" + chart[1] + "')}</data>/*");
+
+            final BufferedImage image = ImageIO.read(new ByteArrayInputStream(stored));
+            assertEquals(400, image.getWidth());
+            assertEquals(300, image.getHeight());
+            assertArrayEquals(chart[0], stored, inMemory);
+        }
+    }
+
+    @Test
+    public void timeSeriesFromXQueryDates() throws Exception {
+        query("""
+                <XYDataset><Series name="s">{
+                    for $day in 0 to 2
+                    return <Item><X>{xs:date("2026-12-30Z") + $day * xs:dayTimeDuration("P1D")}</X><Y>{$day}</Y></Item>
+                }</Series></XYDataset>""", (broker, result) -> {
+            final XYDataset dataset = DatasetBuilder.readTimeSeriesDataset(
+                    NodeReader.open(broker, (NodeValue) result.itemAt(0)), TimeZone.getTimeZone("UTC"));
+            assertEquals(3, dataset.getItemCount(0));
+            assertEquals(Instant.parse("2027-01-01T00:00:00Z").toEpochMilli(), dataset.getXValue(0, 2), 0);
+            return null;
+        });
+    }
+
+    @Test
+    public void timeSeriesExample() throws Exception {
+        final String example = Files.readString(InMemoryNodes.EXAMPLES.resolve("timeserieschart-advanced.xq"))
+                .replace("jfreechart:stream-render(", "jfreechart:render(")
+                .replace("doc(\"", "doc(\"/db/");
+        final BufferedImage image = ImageIO.read(new ByteArrayInputStream(query(example, DatabaseNodesTest::readBinary)));
+        assertEquals(700, image.getWidth());
+        assertEquals(500, image.getHeight());
+    }
+
+    @Test
+    public void invalidDataFromXQuery() {
+        final XPathException ex = assertThrows(XPathException.class, () -> render("PieChart", "doc('/db/xydata.xml')"));
+        assertTrue(ex.getMessage(), ex.getMessage().contains("Expected <PieDataset> in the chart data, but found <XYDataset>."));
+    }
+
+    private static byte[] render(final String chartType, final String data) throws Exception {
+        return query("""
+                import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
+                jfreechart:render("%s", <configuration><imageType>png</imageType></configuration>, %s)""".formatted(chartType, data),
+                DatabaseNodesTest::readBinary);
+    }
+
+    private static byte[] readBinary(final DBBroker broker, final Sequence result) throws Exception {
+        final ByteArrayOutputStream os = new ByteArrayOutputStream();
+        ((BinaryValue) result.itemAt(0)).streamBinaryTo(os);
+        return os.toByteArray();
+    }
+
+    private static void assertDataset(final boolean stored, final String query) throws Exception {
+        query(query, (broker, result) -> {
+            assertEquals(1, result.getItemCount());
+            final NodeValue node = (NodeValue) result.itemAt(0);
+            assertEquals(stored ? NodeValue.PERSISTENT_NODE : NodeValue.IN_MEMORY_NODE, node.getImplementationType());
+
+            // twice, as reading must not change the node
+            for (int i = 0; i < 2; i++) {
+                final XYDataset dataset = DatasetBuilder.readXYDataset(NodeReader.open(broker, node));
+                assertEquals(2, dataset.getSeriesCount());
+                assertEquals("a", dataset.getSeriesKey(0));
+                assertEquals("b", dataset.getSeriesKey(1));
+                assertEquals(2, dataset.getItemCount(0));
+                assertEquals(1, dataset.getItemCount(1));
+                assertEquals(1.0, dataset.getX(0, 0));
+                assertEquals(10.0, dataset.getY(0, 0));
+                assertEquals(2.0, dataset.getX(0, 1));
+                assertEquals(20.0, dataset.getY(0, 1));
+                assertEquals(3.0, dataset.getX(1, 0));
+                assertEquals(30.0, dataset.getY(1, 0));
+            }
+            return null;
+        });
+    }
+
+    @FunctionalInterface
+    interface ResultReader<T> {
+        T read(DBBroker broker, Sequence result) throws Exception;
+    }
+
+    static <T> T query(final String query, final ResultReader<T> resultReader) throws Exception {
+        final BrokerPool pool = SERVER.getBrokerPool();
+        final XQuery xquery = pool.getXQueryService();
+        try (DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()))) {
+            final XQueryContext context = new XQueryContext(pool);
+            // the functions of the module need a HTTP response
+            context.setHttpContext(new XQueryContext.HttpContext(stub(RequestWrapper.class), stub(ResponseWrapper.class), null));
+            final CompiledXQuery compiled = xquery.compile(context, query);
+            try {
+                return resultReader.read(broker, xquery.execute(broker, compiled, null, false));
+            } finally {
+                context.runCleanupTasks();
+                context.reset();
+            }
+        }
+    }
+
+    private static <T> T stub(final Class<T> type) {
+        return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (proxy, method, args) -> null));
+    }
+}

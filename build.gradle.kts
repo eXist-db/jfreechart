@@ -22,7 +22,6 @@ repositories {
 dependencies {
     // provided by eXist-db
     compileOnly(libs.exist.core)
-    compileOnly(libs.j8fu)
     compileOnly(libs.log4j.api)
 
     // when changing these, also check requiredJars below
@@ -31,6 +30,8 @@ dependencies {
     implementation(libs.batik.dom)
 
     testImplementation(libs.exist.core)
+    // for the embedded database server
+    testImplementation(variantOf(libs.exist.core) { classifier("tests") })
     testImplementation(libs.junit)
 }
 

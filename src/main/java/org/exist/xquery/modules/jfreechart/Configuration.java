@@ -14,6 +14,10 @@ import org.w3c.dom.Node;
 
 import java.awt.Color;
 import java.text.MessageFormat;
+import java.text.SimpleDateFormat;
+import java.time.DateTimeException;
+import java.time.ZoneId;
+import java.util.TimeZone;
 
 /**
  * Class for storing all configuration items for charts, except chart type.
@@ -53,6 +57,10 @@ public class Configuration {
     private String categoryItemLabelGeneratorParameter = "{2}";
     private String categoryItemLabelGeneratorNumberFormat = "0";
     private CategoryLabelPositions categoryLabelPositions = CategoryLabelPositions.STANDARD;
+
+    // Time axis; not the time zone of the server, to get the same chart on each server
+    private TimeZone timeZone = TimeZone.getTimeZone("UTC");
+    private String dateFormat;
 
     // Orientation and Order
     private TableOrder order = TableOrder.BY_COLUMN;
@@ -260,6 +268,17 @@ public class Configuration {
         return barWidth;
     }
 
+    public TimeZone getTimeZone() {
+        return timeZone;
+    }
+
+    /**
+     * Get the pattern for the dates on the time axis, NULL when the format depends on the range of the axis.
+     */
+    public String getDateFormat() {
+        return dateFormat;
+    }
+
     public String getDomainAxisLabel() {
         return domainAxisLabel;
     }
@@ -414,6 +433,21 @@ public class Configuration {
                             break;
                         case "timeAxisColor":
                             timeAxisColor = Colour.getColor(value);
+                            break;
+                        case "timeZone":
+                            try {
+                                timeZone = TimeZone.getTimeZone(ZoneId.of(value));
+                            } catch (final DateTimeException ex) {
+                                throw new XPathException(MessageFormat.format("Wrong value for \"{0}\": {1}", localName, ex.getMessage()));
+                            }
+                            break;
+                        case "dateFormat":
+                            try {
+                                new SimpleDateFormat(value);
+                            } catch (final IllegalArgumentException ex) {
+                                throw new XPathException(MessageFormat.format("Wrong value for \"{0}\": {1}", localName, ex.getMessage()));
+                            }
+                            dateFormat = value;
                             break;
                         case "domainAxisLabel":
                             domainAxisLabel = value;

@@ -13,13 +13,12 @@ import org.junit.runners.Parameterized.Parameter;
 import org.junit.runners.Parameterized.Parameters;
 
 import javax.imageio.ImageIO;
+import javax.xml.stream.XMLStreamReader;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.zip.GZIPInputStream;
 
 import static org.junit.Assert.assertEquals;
@@ -31,8 +30,6 @@ import static org.junit.Assert.assertTrue;
  */
 @RunWith(Parameterized.class)
 public class ChartRenderingTest {
-
-    private static final Path EXAMPLES = Path.of("src/main/xar-resources/examples");
 
     @Parameters(name = "{0}")
     public static Object[][] chartTypes() {
@@ -53,6 +50,7 @@ public class ChartRenderingTest {
                 {"XYAreaChart", "xydata.xml"},
                 {"XYBarChart", "xydata.xml"},
                 {"XYLineChart", "xydata.xml"},
+                {"TimeSeriesChart", "timeseriesdata.xml"},
                 {"BubbleChart", "xyzdata.xml"},
         };
     }
@@ -87,11 +85,10 @@ public class ChartRenderingTest {
 
     private byte[] render(final String imageType) throws Exception {
         final Configuration config = new Configuration();
-        try (InputStream is = Files.newInputStream(EXAMPLES.resolve(dataFile))) {
-            final JFreeChart chart = JFreeChartFactory.createJFreeChart(chartType, config, is);
-            assertNotNull(chart);
-            return RendererFactory.getRenderer(imageType).render(chart, config);
-        }
+        final XMLStreamReader reader = NodeReader.open(null, InMemoryNodes.example(dataFile));
+        final JFreeChart chart = JFreeChartFactory.createJFreeChart(chartType, config, reader);
+        assertNotNull(chart);
+        return RendererFactory.getRenderer(imageType).render(chart, config);
     }
 
     private static void assertImage(final byte[] data) throws IOException {

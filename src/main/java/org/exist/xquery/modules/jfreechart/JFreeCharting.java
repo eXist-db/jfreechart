@@ -4,14 +4,10 @@
  */
 package org.exist.xquery.modules.jfreechart;
 
-import com.evolvedbinary.j8fu.function.ConsumerE;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.dom.QName;
 import org.exist.http.servlets.ResponseWrapper;
-import org.exist.storage.DBBroker;
-import org.exist.storage.serializers.Serializer;
-import org.exist.validation.internal.node.NodeInputStream;
 import org.exist.xquery.Cardinality;
 import org.exist.xquery.ErrorCodes;
 import org.exist.xquery.FunctionSignature;
@@ -30,9 +26,10 @@ import org.exist.xquery.value.SequenceType;
 import org.exist.xquery.value.Type;
 import org.jfree.chart.JFreeChart;
 
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 
 
@@ -63,13 +60,14 @@ public class JFreeCharting extends StrictResponseFunction {
             "RingChart SpiderWebChart StackedAreaChart StackedBarChart " +
             "StackedBarChart3D WaterfallChart. " +
             "XYDataset: ScatterPlot XYAreaChart XYBarChart XYLineChart. " +
+            "XYDataset with xs:dateTime or xs:date values for X: TimeSeriesChart. " +
             "XYZDataset: BubbleChart. ";
     // see wiki? /ljo
     private static final String parametersText = "The configuration for the chart.  The " +
             "configuration should be supplied as follows: <configuration>" +
             "<param1>Value1</param1><param2>Value2</param2>/<configuration>.  " +
             "Supported parameters: width height title categoryAxisLabel timeAxisLabel " +
-            "valueAxisLabel domainAxisLabel rangeAxisLabel pieSectionLabel pieSectionNumberFormat pieSectionPercentFormat orientation " +
+            "timeZone dateFormat valueAxisLabel domainAxisLabel rangeAxisLabel pieSectionLabel pieSectionNumberFormat pieSectionPercentFormat orientation " +
             "titleColor chartBackgroundColor plotBackgroundColor rangeLowerBound rangeUpperBound categoryItemLabelGeneratorClass seriesColors sectionColors sectionColorsDelimiter " +
             "categoryAxisColor valueAxisColor timeAxisColor " +
             "order legend tooltips urls " +
@@ -90,7 +88,7 @@ public class JFreeCharting extends StrictResponseFunction {
                             new FunctionParameterSequenceType("chart-type", Type.STRING, Cardinality.EXACTLY_ONE, chartText),
                             new FunctionParameterSequenceType("configuration", Type.NODE, Cardinality.EXACTLY_ONE, parametersText),
                             new FunctionParameterSequenceType("data", Type.NODE, Cardinality.EXACTLY_ONE,
-                                    "The CategoryDataset or PieDataset, supplied as JFreechart XML.")
+                                    "The CategoryDataset, PieDataset, XYDataset or XYZDataset, supplied as JFreechart XML.")
                     },
                     new FunctionReturnSequenceType(Type.BASE64_BINARY, Cardinality.ZERO_OR_ONE, "the generated PNG image file")
             ),
@@ -102,7 +100,7 @@ public class JFreeCharting extends StrictResponseFunction {
                             new FunctionParameterSequenceType("chart-type", Type.STRING, Cardinality.EXACTLY_ONE, chartText),
                             new FunctionParameterSequenceType("configuration", Type.NODE, Cardinality.EXACTLY_ONE, parametersText),
                             new FunctionParameterSequenceType("data", Type.NODE, Cardinality.EXACTLY_ONE,
-                                    "The CategoryDataset or PieDataset, supplied as JFreechart XML.")
+                                    "The CategoryDataset, PieDataset, XYDataset or XYZDataset, supplied as JFreechart XML.")
                     },
                     new SequenceType(Type.EMPTY_SEQUENCE, Cardinality.EMPTY_SEQUENCE)
             )
@@ -128,24 +126,12 @@ public class JFreeCharting extends StrictResponseFunction {
             final Configuration config = new Configuration();
             config.parse(((NodeValue) args[1].itemAt(0)).getNode());
 
-            // Get datastream
-            final DBBroker broker = context.getBroker();
-            final ConsumerE<ConsumerE<Serializer, IOException>, IOException> withSerializerFn = fn -> {
-                final Serializer serializer = broker.borrowSerializer();
-                try {
-                    fn.accept(serializer);
-                } finally {
-                    broker.returnSerializer(serializer);
-                }
-            };
-
-            final NodeValue node = (NodeValue) args[2].itemAt(0);
-            final InputStream is = new NodeInputStream(broker.getBrokerPool(), withSerializerFn, node);
-
             // get chart
             final JFreeChart chart;
             try {
-                chart = JFreeChartFactory.createJFreeChart(chartType, config, is);
+                // read the data directly from the node
+                final XMLStreamReader reader = NodeReader.open(context.getBroker(), (NodeValue) args[2].itemAt(0));
+                chart = JFreeChartFactory.createJFreeChart(chartType, config, reader);
 
             } catch (final IllegalArgumentException ex) {
                 throw new XPathException(this, ex.getMessage());
@@ -177,7 +163,7 @@ public class JFreeCharting extends StrictResponseFunction {
             LOG.error(ex);
             throw ex;
 
-        } catch (final IOException ex) {
+        } catch (final IOException | XMLStreamException ex) {
             LOG.error(ex);
             throw new XPathException(this, ex.getMessage());
         }

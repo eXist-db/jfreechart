@@ -36,6 +36,12 @@
             <li>Updated JFreeChart to 1.5.6 and Apache Batik to 1.20.</li>
             <li>The example application now uses the HTML Templating Library package.</li>
             <li>Switched the build from Maven to Gradle.</li>
+            <li>Added TimeSeriesChart, for a XYDataset with xs:dateTime or xs:date values, with the new configuration
+                options timeZone (default UTC) and dateFormat.</li>
+            <li>Chart data is read directly from the nodes, without serializing and parsing it. XIncludes in the data
+                are no longer expanded; use util:expand() for this.</li>
+            <li>Fixed: the last item of each series in an XYDataset or XYZDataset was added twice.</li>
+            <li>Invalid chart data is now always reported as an error.</li>
         </ul>
     </change>
 </changelog>

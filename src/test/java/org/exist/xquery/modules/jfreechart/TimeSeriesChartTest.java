@@ -1,0 +1,123 @@
+/*
+ * SPDX-FileCopyrightText: 2026 The eXist-db Project
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ */
+package org.exist.xquery.modules.jfreechart;
+
+import org.exist.xquery.XPathException;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.axis.DateAxis;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.plot.XYPlot;
+import org.jfree.data.xy.XYDataset;
+import org.junit.Test;
+import org.w3c.dom.Document;
+
+import java.awt.Color;
+import java.time.Instant;
+import java.util.Date;
+import java.util.TimeZone;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * Tests the dates of the time series chart.
+ */
+public class TimeSeriesChartTest {
+
+    @Test
+    public void datesWithTimeZone() throws Exception {
+        assertDate("2026-12-30T10:00:00Z", "2026-12-30T10:00:00Z", "Europe/Amsterdam");
+        assertDate("2026-12-30T09:00:00Z", "2026-12-30T10:00:00+01:00", "America/New_York");
+        assertDate("2026-12-30T10:00:00.123Z", " 2026-12-30T10:00:00.123Z ", "UTC");
+        assertDate("2026-12-29T23:00:00Z", "2026-12-30+01:00", "UTC");
+    }
+
+    @Test
+    public void datesWithoutTimeZoneUseTheConfiguredOne() throws Exception {
+        assertDate("2026-12-30T10:00:00Z", "2026-12-30T10:00:00", "UTC");
+        assertDate("2026-12-30T09:00:00Z", "2026-12-30T10:00:00", "Europe/Amsterdam");
+        // daylight saving time
+        assertDate("2026-07-01T08:00:00Z", "2026-07-01T10:00:00", "Europe/Amsterdam");
+        assertDate("2026-06-30T22:00:00Z", "2026-07-01", "Europe/Amsterdam");
+    }
+
+    @Test
+    public void invalidDates() {
+        for (final String date : new String[]{"", "1", "1767088800000", "2026", "10:00:00", "30-12-2026", "2026-13-01", "2026-02-30"}) {
+            final IllegalArgumentException ex = assertThrows(date, IllegalArgumentException.class, () -> read(date, "UTC"));
+            assertEquals("Value '" + date + "' of <X> is not a xs:dateTime or xs:date.", ex.getMessage());
+        }
+    }
+
+    @Test
+    public void itemsAreSortedAndMissingValuesAreKept() throws Exception {
+        final XYDataset dataset = DatasetBuilder.readTimeSeriesDataset(NodeReader.open(null, InMemoryNodes.parse("""
+                <XYDataset><Series name="s">
+                    <Item><X>2026-12-31</X><Y>2</Y></Item>
+                    <Item><X>2026-12-30</X><Y/></Item>
+                    <Item><X>2026-12-29</X><Y>1</Y></Item>
+                </Series></XYDataset>""")), TimeZone.getTimeZone("UTC"));
+
+        assertEquals(1.0, dataset.getY(0, 0));
+        assertNull(dataset.getY(0, 1));
+        assertEquals(2.0, dataset.getY(0, 2));
+    }
+
+    @Test
+    public void defaultConfiguration() throws Exception {
+        final XYPlot plot = createChart("").getXYPlot();
+        final DateAxis axis = (DateAxis) plot.getDomainAxis();
+
+        assertEquals("UTC", axis.getTimeZone().getID());
+        assertNull(axis.getDateFormatOverride());
+        assertEquals(PlotOrientation.VERTICAL, plot.getOrientation());
+        assertTrue(axis.getRange().contains(Instant.parse("2026-12-30T00:00:00Z").toEpochMilli()));
+        assertTrue(axis.getRange().getLength() < 24 * 60 * 60 * 1000);
+    }
+
+    @Test
+    public void timeAxisConfiguration() throws Exception {
+        final XYPlot plot = createChart("""
+                <timeAxisLabel>When</timeAxisLabel><timeAxisColor>red</timeAxisColor>
+                <valueAxisLabel>What</valueAxisLabel><valueAxisColor>blue</valueAxisColor>
+                <timeZone>Europe/Amsterdam</timeZone><dateFormat>yyyy-MM-dd HH:mm</dateFormat>
+                <domainLowerMargin>0.1</domainLowerMargin><domainUpperMargin>0.2</domainUpperMargin>""").getXYPlot();
+        final DateAxis axis = (DateAxis) plot.getDomainAxis();
+
+        assertEquals("When", axis.getLabel());
+        assertEquals(Color.RED, axis.getLabelPaint());
+        assertEquals("What", plot.getRangeAxis().getLabel());
+        assertEquals(Color.BLUE, plot.getRangeAxis().getLabelPaint());
+        assertEquals("Europe/Amsterdam", axis.getTimeZone().getID());
+        assertEquals("2026-12-30 11:00", axis.getDateFormatOverride().format(Date.from(Instant.parse("2026-12-30T10:00:00Z"))));
+        assertEquals(0.1, axis.getLowerMargin(), 0);
+        assertEquals(0.2, axis.getUpperMargin(), 0);
+    }
+
+    @Test
+    public void invalidConfiguration() {
+        assertThrows(XPathException.class, () -> createChart("<timeZone>Europe/Nowhere</timeZone>"));
+        assertThrows(XPathException.class, () -> createChart("<dateFormat>foo</dateFormat>"));
+    }
+
+    private static JFreeChart createChart(final String options) throws Exception {
+        final Configuration config = new Configuration();
+        config.parse(((Document) InMemoryNodes.parse("<configuration>" + options + "</configuration>").getNode()).getDocumentElement());
+        return JFreeChartFactory.createJFreeChart("TimeSeriesChart", config,
+                NodeReader.open(null, InMemoryNodes.example("timeseriesdata.xml")));
+    }
+
+    private static void assertDate(final String expected, final String date, final String timeZone) throws Exception {
+        assertEquals(date, Instant.parse(expected).toEpochMilli(), read(date, timeZone));
+    }
+
+    private static long read(final String date, final String timeZone) throws Exception {
+        return (long) DatasetBuilder.readTimeSeriesDataset(NodeReader.open(null, InMemoryNodes.parse(
+                "<XYDataset><Series name='s'><Item><X>" + date + "</X><Y>1</Y></Item></Series></XYDataset>")),
+                TimeZone.getTimeZone(timeZone)).getXValue(0, 0);
+    }
+}

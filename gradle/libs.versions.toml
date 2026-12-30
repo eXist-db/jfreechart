@@ -15,8 +15,7 @@ xar-plugin = "1.0.0"
 
 [libraries]
 exist-core = { module = "org.exist-db:exist-core", version.ref = "exist" }
-# no version: these get the version that exist-core uses
-j8fu = { module = "com.evolvedbinary.j8fu:j8fu" }
+# no version: this gets the version that exist-core uses
 log4j-api = { module = "org.apache.logging.log4j:log4j-api" }
 
 batik-dom = { module = "org.apache.xmlgraphics:batik-dom", version.ref = "batik" }

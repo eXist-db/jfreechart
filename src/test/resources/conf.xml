@@ -722,7 +722,8 @@
             raise-error-on-failed-retrieval="no">
 
         <builtin-modules>
-            <module uri="https://my-organisation.com/exist-db/ns/app/my-java-module" class="org.exist.xquery.modules.jfreechart.ExampleModule"/>
+            <module uri="http://exist-db.org/xquery/xmldb" class="org.exist.xquery.functions.xmldb.XMLDBModule"/>
+            <module uri="http://exist-db.org/xquery/jfreechart" class="org.exist.xquery.modules.jfreechart.JFreeChartModule"/>
         </builtin-modules>
     </xquery>
 

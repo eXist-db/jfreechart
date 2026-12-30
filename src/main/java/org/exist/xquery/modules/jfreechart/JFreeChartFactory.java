@@ -10,6 +10,7 @@ import org.exist.xquery.XPathException;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.CategoryLabelPositions;
+import org.jfree.chart.axis.DateAxis;
 import org.jfree.chart.axis.NumberAxis;
 import org.jfree.chart.axis.SymbolAxis;
 import org.jfree.chart.labels.CategoryItemLabelGenerator;
@@ -30,20 +31,20 @@ import org.jfree.chart.title.TextTitle;
 import org.jfree.chart.ui.RectangleEdge;
 import org.jfree.data.category.CategoryDataset;
 import org.jfree.data.general.PieDataset;
-import org.jfree.data.xml.DatasetReader;
-import org.jfree.data.xml.XYDatasetReader;
 import org.jfree.data.xy.IntervalXYDataset;
 import org.jfree.data.xy.XYDataset;
 import org.jfree.data.xy.XYZDataset;
 
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
 import java.awt.BasicStroke;
 import java.awt.Color;
-import java.io.IOException;
-import java.io.InputStream;
 import java.lang.reflect.Constructor;
+import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
+import java.text.SimpleDateFormat;
 import java.util.StringTokenizer;
 
 /**
@@ -62,12 +63,14 @@ public class JFreeChartFactory {
      *
      * @param chartType One of the many chart types.
      * @param conf      Chart configuration
-     * @param is        Inputstream containing chart data
+     * @param reader    Reader for the chart data
      * @return Initialized chart or NULL in case of issues.
      * @throws org.exist.xquery.XPathException Thrown when something unexpected happens
+     * @throws XMLStreamException              Thrown when the chart data cannot be read
+     * @throws IllegalArgumentException        Thrown when the chart data is not valid for the chart type
      */
-    public static JFreeChart createJFreeChart(final String chartType, final Configuration conf, final InputStream is)
-            throws XPathException {
+    public static JFreeChart createJFreeChart(final String chartType, final Configuration conf, final XMLStreamReader reader)
+            throws XPathException, XMLStreamException {
 
         LOGGER.debug("Generating " + chartType);
 
@@ -77,38 +80,32 @@ public class JFreeChartFactory {
         XYDataset xyDataset = null;
         XYZDataset xyzDataset = null;
 
-        try (is) {
-            try {
-                if (null != chartType) switch (chartType) {
-                    case "PieChart":
-                    case "PieChart3D":
-                    case "RingChart":
-                        LOGGER.debug("Reading XML PieDataset");
-                        pieDataset = DatasetReader.readPieDatasetFromXML(is);
-                        break;
-                    case "ScatterPlot":
-                    case "XYAreaChart":
-                    case "XYBarChart":
-                    case "XYLineChart":
-                        LOGGER.debug("Reading XML XYDataset");
-                        xyDataset = XYDatasetReader.readXYDatasetFromXML(is);
-                        break;
-                    case "BubbleChart":
-                        LOGGER.debug("Reading XML XYZDataset");
-                        xyzDataset = XYDatasetReader.readXYZDatasetFromXML(is);
-                        break;
-                    default:
-                        LOGGER.debug("Reading XML CategoryDataset");
-                        categoryDataset = DatasetReader.readCategoryDatasetFromXML(is);
-                        break;
-                }
-
-            } catch (final IOException ex) {
-                throw new XPathException(ex.getMessage());
-
-            }
-        } catch (final IOException ex) {
-            //
+        switch (chartType) {
+            case "PieChart":
+            case "PieChart3D":
+            case "RingChart":
+                LOGGER.debug("Reading PieDataset");
+                pieDataset = DatasetBuilder.readPieDataset(reader);
+                break;
+            case "ScatterPlot":
+            case "XYAreaChart":
+            case "XYBarChart":
+            case "XYLineChart":
+                LOGGER.debug("Reading XYDataset");
+                xyDataset = DatasetBuilder.readXYDataset(reader);
+                break;
+            case "TimeSeriesChart":
+                LOGGER.debug("Reading XYDataset with dates");
+                xyDataset = DatasetBuilder.readTimeSeriesDataset(reader, conf.getTimeZone());
+                break;
+            case "BubbleChart":
+                LOGGER.debug("Reading XYZDataset");
+                xyzDataset = DatasetBuilder.readXYZDataset(reader);
+                break;
+            default:
+                LOGGER.debug("Reading CategoryDataset");
+                categoryDataset = DatasetBuilder.readCategoryDataset(reader);
+                break;
         }
 
         // Return chart
@@ -253,6 +250,14 @@ public class JFreeChartFactory {
 
                 setPlotAndNumberAxisParameters(chart, conf);
                 break;
+            case "TimeSeriesChart":
+                // time always runs from left to right, regardless of the orientation
+                chart = ChartFactory.createTimeSeriesChart(
+                        conf.getTitle(), conf.getTimeAxisLabel(), conf.getValueAxisLabel(), xyDataset,
+                        conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
+
+                setTimeSeriesParameters(chart, conf);
+                break;
             case "BubbleChart":
                 chart = ChartFactory.createBubbleChart(
                         conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyzDataset,
@@ -268,7 +273,7 @@ public class JFreeChartFactory {
                         + "MultiplePieChart MultiplePieChart3D PieChart PieChart3D "
                         + "RingChart SpiderWebChart StackedAreaChart StackedBarChart "
                         + "StackedBarChart3D WaterfallChart. "
-                        + "XYDataset: ScatterPlot XYAreaChart XYBarChart XYLineChart. "
+                        + "XYDataset: ScatterPlot XYAreaChart XYBarChart XYLineChart TimeSeriesChart. "
                         + "XYZDataset: BubbleChart.");
                 break;
 
@@ -417,6 +422,32 @@ public class JFreeChartFactory {
             piePlot.setOutlinePaint(config.getOutlineColor()); //null
             piePlot.setShadowPaint(config.getPieShadowColor()); //null
         }
+    }
+
+    private static void setTimeSeriesParameters(final JFreeChart chart, final Configuration config) {
+        final XYPlot plot = chart.getXYPlot();
+
+        final DateAxis timeAxis = (DateAxis) plot.getDomainAxis();
+        timeAxis.setTimeZone(config.getTimeZone());
+        if (config.getDateFormat() != null) {
+            final DateFormat dateFormat = new SimpleDateFormat(config.getDateFormat());
+            dateFormat.setTimeZone(config.getTimeZone());
+            timeAxis.setDateFormatOverride(dateFormat);
+        }
+        if (config.getDomainLowerMargin() != null) {
+            timeAxis.setLowerMargin(config.getDomainLowerMargin());
+        }
+        if (config.getDomainUpperMargin() != null) {
+            timeAxis.setUpperMargin(config.getDomainUpperMargin());
+        }
+        if (config.getTimeAxisColor() != null) {
+            timeAxis.setLabelPaint(config.getTimeAxisColor());
+        }
+        if (config.getValueAxisColor() != null) {
+            plot.getRangeAxis().setLabelPaint(config.getValueAxisColor());
+        }
+
+        setPlotAndNumberAxisParameters(chart, config);
     }
 
     private static void setRenderer(final JFreeChart chart, final Configuration config) {
