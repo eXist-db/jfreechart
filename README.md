@@ -37,3 +37,9 @@ There will be a `.xar` file in the `build/libs/` sub-folder.
 The package is assembled by the [Gradle XAR Plugin](https://github.com/eXist-db/gradle-xar-plugin), configured in
 `build.gradle.kts`. The version is set in `gradle.properties`, the dependency versions in
 `gradle/libs.versions.toml`, and the changelog is in `src/main/xar/changelog.xml`.
+
+To check the example application of an installed package in a running eXist-db:
+
+```bash
+src/test/integration/check-app.sh http://localhost:8080/exist
+```

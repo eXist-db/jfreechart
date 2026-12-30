@@ -24,3 +24,25 @@ jobs:
         cache: gradle
     - name: Build with Gradle
       run: ./gradlew build
+
+    # The Java module of a package is loaded when eXist-db starts, so the XAR is added before starting the container.
+    # The image has the same version as the eXist-db that is used for compiling.
+    - name: Start eXist-db with the XAR installed
+      run: |
+        version="$(sed -n 's/^exist = "\(.*\)"$/\1/p' gradle/libs.versions.toml)"
+        docker create --name exist --publish 8080:8080 "existdb/existdb:${version:?}"
+        docker cp build/libs/jfreechart-*.xar exist:/exist/autodeploy/
+        docker start exist
+        for _ in $(seq 60); do
+          if curl --silent --fail --output /dev/null http://localhost:8080/exist/apps/jfreechart/index.html; then
+            exit 0
+          fi
+          sleep 3
+        done
+        echo "The example application is not available"
+        exit 1
+    - name: Check the example application
+      run: src/test/integration/check-app.sh http://localhost:8080/exist
+    - name: Show the log of eXist-db
+      if: failure()
+      run: docker logs exist
