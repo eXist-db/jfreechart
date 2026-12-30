@@ -65,11 +65,11 @@ else
 fi
 
 # the page must use the selected image type for all charts
-for type in png svg jpg; do
-    result="$(fetch "$app/index.html?imageType=$type")"
+for type in "" svgz png jpg; do
+    result="$(fetch "$app/index.html${type:+?imageType=$type}")"
     charts="$(grep -oE 'src="examples/[^"]*"' "$tmp/body" || true)"
-    if [[ "$result" == 200\ * && -n "$charts" ]] && ! grep -qv "?imageType=$type\"" <<< "$charts"; then
-        echo "ok      index.html with $type"
+    if [[ "$result" == 200\ * && -n "$charts" ]] && ! grep -qv "?imageType=${type:-svgz}\"" <<< "$charts"; then
+        echo "ok      index.html with ${type:-the default image type}"
     else
         fail "index.html with $type: $result"
     fi
@@ -79,11 +79,11 @@ done
 for file in "$examples"/*.xq; do
     name="$(basename "$file")"
 
-    result="$(fetch "$app/examples/$name")"
+    result="$(fetch "$app/examples/$name?imageType=png")"
     if [[ "$result" == "200 image/png"* ]] && [[ "$(head -c 8 "$tmp/body" | od -An -tx1 | tr -d ' \n')" == 89504e470d0a1a0a ]]; then
-        echo "ok      $name"
+        echo "ok      $name as png"
     else
-        fail "$name: $result"
+        fail "$name as png: $result"
         head -c 2000 "$tmp/body" 2>/dev/null || true
         echo
     fi
@@ -97,7 +97,8 @@ for file in "$examples"/*.xq; do
         echo
     fi
 
-    result="$(fetch "$app/examples/$name?imageType=svg")"
+    # the default is compressed SVG
+    result="$(fetch "$app/examples/$name")"
     if [[ "$result" == "200 image/svg+xml"* ]] && grep -q '<svg' "$tmp/body"; then
         echo "ok      $name as svg"
     else

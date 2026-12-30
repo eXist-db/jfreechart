@@ -9,8 +9,8 @@ module namespace app="http://exist-db.org/showcase/jfreechart/templates";
 import module namespace templates="http://exist-db.org/xquery/html-templating" ;
 import module namespace config="http://exist-db.org/showcase/jfreechart/config" at "config.xqm";
 
-(: The image types that can be selected, the first one is the default. :)
-declare variable $app:image-types := ("png", "svg", "jpg");
+(: The image types that can be selected, the first one is the default. SVGZ is compressed SVG. :)
+declare variable $app:image-types := ("svgz", "png", "jpg");
 
 (:~
  : Shows links to switch the image type of the charts.
@@ -28,7 +28,7 @@ function app:image-types($node as node(), $model as map(*), $imageType as xs:str
                 <a href="?imageType={$type}" class="btn btn-outline-primary{if ($selected) then " active" else ()}">
                     {
                         if ($selected) then attribute aria-current { "true" } else (),
-                        upper-case($type)
+                        if ($type eq "svgz") then "SVG" else upper-case($type)
                     }
                 </a>
         }

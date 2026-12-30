@@ -13,7 +13,7 @@ import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
     <configuration>
-        <imageType>{request:get-parameter("imageType", "png")}</imageType>
+        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
         <height>500</height>
         <width>700</width>
         <title>FlowChart</title>

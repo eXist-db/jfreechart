@@ -26,7 +26,9 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -34,9 +36,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.TimeZone;
 import java.util.stream.Stream;
+import java.util.zip.GZIPInputStream;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -163,12 +167,10 @@ public class DatabaseNodesTest {
                 "document { doc('/db/config.xml')/configuration }",
                 "document { <configuration><width>640</width><height>200</height></configuration> }",
                 "<configuration>{doc('/db/config.xml')//width, <height>200</height>}</configuration>")) {
-            final byte[] png = query("""
+            final byte[] image = query("""
                     import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
                     jfreechart:render("PieChart", %s, doc("/db/piedata.xml"))""".formatted(config), DatabaseNodesTest::readBinary);
-            final BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
-            assertEquals(config, 640, image.getWidth());
-            assertEquals(config, 200, image.getHeight());
+            assertSvgz(config, 640, 200, image);
         }
     }
 
@@ -208,9 +210,22 @@ public class DatabaseNodesTest {
                     .replace("jfreechart:stream-render(", "jfreechart:render(")
                     .replace("doc(\"", "doc(\"/db/")
                     .replace("doc('", "doc('/db/");
-            final BufferedImage image = ImageIO.read(new ByteArrayInputStream(query(example, DatabaseNodesTest::readBinary)));
+            final String asPng = example.replace("request:get-parameter(\"imageType\", \"svgz\")", "\"png\"");
+            assertNotEquals(file, example, asPng);
+            final BufferedImage image = ImageIO.read(new ByteArrayInputStream(query(asPng, DatabaseNodesTest::readBinary)));
             assertTrue(file, example.contains("<width>" + image.getWidth() + "</width>"));
             assertTrue(file, example.contains("<height>" + image.getHeight() + "</height>"));
+            assertSvgz(file, image.getWidth(), image.getHeight(), query(example, DatabaseNodesTest::readBinary));
+        }
+    }
+
+    /** Compressed SVG is the default image type. */
+    private static void assertSvgz(final String message, final int width, final int height, final byte[] image) throws IOException {
+        try (InputStream is = new GZIPInputStream(new ByteArrayInputStream(image))) {
+            final String svg = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            assertTrue(message, svg.contains("viewBox=\"0 0 " + width + " " + height + "\""));
+            // Batik writes a line break before the last character
+            assertTrue(message, svg.replaceAll("\\s", "").endsWith("</svg>"));
         }
     }
 

@@ -67,7 +67,7 @@ public class JFreeCharting extends StrictResponseFunction {
             "tableOrder legend tooltips urls " +
             "domainLowerMargin domainUpperMargin foregroundAlpha dotHeight dotWidth " +
             "histogramBins domainCyclePeriod useDomainSymbolAxis useDomainNumberAxis domainGridbandsVisible useRangeSymbolAxis rangeGridbandsVisible lineWidth " +
-            "imageType (png, jpg, svg or svgz) outlineColor pieShadowColor categoryLabelPositions " +
+            "imageType (svgz, svg, png or jpg; default svgz) outlineColor pieShadowColor categoryLabelPositions " +
             "categoryItemLabelGeneratorParameter categoryItemLabelGeneratorNumberFormat " +
             "rangeLowerMargin rangeUpperMargin domainLowerBound domainUpperBound " +
             "outlineVisible pieSectionOutlinesVisible domainGridlinesVisible rangeGridlinesVisible " +

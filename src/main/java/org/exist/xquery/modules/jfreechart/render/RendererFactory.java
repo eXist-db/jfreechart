@@ -4,10 +4,12 @@
  */
 package org.exist.xquery.modules.jfreechart.render;
 
+import org.exist.xquery.modules.jfreechart.Configuration;
+
 import java.util.Locale;
 
 /**
- * Renderer factory, defaults to PNG when no type is specified.
+ * Renderer factory, defaults to compressed SVG when no type is specified.
  *
  * @author Dannes Wessels (dannes@exist-db.org)
  */
@@ -22,7 +24,7 @@ public class RendererFactory {
      */
     public static Renderer getRenderer(final String type) {
         if (type == null) {
-            return new PNGrenderer();
+            return getRenderer(Configuration.DEFAULT_IMAGE_TYPE);
         }
         return switch (type.toLowerCase(Locale.ROOT)) {
             case "png" -> new PNGrenderer();

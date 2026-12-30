@@ -40,7 +40,9 @@ public class ConfigurationTest {
 
     @Test
     public void imageTypes() {
-        assertTrue(RendererFactory.getRenderer(null) instanceof PNGrenderer);
+        assertTrue(RendererFactory.getRenderer(null) instanceof SVGZrenderer);
+        assertTrue(RendererFactory.getRenderer(new Configuration().getImageType()) instanceof SVGZrenderer);
+        assertTrue(RendererFactory.getRenderer("png") instanceof PNGrenderer);
         assertTrue(RendererFactory.getRenderer("SvgZ") instanceof SVGZrenderer);
         final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> RendererFactory.getRenderer("gif"));
         assertEquals("Unknown image type 'gif'. Supported image types: png jpg svg svgz.", ex.getMessage());

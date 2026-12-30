@@ -32,7 +32,7 @@ import java.util.TimeZone;
 public class Configuration {
 
     // Image type
-    public static final String DEFAULT_IMAGE_TYPE = "png";
+    public static final String DEFAULT_IMAGE_TYPE = "svgz";
     private static final Logger LOGGER = LogManager.getLogger(Configuration.class);
     // Default dimension of image
     private int imageHeight = 300;
