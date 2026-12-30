@@ -4,52 +4,32 @@
  */
 package org.exist.xquery.modules.jfreechart.render;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import java.util.Locale;
 
 /**
- * Renderer factory, defaults to PNG is anything fails.
+ * Renderer factory, defaults to PNG when no type is specified.
  *
  * @author Dannes Wessels (dannes@exist-db.org)
  */
 public class RendererFactory {
 
-    private static final Logger LOG = LogManager.getLogger(RendererFactory.class);
-
-    public static Renderer getRenderer(String type) {
-
-        // Handle for created renderer
-        Renderer retVal = null;
-
-        // Catch for default, make Uppercase
+    /**
+     * Get the renderer for an image type.
+     *
+     * @param type Image type, not case sensitive. NULL for the default.
+     * @return Renderer for the image type.
+     * @throws IllegalArgumentException The image type is not supported.
+     */
+    public static Renderer getRenderer(final String type) {
         if (type == null) {
-            type = "png";
+            return new PNGrenderer();
         }
-        type = type.toUpperCase();
-
-
-        // Construct the object
-        try {
-            final String renderer = "org.exist.xquery.modules.jfreechart.render." + type + "renderer";
-            final Class<?> clazz = Class.forName(renderer);
-            final Object obj = clazz.getDeclaredConstructor().newInstance();
-
-            if (obj instanceof Renderer) {
-                retVal = (Renderer) obj;
-            }
-
-
-        } catch (final ReflectiveOperationException ex) {
-            LOG.error(ex.getMessage());
-
-        }
-
-        // If no object was consructed, fallback to default.
-        if (retVal == null) {
-            LOG.debug("Fall back to default renderer");
-            retVal = new PNGrenderer();
-        }
-
-        return retVal;
+        return switch (type.toLowerCase(Locale.ROOT)) {
+            case "png" -> new PNGrenderer();
+            case "jpg" -> new JPGrenderer();
+            case "svg" -> new SVGrenderer();
+            case "svgz" -> new SVGZrenderer();
+            default -> throw new IllegalArgumentException("Unknown image type '" + type + "'. Supported image types: png jpg svg svgz.");
+        };
     }
 }

@@ -59,15 +59,26 @@ public class JFreeChartFactory {
     private static final Logger LOGGER = LogManager.getLogger(JFreeChartFactory.class);
 
     /**
+     * Description of the supported chart types.
+     */
+    static final String CHART_TYPES = "CategoryDataset: AreaChart BarChart LineChart " +
+            "MultiplePieChart MultiplePieChart3D SpiderWebChart StackedAreaChart StackedBarChart WaterfallChart. " +
+            "PieDataset: PieChart PieChart3D RingChart. " +
+            "XYDataset: ScatterPlot XYAreaChart XYBarChart XYLineChart. " +
+            "XYDataset with xs:dateTime or xs:date values for X: TimeSeriesChart. " +
+            "XYZDataset: BubbleChart. " +
+            "BarChart3D, LineChart3D and StackedBarChart3D are rendered as the chart without 3D.";
+
+    /**
      * Create JFreeChart graph using the supplied parameters.
      *
      * @param chartType One of the many chart types.
      * @param conf      Chart configuration
      * @param reader    Reader for the chart data
-     * @return Initialized chart or NULL in case of issues.
+     * @return Initialized chart.
      * @throws org.exist.xquery.XPathException Thrown when something unexpected happens
      * @throws XMLStreamException              Thrown when the chart data cannot be read
-     * @throws IllegalArgumentException        Thrown when the chart data is not valid for the chart type
+     * @throws IllegalArgumentException        Thrown when the chart type is unknown, or the chart data is not valid for it
      */
     public static JFreeChart createJFreeChart(final String chartType, final Configuration conf, final XMLStreamReader reader)
             throws XPathException, XMLStreamException {
@@ -102,14 +113,27 @@ public class JFreeChartFactory {
                 LOGGER.debug("Reading XYZDataset");
                 xyzDataset = DatasetBuilder.readXYZDataset(reader);
                 break;
-            default:
+            case "AreaChart":
+            case "BarChart":
+            case "BarChart3D":
+            case "LineChart":
+            case "LineChart3D":
+            case "MultiplePieChart":
+            case "MultiplePieChart3D":
+            case "SpiderWebChart":
+            case "StackedAreaChart":
+            case "StackedBarChart":
+            case "StackedBarChart3D":
+            case "WaterfallChart":
                 LOGGER.debug("Reading CategoryDataset");
                 categoryDataset = DatasetBuilder.readCategoryDataset(reader);
                 break;
+            default:
+                throw new IllegalArgumentException("Unknown chart type '" + chartType + "'. Supported chart types: " + CHART_TYPES);
         }
 
         // Return chart
-        JFreeChart chart = null;
+        final JFreeChart chart;
 
         // Big chart type switch, case sensitive now
         switch (chartType) {
@@ -121,7 +145,9 @@ public class JFreeChartFactory {
                 setCategoryChartParameters(chart, conf);
                 break;
 
+            // JFreeChart 1.5 does not have the 3D variants of these charts anymore
             case "BarChart":
+            case "BarChart3D":
                 chart = ChartFactory.createBarChart(
                         conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
                         conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
@@ -130,6 +156,7 @@ public class JFreeChartFactory {
                 break;
 
             case "LineChart":
+            case "LineChart3D":
                 chart = ChartFactory.createLineChart(
                         conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
                         conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
@@ -206,6 +233,7 @@ public class JFreeChartFactory {
                 break;
 
             case "StackedBarChart":
+            case "StackedBarChart3D":
                 chart = ChartFactory.createStackedBarChart(
                         conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), categoryDataset,
                         conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
@@ -236,7 +264,7 @@ public class JFreeChartFactory {
                 break;
             case "XYBarChart":
                 chart = ChartFactory.createXYBarChart(
-                        conf.getTitle(), conf.getDomainAxisLabel(), true,
+                        conf.getTitle(), conf.getDomainAxisLabel(), false,
                         //conf.getRangeAxisLabel(), new XYBarDataset(XYDataset, conf.getBarWidth()),
                         conf.getRangeAxisLabel(), (IntervalXYDataset) xyDataset,
                         conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
@@ -267,15 +295,8 @@ public class JFreeChartFactory {
 
 
             default:
-                LOGGER.error("Illegal chart type. Choose one of "
-                        + "CategoryDataset/PieDataset: AreaChart BarChart BarChart3D "
-                        + "LineChart LineChart3D "
-                        + "MultiplePieChart MultiplePieChart3D PieChart PieChart3D "
-                        + "RingChart SpiderWebChart StackedAreaChart StackedBarChart "
-                        + "StackedBarChart3D WaterfallChart. "
-                        + "XYDataset: ScatterPlot XYAreaChart XYBarChart XYLineChart TimeSeriesChart. "
-                        + "XYZDataset: BubbleChart.");
-                break;
+                // not possible, the type has been verified when reading the data
+                throw new IllegalStateException(chartType);
 
         }
 
@@ -300,6 +321,8 @@ public class JFreeChartFactory {
             if (config.getForegroundAlpha() != null) {
                 categoryPlot.setForegroundAlpha(config.getForegroundAlpha());
             }
+            categoryPlot.setDomainGridlinePaint(getGridlineColor(config));
+            categoryPlot.setRangeGridlinePaint(getGridlineColor(config));
             categoryPlot.setDomainGridlinesVisible(config.isDomainGridlinesVisible());
             categoryPlot.setRangeGridlinesVisible(config.isRangeGridlinesVisible());
             categoryPlot.setRangeZeroBaselineVisible(config.isRangeZeroBaselineVisible());
@@ -318,6 +341,8 @@ public class JFreeChartFactory {
                 xyPlot.setForegroundAlpha(config.getForegroundAlpha());
             }
 
+            xyPlot.setDomainGridlinePaint(getGridlineColor(config));
+            xyPlot.setRangeGridlinePaint(getGridlineColor(config));
             xyPlot.setDomainGridlinesVisible(config.isDomainGridlinesVisible());
             xyPlot.setRangeGridlinesVisible(config.isRangeGridlinesVisible());
             xyPlot.setDomainZeroBaselineVisible(config.isDomainZeroBaselineVisible());
@@ -424,6 +449,14 @@ public class JFreeChartFactory {
         }
     }
 
+    /**
+     * The gridlines of JFreeChart are white, which is not visible on the default white background.
+     */
+    private static Color getGridlineColor(final Configuration config) {
+        final Color background = config.getPlotBackgroundColor();
+        return background == null || Color.WHITE.equals(background) ? Color.LIGHT_GRAY : Color.WHITE;
+    }
+
     private static void setTimeSeriesParameters(final JFreeChart chart, final Configuration config) {
         final XYPlot plot = chart.getXYPlot();
 
@@ -496,7 +529,8 @@ public class JFreeChartFactory {
             }
         }
 
-        if (rangeLowerBound != null) {
+        // the axes of a SpiderWebPlot always start at zero
+        if (rangeLowerBound != null && chart.getPlot() instanceof CategoryPlot) {
             ((CategoryPlot) chart.getPlot()).getRangeAxis().setLowerBound(rangeLowerBound);
         }
     }
@@ -670,7 +704,8 @@ public class JFreeChartFactory {
         final Color chartBackgroundColor = config.getChartBackgroundColor();
         final Color plotBackgroundColor = config.getPlotBackgroundColor();
 
-        if (titleColor != null) {
+        // there is no title when it is not configured
+        if (titleColor != null && chart.getTitle() != null) {
             chart.getTitle().setPaint(titleColor);
         }
 

@@ -11,7 +11,6 @@ import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.chart.plot.XYPlot;
 import org.jfree.data.xy.XYDataset;
 import org.junit.Test;
-import org.w3c.dom.Document;
 
 import java.awt.Color;
 import java.time.Instant;
@@ -106,7 +105,7 @@ public class TimeSeriesChartTest {
 
     private static JFreeChart createChart(final String options) throws Exception {
         final Configuration config = new Configuration();
-        config.parse(((Document) InMemoryNodes.parse("<configuration>" + options + "</configuration>").getNode()).getDocumentElement());
+        config.parse(NodeReader.getElement(InMemoryNodes.parse("<configuration>" + options + "</configuration>")));
         return JFreeChartFactory.createJFreeChart("TimeSeriesChart", config,
                 NodeReader.open(null, InMemoryNodes.example("timeseriesdata.xml")));
     }

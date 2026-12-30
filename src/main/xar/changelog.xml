@@ -41,7 +41,12 @@
             <li>Chart data is read directly from the nodes, without serializing and parsing it. XIncludes in the data
                 are no longer expanded; use util:expand() for this.</li>
             <li>Fixed: the last item of each series in an XYDataset or XYZDataset was added twice.</li>
-            <li>Invalid chart data is now always reported as an error.</li>
+            <li>Invalid chart data, chart types and image types are now always reported as an error.</li>
+            <li>The configuration can be a document, and can contain nodes from the database.</li>
+            <li>BarChart3D, LineChart3D and StackedBarChart3D are rendered as the chart without 3D.</li>
+            <li>XYBarChart has numbers instead of dates on the domain axis.</li>
+            <li>Gridlines are visible on a white background.</li>
+            <li>Fixed: errors for a titleColor without title, and for a rangeLowerBound for the SpiderWebChart.</li>
         </ul>
     </change>
 </changelog>

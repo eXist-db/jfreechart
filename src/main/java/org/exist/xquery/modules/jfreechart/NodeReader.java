@@ -38,31 +38,41 @@ final class NodeReader {
      * @throws IllegalArgumentException The node is not an element, or a document that has an element.
      */
     static XMLStreamReader open(final DBBroker broker, final NodeValue value) throws IOException, XMLStreamException {
+        final Element element = getElement(value);
         if (value.getImplementationType() == NodeValue.PERSISTENT_NODE) {
-            return broker.getXMLStreamReader((NodeHandle) getElement(value.getNode()), true);
+            return broker.getXMLStreamReader((NodeHandle) element, true);
         }
-        return openInMemory((NodeImpl<?>) value.getNode());
+        final NodeImpl<?> node = (NodeImpl<?>) element;
+        return new InMemoryXMLStreamReader(node.getOwnerDocument(), node);
     }
 
-    private static XMLStreamReader openInMemory(final NodeImpl<?> node) {
-        final boolean isDocument = node instanceof DocumentImpl;
-        final DocumentImpl document = isDocument ? (DocumentImpl) node : node.getOwnerDocument();
-
-        if (!document.hasReferenceNodes()) {
-            return new InMemoryXMLStreamReader(document, (NodeImpl<?>) getElement(node));
+    /**
+     * Get the element of a node, being an element or a document.
+     *
+     * <p>Nodes from the database that are used in a constructed node are stored as reference. These are not usable as
+     * regular nodes, so the result is a copy that includes the actual nodes when there are any.</p>
+     *
+     * @param value The node.
+     * @return The node itself, or the element of the document.
+     * @throws IllegalArgumentException The node is not an element, or a document that has an element.
+     */
+    static Element getElement(final NodeValue value) {
+        final Node node = value.getNode();
+        if (value.getImplementationType() == NodeValue.IN_MEMORY_NODE) {
+            final boolean isDocument = node instanceof DocumentImpl;
+            final DocumentImpl document = isDocument ? (DocumentImpl) node : ((NodeImpl<?>) node).getOwnerDocument();
+            if (document.hasReferenceNodes()) {
+                return toElement(document.expandRefs(isDocument ? null : (NodeImpl<?>) toElement(node)));
+            }
         }
-
-        // Nodes from the database that are used in a constructed node are stored as reference, which the reader does
-        // not follow. This makes a copy that includes these nodes, and starts with the given node.
-        final DocumentImpl expanded = document.expandRefs(isDocument ? null : (NodeImpl<?>) getElement(node));
-        return new InMemoryXMLStreamReader(expanded, (NodeImpl<?>) getElement(expanded));
+        return toElement(node);
     }
 
-    private static Element getElement(final Node node) {
+    private static Element toElement(final Node node) {
         final Node element = node instanceof final Document document ? document.getDocumentElement() : node;
         if (element instanceof final Element result) {
             return result;
         }
-        throw new IllegalArgumentException("The chart data must be an element, or a document that contains an element.");
+        throw new IllegalArgumentException("Expected an element, or a document that contains an element.");
     }
 }

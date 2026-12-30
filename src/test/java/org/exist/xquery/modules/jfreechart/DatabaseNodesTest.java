@@ -149,6 +149,39 @@ public class DatabaseNodesTest {
     }
 
     @Test
+    public void configurationNodes() throws Exception {
+        query("""
+                xmldb:store("/db", "config.xml", <configuration><!-- c --><width>640</width><height>200</height></configuration>)""",
+                (broker, result) -> null);
+
+        for (final String config : List.of(
+                "doc('/db/config.xml')",
+                "doc('/db/config.xml')/configuration",
+                "document { doc('/db/config.xml')/configuration }",
+                "document { <configuration><width>640</width><height>200</height></configuration> }",
+                "<configuration>{doc('/db/config.xml')//width, <height>200</height>}</configuration>")) {
+            final byte[] png = query("""
+                    import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
+                    jfreechart:render("PieChart", %s, doc("/db/piedata.xml"))""".formatted(config), DatabaseNodesTest::readBinary);
+            final BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
+            assertEquals(config, 640, image.getWidth());
+            assertEquals(config, 200, image.getHeight());
+        }
+    }
+
+    @Test
+    public void invalidTypesFromXQuery() {
+        final XPathException chartType = assertThrows(XPathException.class, () -> render("Nonsense", "doc('/db/xydata.xml')"));
+        assertTrue(chartType.getMessage(), chartType.getMessage().contains("Unknown chart type 'Nonsense'."));
+
+        final XPathException imageType = assertThrows(XPathException.class, () -> query("""
+                import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
+                jfreechart:render("PieChart", <configuration><imageType>gif</imageType></configuration>, doc("/db/piedata.xml"))""",
+                DatabaseNodesTest::readBinary));
+        assertTrue(imageType.getMessage(), imageType.getMessage().contains("Unknown image type 'gif'."));
+    }
+
+    @Test
     public void timeSeriesFromXQueryDates() throws Exception {
         query("""
                 <XYDataset><Series name="s">{

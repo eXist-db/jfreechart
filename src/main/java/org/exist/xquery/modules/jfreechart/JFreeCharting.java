@@ -52,28 +52,22 @@ public class JFreeCharting extends StrictResponseFunction {
     private static final String function2Txt = function1Txt +
             " Output is directly streamed into the servlet output stream.";
 
-    // Note these enumerations are also in JFreeChartFactory ... /ljo
-    private static final String chartText = "The type of chart to render.  Supported chart types: " +
-            "AreaChart BarChart BarChart3D " +
-            "LineChart LineChart3D " +
-            "MultiplePieChart MultiplePieChart3D PieChart PieChart3D " +
-            "RingChart SpiderWebChart StackedAreaChart StackedBarChart " +
-            "StackedBarChart3D WaterfallChart. " +
-            "XYDataset: ScatterPlot XYAreaChart XYBarChart XYLineChart. " +
-            "XYDataset with xs:dateTime or xs:date values for X: TimeSeriesChart. " +
-            "XYZDataset: BubbleChart. ";
+    private static final String chartText = "The type of chart to render.  Supported chart types: " + JFreeChartFactory.CHART_TYPES;
     // see wiki? /ljo
     private static final String parametersText = "The configuration for the chart.  The " +
             "configuration should be supplied as follows: <configuration>" +
-            "<param1>Value1</param1><param2>Value2</param2>/<configuration>.  " +
+            "<param1>Value1</param1><param2>Value2</param2></configuration>.  " +
             "Supported parameters: width height title categoryAxisLabel timeAxisLabel " +
             "timeZone dateFormat valueAxisLabel domainAxisLabel rangeAxisLabel pieSectionLabel pieSectionNumberFormat pieSectionPercentFormat orientation " +
             "titleColor chartBackgroundColor plotBackgroundColor rangeLowerBound rangeUpperBound categoryItemLabelGeneratorClass seriesColors sectionColors sectionColorsDelimiter " +
             "categoryAxisColor valueAxisColor timeAxisColor " +
-            "order legend tooltips urls " +
+            "tableOrder legend tooltips urls " +
             "domainLowerMargin domainUpperMargin foregroundAlpha dotHeight dotWidth " +
             "useDomainSymbolAxis useDomainNumberAxis domainGridbandsVisible useRangeSymbolAxis rangeGridbandsVisible lineWidth " +
-            "outlineVisible pieSectionOutlineVisible domainGridlinesVisible rangeGridlinesVisible lineWidth " +
+            "imageType (png, jpg, svg or svgz) outlineColor pieShadowColor categoryLabelPositions " +
+            "categoryItemLabelGeneratorParameter categoryItemLabelGeneratorNumberFormat " +
+            "rangeLowerMargin rangeUpperMargin domainLowerBound domainUpperBound " +
+            "outlineVisible pieSectionOutlinesVisible domainGridlinesVisible rangeGridlinesVisible " +
             "onlyShape rangeAutoRangeIncludesZero domainAutoRangeIncludesZero " +
             "rangeZeroBaselineVisible domainZeroBaselineVisible rangeIntegerTickUnits domainIntegerTickUnits ";
 
@@ -90,7 +84,7 @@ public class JFreeCharting extends StrictResponseFunction {
                             new FunctionParameterSequenceType("data", Type.NODE, Cardinality.EXACTLY_ONE,
                                     "The CategoryDataset, PieDataset, XYDataset or XYZDataset, supplied as JFreechart XML.")
                     },
-                    new FunctionReturnSequenceType(Type.BASE64_BINARY, Cardinality.ZERO_OR_ONE, "the generated PNG image file")
+                    new FunctionReturnSequenceType(Type.BASE64_BINARY, Cardinality.ZERO_OR_ONE, "the generated image")
             ),
 
             new FunctionSignature(
@@ -122,13 +116,15 @@ public class JFreeCharting extends StrictResponseFunction {
             // Get chart type
             final String chartType = args[0].getStringValue();
 
-            // Get configuration
             final Configuration config = new Configuration();
-            config.parse(((NodeValue) args[1].itemAt(0)).getNode());
-
-            // get chart
+            final Renderer renderer;
             final JFreeChart chart;
             try {
+                // Get configuration
+                config.parse(NodeReader.getElement((NodeValue) args[1].itemAt(0)));
+                renderer = RendererFactory.getRenderer(config.getImageType());
+
+                // Get chart
                 // read the data directly from the node
                 final XMLStreamReader reader = NodeReader.open(context.getBroker(), (NodeValue) args[2].itemAt(0));
                 chart = JFreeChartFactory.createJFreeChart(chartType, config, reader);
@@ -136,13 +132,6 @@ public class JFreeCharting extends StrictResponseFunction {
             } catch (final IllegalArgumentException ex) {
                 throw new XPathException(this, ex.getMessage());
             }
-
-            // Verify if chart is present
-            if (chart == null) {
-                throw new XPathException(this, "Unable to create chart '" + chartType + "'");
-            }
-
-            final Renderer renderer = RendererFactory.getRenderer(config.getImageType());
 
             // Render output
             if (isCalledAs("render")) {
