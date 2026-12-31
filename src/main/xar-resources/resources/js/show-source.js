@@ -2,13 +2,19 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  *
- * Shows the XML data of a chart in a popup window.
+ * Shows the XML data and the query of a chart in a popup window.
  *
- * Without this script the links just open the XML document.
+ * Without this script the links just open the document.
  */
 (() => {
     const MARKUP = /(<!--[\s\S]*?-->)|(<\?[\s\S]*?\?>)|(<!\[CDATA\[[\s\S]*?\]\]>)|(<\/?[^\s/>!?]+)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?>)/g;
     const ATTRIBUTE = /([^\s=]+)(\s*=\s*)("[^"]*"|'[^']*')/g;
+
+    // a variable, a number, or a name with an optional prefix
+    const XQUERY = /(\$[\w.:-]+)|(\d+(?:\.\d+)?)|([A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?)/y;
+    const KEYWORDS = new Set(("and as ascending at by case catch declare default descending div else empty eq every except external "
+        + "for function ge gt idiv if import in instance intersect is le let lt map array mod module namespace ne of option or "
+        + "order return satisfies some switch then to treat try typeswitch union variable version where xquery").split(" "));
 
     const INDENT = "    ";
 
@@ -68,28 +74,28 @@
         let end = 0;
         for (const match of text.matchAll(ATTRIBUTE)) {
             parent.append(text.slice(end, match.index));
-            append(parent, "xml-attribute", match[1]);
+            append(parent, "source-name", match[1]);
             parent.append(match[2]);
-            append(parent, "xml-value", match[3]);
+            append(parent, "source-value", match[3]);
             end = match.index + match[0].length;
         }
         parent.append(text.slice(end));
     };
 
     /** Convert XML text to elements with a class for each kind of markup; the text itself does not change. */
-    const highlight = xml => {
+    const highlightXml = xml => {
         const result = document.createDocumentFragment();
         let end = 0;
         for (const match of xml.matchAll(MARKUP)) {
             const [all, comment, instruction, cdata, tag, attributes, close] = match;
             result.append(xml.slice(end, match.index));
-            append(result, "xml-comment", comment);
-            append(result, "xml-instruction", instruction);
-            append(result, "xml-value", cdata);
+            append(result, "source-comment", comment);
+            append(result, "source-comment", instruction);
+            append(result, "source-value", cdata);
             if (tag) {
-                append(result, "xml-tag", tag);
+                append(result, "source-tag", tag);
                 appendAttributes(result, attributes);
-                append(result, "xml-tag", close);
+                append(result, "source-tag", close);
             }
             end = match.index + all.length;
         }
@@ -97,12 +103,79 @@
         return result;
     };
 
+    /** Find the end of a comment, that can contain other comments. */
+    const findCommentEnd = (text, start) => {
+        const markers = /\(:|:\)/g;
+        markers.lastIndex = start;
+        let depth = 0;
+        for (let marker = markers.exec(text); marker; marker = markers.exec(text)) {
+            depth += marker[0] === "(:" ? 1 : -1;
+            if (!depth) {
+                return markers.lastIndex;
+            }
+        }
+        return text.length;
+    };
+
+    /** Find the end of a string; a quote in the string is written twice, which reads as two strings. */
+    const findStringEnd = (text, start) => {
+        const end = text.indexOf(text[start], start + 1);
+        return end < 0 ? text.length : end + 1;
+    };
+
+    /** Get the end and the class of the part of a query that starts at a position. */
+    const readXQuery = (text, start) => {
+        if (text.startsWith("(:", start)) {
+            return [findCommentEnd(text, start), "source-comment"];
+        }
+        if (text[start] === '"' || text[start] === "'") {
+            const end = findStringEnd(text, start);
+            // the key of a map
+            return [end, /^\s*:/.test(text.slice(end, end + 20)) ? "source-name" : "source-value"];
+        }
+        XQUERY.lastIndex = start;
+        const match = XQUERY.exec(text);
+        if (!match) {
+            return [start + 1, ""];
+        }
+        const [all, variable, number, name] = match;
+        const end = start + all.length;
+        if (variable) {
+            return [end, "source-variable"];
+        }
+        if (number) {
+            return [end, "source-value"];
+        }
+        if (KEYWORDS.has(name)) {
+            return [end, "source-keyword"];
+        }
+        return [end, text[end] === "(" ? "source-function" : ""];
+    };
+
+    /** Convert a query to elements with a class for each kind of code; the text itself does not change. */
+    const highlightXQuery = text => {
+        const result = document.createDocumentFragment();
+        let position = 0;
+        while (position < text.length) {
+            const [end, className] = readXQuery(text, position);
+            const part = text.slice(position, end);
+            if (className) {
+                append(result, className, part);
+            } else {
+                result.append(part);
+            }
+            position = end;
+        }
+        result.normalize();
+        return result;
+    };
+
     const dialog = document.createElement("dialog");
-    dialog.className = "data";
-    dialog.setAttribute("aria-labelledby", "data-title");
+    dialog.className = "source";
+    dialog.setAttribute("aria-labelledby", "source-title");
     dialog.innerHTML = `
         <header class="d-flex gap-3 align-items-center justify-content-between p-3 border-bottom">
-            <h2 id="data-title" class="h5 text-break mb-0"></h2>
+            <h2 id="source-title" class="h5 text-break mb-0"></h2>
             <button type="button" class="btn-close" aria-label="Close"></button>
         </header>
         <pre class="p-3 mb-0" tabindex="0"><code></code></pre>`;
@@ -132,9 +205,10 @@
             if (!response.ok) {
                 throw new Error(`HTTP status ${response.status}`);
             }
-            content = highlight(format(await response.text()));
+            const text = await response.text();
+            content = url.endsWith(".xq") ? highlightXQuery(text) : highlightXml(format(text));
         } catch (error) {
-            content = `The data cannot be loaded: ${error.message}`;
+            content = `This cannot be loaded: ${error.message}`;
         }
         // another chart can have been selected in the meantime
         if (current === url) {
@@ -144,7 +218,7 @@
     };
 
     document.addEventListener("click", event => {
-        const link = event.target.closest("a.show-data");
+        const link = event.target.closest("a.show-source");
         // keep the usual ways to open a link in another tab or window
         if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
             event.preventDefault();

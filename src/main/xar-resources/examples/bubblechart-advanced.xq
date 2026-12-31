@@ -40,4 +40,4 @@ let $config :=
     }
 
 return
-    jfreechart:stream-render( "BubbleChart", $config, doc("xyzdata.xml"))
+    jfreechart:stream-render("BubbleChart", $config, doc("xyzdata.xml"))

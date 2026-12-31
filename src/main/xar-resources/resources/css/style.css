@@ -49,12 +49,13 @@ main {
 
 .chart figcaption {
     display: flex;
-    gap: 0.75rem;
+    gap: 0.5rem;
     align-items: center;
-    justify-content: space-between;
 }
 
+/* the buttons are at the right */
 .chart-name {
+    margin-right: auto;
     font-weight: 500;
     cursor: default;
 }
@@ -76,8 +77,8 @@ main {
     display: none;
 }
 
-/* popup window with the XML data */
-.data {
+/* popup window with the XML data or the query of a chart */
+.source {
     width: min(50rem, 90vw);
     max-height: 85vh;
     padding: 0;
@@ -85,32 +86,40 @@ main {
     border-radius: var(--bs-border-radius-lg);
 }
 
-.data::backdrop {
+.source::backdrop {
     background: rgb(0 0 0 / 50%);
 }
 
-.data[open] {
+.source[open] {
     display: flex;
     flex-direction: column;
 }
 
-.data code {
+.source code {
     color: inherit;
 }
 
-.xml-tag {
+.source-tag,
+.source-keyword {
     color: #0b5a8a;
 }
 
-.xml-attribute {
+.source-name {
     color: #8a3b00;
 }
 
-.xml-value {
+.source-value {
     color: #1c6b2c;
 }
 
-.xml-comment,
-.xml-instruction {
+.source-variable {
+    color: #7a1f7a;
+}
+
+.source-function {
+    color: #5a4a00;
+}
+
+.source-comment {
     color: #666;
 }

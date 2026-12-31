@@ -42,4 +42,4 @@ let $config :=
     }
 
 return
-    jfreechart:stream-render( "ScatterPlot", $config, doc("xydata.xml"))
+    jfreechart:stream-render("ScatterPlot", $config, doc("xydata.xml"))

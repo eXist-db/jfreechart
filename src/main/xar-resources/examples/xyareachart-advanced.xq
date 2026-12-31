@@ -35,4 +35,4 @@ let $config :=
     }
 
 return
-    jfreechart:stream-render( "XYAreaChart", $config, doc("xydata-xyareachart.xml"))
+    jfreechart:stream-render("XYAreaChart", $config, doc("xydata-xyareachart.xml"))

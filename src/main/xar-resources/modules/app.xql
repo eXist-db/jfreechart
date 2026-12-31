@@ -57,7 +57,9 @@ function app:charts($node as node(), $model as map(*), $imageType as xs:string) 
                     <figcaption class="card-body">
                         <span class="chart-name" tabindex="0" data-bs-toggle="tooltip"
                             title="{substring-after($link/@href, "/")}">{$name}</span>
-                        <a class="show-data btn btn-sm btn-outline-primary" href="{$link/@data-xml}">Show data</a>
+                        <a class="show-source btn btn-sm btn-outline-primary"
+                            href="{replace($link/@href, "^examples/", "sources/")}">Query</a>
+                        <a class="show-source show-data btn btn-sm btn-outline-primary" href="{$link/@data-xml}">Data</a>
                     </figcaption>
                 </figure>
         }

@@ -16,13 +16,17 @@ declare variable $exist:root external;
 :)
 declare variable $local:resources := "^/(icon\.png|examples/[a-z-]+\.(xq|xml)|resources/(css|images|js)/[a-z-]+\.(css|js|png))$";
 
+(: The text of an example query: a name without a path. The module checks that the query is on the page. :)
+declare variable $local:sources := "^/sources/([a-z-]+\.xq)$";
+
 (: Other parameters, like _query and _xsl, have a meaning for eXist-db :)
 declare variable $local:parameters := "imageType";
 
 declare function local:is-allowed() as xs:boolean {
     request:get-method() = ("GET", "HEAD")
     and (every $name in request:get-parameter-names() satisfies $name = $local:parameters)
-    and ($exist:path = ("", "/", "/index.html") or matches($exist:path, $local:resources))
+    and ($exist:path = ("", "/", "/index.html") or matches($exist:path, $local:resources)
+        or matches($exist:path, $local:sources))
 };
 
 if (not(local:is-allowed())) then (
@@ -46,6 +50,13 @@ else if (ends-with($exist:resource, ".html")) then
         <view>
             <forward url="{$exist:controller}/modules/view.xql"/>
         </view>
+    </dispatch>
+else if (matches($exist:path, $local:sources)) then
+    (: show the query, instead of running it :)
+    <dispatch xmlns="http://exist.sourceforge.net/NS/exist">
+        <forward url="{$exist:controller}/modules/source.xql">
+            <set-attribute name="source" value="{replace($exist:path, $local:sources, "$1")}"/>
+        </forward>
     </dispatch>
 else
     (: the other resources are passed through :)

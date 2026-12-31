@@ -26,4 +26,4 @@ let $config :=
     }
 
 return
-    jfreechart:stream-render( "RingChart", $config, doc("piedata-ringchart.xml"))
+    jfreechart:stream-render("RingChart", $config, doc("piedata-ringchart.xml"))

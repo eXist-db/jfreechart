@@ -130,6 +130,19 @@ while IFS=$'\t' read -r name data; do
 done < <(tr -d '\n' < "$tmp/index.html" | grep -oE '<figure.*</figure>' | sed 's/<\/figure>/\
 /g' | sed -nE 's/.*src="examples\/([^"?]+)[^"]*".*href="examples\/([^"]+)".*/\1\t\2/p' | sed 's/\\t/\t/')
 
+# the text of each query on the page can be shown, and is not changed
+for file in "$examples"/*-advanced.xq; do
+    name="$(basename "$file")"
+    result="$(fetch "$app/sources/$name")"
+    if ! grep -q "href=\"sources/$name\"" "$tmp/index.html"; then
+        fail "sources/$name is not on index.html"
+    elif [[ "$result" == "200 text/plain"* ]] && cmp -s "$file" "$tmp/body"; then
+        echo "ok      sources/$name"
+    else
+        fail "sources/$name: $result"
+    fi
+done
+
 # it must not be possible to get other documents, or to use the parameters of eXist-db
 while read -r path; do
     result="$(curl --silent --path-as-is --max-time 60 --output "$tmp/body" --write-out '%{http_code}' "$app/$path" || true)"
@@ -159,6 +172,30 @@ examples/salesdata.xml?_xsl=/db/apps/jfreechart/repo.xml
 examples/salesdata.xml?_query=1
 examples/areachart-advanced.xq?_source=yes
 index.html?_query=1
+sources
+sources/
+sources/piedata.xq
+sources/unknown.xq
+sources/salesdata.xml
+sources/pre-install.xq
+sources/view.xql
+sources/config.xqm
+sources/../repo.xml
+sources/../controller.xql
+sources/../modules/source.xql
+sources/%2e%2e/modules/view.xql
+sources/..%2fpre-install.xq
+sources/%2e%2e%2fpre-install.xq
+sources/%252e%252e/pre-install.xq
+sources/examples/areachart-advanced.xq
+sources/areachart-advanced.xq%00.xml
+sources/areachart-advanced.xq%0a
+sources/areachart-advanced.xq/
+sources/areachart-advanced.xq?source=view.xql
+sources/areachart-advanced.xq?_source=yes
+sources/areachart-advanced.xq?_query=1
+modules/source.xql
+modules/source.xql?source=areachart-advanced.xq
 EOF
 
 result="$(curl --silent --max-time 60 --output /dev/null --write-out '%{http_code}' --header 'Content-Type: application/xml' \
