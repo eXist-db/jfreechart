@@ -29,6 +29,7 @@ import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.chart.plot.PolarPlot;
 import org.jfree.chart.plot.RingPlot;
 import org.jfree.chart.plot.SpiderWebPlot;
+import org.jfree.chart.plot.ValueAxisPlot;
 import org.jfree.chart.plot.ValueMarker;
 import org.jfree.chart.plot.XYPlot;
 import org.jfree.chart.renderer.AbstractRenderer;
@@ -50,6 +51,7 @@ import org.jfree.chart.title.TextTitle;
 import org.jfree.chart.title.Title;
 import org.jfree.chart.ui.Layer;
 import org.jfree.chart.ui.RectangleAnchor;
+import org.jfree.chart.ui.RectangleEdge;
 import org.jfree.chart.ui.RectangleInsets;
 import org.jfree.chart.ui.TextAnchor;
 import org.jfree.data.Range;
@@ -58,6 +60,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Stroke;
+import java.awt.geom.Rectangle2D;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -77,6 +80,9 @@ final class ChartStyle {
 
     private static final Color MARKER_COLOR = new Color(200, 0, 0);
     private static final int INTERVAL_ALPHA = 51;
+    // in pixels, Java 8 needs 0.1 second for one dashed line of this length
+    private static final double MAX_DISTANCE = 10_000_000;
+    private static final double MAX_TIME_RANGE = 10_000d * 366 * 24 * 60 * 60 * 1000;
 
     private ChartStyle() {
     }
@@ -115,6 +121,7 @@ final class ChartStyle {
         applyTexts(chart.getPlot(), config);
         // the last step, because JFreeChart calculates the ranges again after other changes
         includeMarkers(chart.getPlot(), null, null);
+        verifyAxes(chart.getPlot(), Math.max(config.getImageWidth(), config.getImageHeight()));
     }
 
     private static void applyToSubtitle(final Title title, final Configuration config) {
@@ -587,6 +594,32 @@ final class ChartStyle {
     }
 
     /**
+     * Some axes take all memory, or never end: JFreeChart creates a label for at least every 100 years on a time axis, and
+     * Java (8 in particular) also calculates the part of a line that is far outside the image.
+     */
+    private static void verifyAxes(final Plot plot, final int imageSize) {
+        for (final Plot subplot : getSubplots(plot)) {
+            verifyAxes(subplot, imageSize);
+        }
+        for (final Axis axis : getAxes(plot)) {
+            if (axis instanceof DateAxis && ((DateAxis) axis).getRange().getLength() > MAX_TIME_RANGE) {
+                throw new IllegalArgumentException("The time axis is longer than 10000 years, please check the dates.");
+            }
+            if (axis instanceof ValueAxis && plot instanceof ValueAxisPlot) {
+                final Range data = ((ValueAxisPlot) plot).getDataRange((ValueAxis) axis);
+                if (data != null && (isFarOutside((ValueAxis) axis, data.getLowerBound(), imageSize) || isFarOutside((ValueAxis) axis, data.getUpperBound(), imageSize))) {
+                    throw new IllegalArgumentException("The data is too far outside the lower and upper bound of an axis.");
+                }
+            }
+        }
+    }
+
+    private static boolean isFarOutside(final ValueAxis axis, final double value, final int imageSize) {
+        final double position = axis.valueToJava2D(value, new Rectangle2D.Double(0, 0, imageSize, imageSize), RectangleEdge.BOTTOM);
+        return Math.abs(position) > MAX_DISTANCE;
+    }
+
+    /**
      * Make sure that the lines of all markers are visible.
      *
      * @param sharedDomainAxis Axis of a combined chart, null when each plot has its own axis
@@ -638,11 +671,11 @@ final class ChartStyle {
         if (axis instanceof DateAxis) {
             return parseDate(text, config);
         }
-        try {
-            return Double.parseDouble(text);
-        } catch (final NumberFormatException ex) {
+        final Double number = DatasetBuilder.toNumber(text);
+        if (number == null) {
             throw new IllegalArgumentException("The value '" + text + "' of a marker is not a number.");
         }
+        return number;
     }
 
     private static long parseDate(final String text, final Configuration config) {

@@ -89,6 +89,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import static java.util.Objects.requireNonNull;
+
 /**
  * Wrapper for JFreeChart's ChartFactory.
  *
@@ -157,7 +159,8 @@ public class JFreeChartFactory {
             return combinedChart;
         }
 
-        // Several of the other dataset types are a variant of a CategoryDataset or XYDataset
+        // Several of the other dataset types are a variant of a CategoryDataset or XYDataset. The first switch reads
+        // the dataset that the second switch needs for the same chart type, the others remain null.
         CategoryDataset categoryDataset = null;
         PieDataset pieDataset = null;
         XYDataset xyDataset = null;
@@ -447,7 +450,8 @@ public class JFreeChartFactory {
             case "XYBarChart":
                 if (conf.getBarWidth() != null) {
                     // the default width is 1
-                    ((XYSeriesCollection) xyDataset).setIntervalWidth(IntervalFactory.getBarWidth(xyDataset, conf.getBarWidth()));
+                    final XYSeriesCollection barSeries = (XYSeriesCollection) requireNonNull(xyDataset);
+                    barSeries.setIntervalWidth(IntervalFactory.getBarWidth(barSeries, conf.getBarWidth()));
                 }
                 chart = ChartFactory.createXYBarChart(
                         conf.getTitle(), conf.getDomainAxisLabel(), false,
@@ -538,7 +542,7 @@ public class JFreeChartFactory {
                         conf.getTitle(), conf.getTimeAxisLabel(), conf.getValueAxisLabel(), (OHLCDataset) xyDataset,
                         conf.isGenerateLegend());
                 // the bars cannot be drawn when there are no volumes
-                ((CandlestickRenderer) chart.getXYPlot().getRenderer()).setDrawVolume(hasVolume((OHLCDataset) xyDataset));
+                ((CandlestickRenderer) chart.getXYPlot().getRenderer()).setDrawVolume(hasVolume((OHLCDataset) requireNonNull(xyDataset)));
 
                 setTimeSeriesParameters(chart, conf);
                 break;
@@ -581,16 +585,16 @@ public class JFreeChartFactory {
                 setCategoryChartParameters(chart, conf);
                 break;
             case "DialChart":
-                chart = createChart(GaugeFactory.createDialPlot(valueDataset, conf), conf);
+                chart = createChart(GaugeFactory.createDialPlot(requireNonNull(valueDataset), conf), conf);
                 break;
             case "MeterChart":
-                chart = createChart(GaugeFactory.createMeterPlot(valueDataset, conf), conf);
+                chart = createChart(GaugeFactory.createMeterPlot(requireNonNull(valueDataset), conf), conf);
                 break;
             case "ThermometerChart":
-                chart = createChart(GaugeFactory.createThermometerPlot(valueDataset, conf), conf);
+                chart = createChart(GaugeFactory.createThermometerPlot(requireNonNull(valueDataset), conf), conf);
                 break;
             case "CompassChart":
-                chart = createChart(GaugeFactory.createCompassPlot(valueDataset, conf), conf);
+                chart = createChart(GaugeFactory.createCompassPlot(requireNonNull(valueDataset), conf), conf);
                 break;
             case "StatisticalBarChart":
                 chart = ChartFactory.createBarChart(
@@ -632,7 +636,7 @@ public class JFreeChartFactory {
             case "XYIntervalBarChart":
                 chart = ChartFactory.createXYBarChart(
                         conf.getTitle(), conf.getDomainAxisLabel(), false,
-                        conf.getRangeAxisLabel(), IntervalFactory.addWidth((IntervalXYDataset) xyDataset, conf.getBarWidth()),
+                        conf.getRangeAxisLabel(), IntervalFactory.addWidth((IntervalXYDataset) requireNonNull(xyDataset), conf.getBarWidth()),
                         conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
                 ((XYBarRenderer) chart.getXYPlot().getRenderer()).setUseYInterval(true);
                 // calculate the range again, with the intervals
@@ -646,7 +650,7 @@ public class JFreeChartFactory {
                 chart = ChartFactory.createScatterPlot(
                         conf.getTitle(), conf.getDomainAxisLabel(), conf.getRangeAxisLabel(), xyzDataset,
                         conf.getOrientation(), false, conf.isGenerateTooltips(), conf.isGenerateUrls());
-                final ColorMap colorMap = new ColorMap(xyzDataset, conf);
+                final ColorMap colorMap = new ColorMap(requireNonNull(xyzDataset), conf);
                 final XYPlot colorPlot = chart.getXYPlot();
                 if ("HeatMapChart".equals(chartType)) {
                     colorPlot.setRenderer(colorMap.createBlockRenderer());
@@ -678,7 +682,7 @@ public class JFreeChartFactory {
                 chart = ChartFactory.createBarChart(
                         conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
                         conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
-                chart.getCategoryPlot().setRenderer(createLayeredBarRenderer(categoryDataset.getRowCount()));
+                chart.getCategoryPlot().setRenderer(createLayeredBarRenderer(requireNonNull(categoryDataset).getRowCount()));
                 ChartFactory.getChartTheme().apply(chart);
 
                 setCategoryChartParameters(chart, conf);
@@ -714,7 +718,7 @@ public class JFreeChartFactory {
                 chart = ChartFactory.createStackedBarChart(
                         conf.getTitle(), conf.getCategoryAxisLabel(), conf.getValueAxisLabel(), categoryDataset,
                         conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
-                final GroupedCategoryDataset groupedDataset = (GroupedCategoryDataset) categoryDataset;
+                final GroupedCategoryDataset groupedDataset = (GroupedCategoryDataset) requireNonNull(categoryDataset);
                 final GroupedStackedBarRenderer groupedRenderer = new GroupedStackedBarRenderer();
                 groupedRenderer.setSeriesToGroupMap(groupedDataset.createGroupMap());
                 chart.getCategoryPlot().setRenderer(groupedRenderer);
@@ -812,10 +816,10 @@ public class JFreeChartFactory {
                 }
                 break;
             case "FastScatterPlot":
-                chart = createChart(createFastScatterPlot(xyDataset, conf), conf);
+                chart = createChart(createFastScatterPlot(requireNonNull(xyDataset), conf), conf);
                 break;
             case "WaferMapChart":
-                chart = createChart(WaferMapFactory.createWaferMapPlot(xyzDataset, conf), conf);
+                chart = createChart(WaferMapFactory.createWaferMapPlot(requireNonNull(xyzDataset), conf), conf);
                 if (conf.isGenerateLegend()) {
                     final LegendTitle waferLegend = new LegendTitle(chart.getPlot());
                     waferLegend.setPosition(RectangleEdge.BOTTOM);
@@ -977,9 +981,9 @@ public class JFreeChartFactory {
     }
 
     private static void setPlotAndNumberAxisParameters(final JFreeChart chart, final Configuration config) {
-        ChartStyle.setLogarithmicAxes(chart.getPlot(), config);
         setRenderer(chart, config);
         if (chart.getPlot() instanceof CategoryPlot) {
+            ChartStyle.setLogarithmicAxes(chart.getPlot(), config);
             final CategoryPlot categoryPlot = (CategoryPlot) chart.getPlot();
             if (config.getForegroundAlpha() != null) {
                 categoryPlot.setForegroundAlpha(config.getForegroundAlpha());
@@ -1057,6 +1061,9 @@ public class JFreeChartFactory {
                 final NumberAxis xAxis = new NumberAxis(config.getDomainAxisLabel());
                 xyPlot.setDomainAxis(xAxis);
             }
+
+            // after the options above, because these also replace the axes
+            ChartStyle.setLogarithmicAxes(xyPlot, config);
 
             if (xyPlot.getDomainAxis() instanceof NumberAxis) {
                 final NumberAxis domainAxis = (NumberAxis) xyPlot.getDomainAxis();
@@ -1226,7 +1233,11 @@ public class JFreeChartFactory {
 
         if (className != null) {
             try {
-                final Class<?> generatorClass = Class.forName(className);
+                // do not run any code of a class before it is known to be a generator
+                final Class<?> generatorClass = Class.forName(className, false, JFreeChartFactory.class.getClassLoader());
+                if (!CategoryItemLabelGenerator.class.isAssignableFrom(generatorClass)) {
+                    throw new IllegalArgumentException("the class is not a CategoryItemLabelGenerator");
+                }
 
                 final Class[] argsClass = new Class[]{String.class, NumberFormat.class};
                 final String param = config.getCategoryItemLabelGeneratorParameter();
@@ -1285,7 +1296,11 @@ public class JFreeChartFactory {
         final List<Color> colors = new ArrayList<>();
         for (final String colorName : config.getSeriesColors()) {
             try {
-                colors.add(Colour.getColor(colorName));
+                final Color color = Colour.getColor(colorName);
+                // "null" is no color
+                if (color != null) {
+                    colors.add(color);
+                }
             } catch (final XPathException e) {
                 LOGGER.warn("Invalid colour name or hex value specified for SeriesColors: " + colorName + ", it will be ignored.");
             }
@@ -1326,12 +1341,9 @@ public class JFreeChartFactory {
             }
         }
 
-        if (valueAxisColor != null) {
-            if (chart.getPlot() instanceof SpiderWebPlot) {
-                //((SpiderWebPlot) chart.getPlot()).setAxisLinePaint(valueAxisColor);
-            } else {
-                ((CategoryPlot) chart.getPlot()).getRangeAxis().setLabelPaint(valueAxisColor);
-            }
+        // a SpiderWebPlot has no value axis
+        if (valueAxisColor != null && chart.getPlot() instanceof CategoryPlot) {
+            ((CategoryPlot) chart.getPlot()).getRangeAxis().setLabelPaint(valueAxisColor);
         }
     }
 

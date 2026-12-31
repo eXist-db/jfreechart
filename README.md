@@ -51,7 +51,7 @@ map:merge($xml/* ! map:entry(local-name(.), string(.)))
 | Option | Description |
 | --- | --- |
 | `imageType` | `svgz` (default), `svg`, `png` or `jpg` |
-| `width` `height` | size of the image in pixels, default 400 x 300 |
+| `width` `height` | size of the image in pixels, default 400 x 300; at most 10000 each, and 25 million pixels for `png` and `jpg` |
 | `title` `subtitle` | texts above the chart |
 | `fontFamily` | font for all texts, for example `Serif` |
 | `titleFontSize` `labelFontSize` `tickLabelFontSize` `legendFontSize` `itemLabelFontSize` | font sizes; `labelFontSize` is for the labels of the axes and of a pie |
@@ -112,14 +112,14 @@ map:merge($xml/* ! map:entry(local-name(.), string(.)))
 | `linesVisible` `shapesVisible` | show the lines and the points of line charts |
 | `onlyShape` | points instead of lines or bars, for charts with categories |
 | `itemLabelsVisible` `itemLabelFormat` `itemLabelNumberFormat` | show the values; the default format is `{2}`, with `{0}` for the series, `{1}` for the category or X, and `{2}` for the value |
-| `categoryItemLabelGeneratorClass` `categoryItemLabelGeneratorParameter` `categoryItemLabelGeneratorNumberFormat` | the same, with a Java class of JFreeChart |
+| `categoryItemLabelGeneratorClass` `categoryItemLabelGeneratorParameter` `categoryItemLabelGeneratorNumberFormat` | the same, with a Java class that implements `CategoryItemLabelGenerator` of JFreeChart |
 | `barWidth` | width of the bars for X values, as part of the distance between these: 0.01 to 1 |
 | `barMargin` `categoryMargin` `maximumBarWidth` | space between the bars, space between the categories, and largest width: 0 to 1 |
 | `barOutlinesVisible` | |
 | `stackedAsPercentages` | for the StackedBarChart, StackedAreaChart and StackedXYBarChart |
 | `useYInterval` | bars from the low to the high value |
-| `dotWidth` `dotHeight` | size of the points of a ScatterPlot |
-| `histogramBins` | number of bars of a Histogram, default 10 |
+| `dotWidth` `dotHeight` | size of the points of a ScatterPlot, 1 to 1000 |
+| `histogramBins` | number of bars of a Histogram, 1 to 10000, default 10 |
 
 **Pies**
 

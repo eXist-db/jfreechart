@@ -228,8 +228,9 @@ final class CombinedChartFactory {
         for (final String key : datasets.get(0).getKeys()) {
             final Number value = datasets.get(0).getValue(key);
             final Number previousValue = previous.getIndex(key) < 0 ? null : previous.getValue(key);
-            final boolean isNew = previousValue == null || previousValue.doubleValue() == 0;
-            final double difference = value == null ? 0 : isNew ? 1 : value.doubleValue() / previousValue.doubleValue() - 1;
+            final double previousNumber = previousValue == null ? 0 : previousValue.doubleValue();
+            final boolean isNew = previousNumber == 0;
+            final double difference = value == null ? 0 : isNew ? 1 : value.doubleValue() / previousNumber - 1;
             final String label = key + (isNew ? " (new)" : value == null ? "" : " (" + format.format(difference) + ")");
             dataset.setValue(label, value);
             colors.put(label, getDifferenceColor(difference));

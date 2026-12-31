@@ -31,11 +31,12 @@ if (not(local:is-allowed())) then (
 )
 else if ($exist:path eq '') then
     <dispatch xmlns="http://exist.sourceforge.net/NS/exist">
-        <redirect url="{request:get-uri()}/"/>
+        <!-- one slash at the start: a browser reads "//name/" as the address of another server -->
+        <redirect url="{replace(request:get-uri(), "^/+", "/")}/"/>
     </dispatch>
     
 else if ($exist:path eq "/") then
-    (: forward root path to index.xql :)
+    (: redirect the root path to the page :)
     <dispatch xmlns="http://exist.sourceforge.net/NS/exist">
         <redirect url="index.html"/>
     </dispatch>
@@ -45,10 +46,6 @@ else if (ends-with($exist:resource, ".html")) then
         <view>
             <forward url="{$exist:controller}/modules/view.xql"/>
         </view>
-		<error-handler>
-			<forward url="{$exist:controller}/error-page.html" method="get"/>
-			<forward url="{$exist:controller}/modules/view.xql"/>
-		</error-handler>
     </dispatch>
 else
     (: the other resources are passed through :)

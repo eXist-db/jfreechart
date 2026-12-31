@@ -107,6 +107,8 @@ final class DatasetBuilder {
 
     private final XMLStreamReader reader;
 
+    private static final int MAX_FORCE = 1000;
+
     private DatasetBuilder(final XMLStreamReader reader) {
         this.reader = reader;
     }
@@ -373,7 +375,14 @@ final class DatasetBuilder {
             final List<Object[]> items = new ArrayList<>();
             while (builder.nextChild()) {
                 final Map<String, String> item = builder.readItem(X, DIRECTION, FORCE);
-                items.add(new Object[]{dates.toMillis(item, X), requiredNumber(item, DIRECTION), requiredNumber(item, FORCE)});
+                final long date = dates.toMillis(item, X);
+                final double direction = requiredNumber(item, DIRECTION);
+                final double force = requiredNumber(item, FORCE);
+                // the force is the length of a line, see also ChartStyle.verifyAxes
+                if (force < 0 || force > MAX_FORCE) {
+                    throw new IllegalArgumentException("The <Force> must be 0 to " + MAX_FORCE + ".");
+                }
+                items.add(new Object[]{date, direction, force});
             }
             data.add(items.toArray(new Object[0][]));
         }
@@ -786,8 +795,10 @@ final class DatasetBuilder {
     }
 
     private void skipElement() throws XMLStreamException {
-        while (nextChild()) {
-            skipElement();
+        // not recursive, the depth of the data is not limited
+        int depth = 1;
+        while (depth > 0) {
+            depth += nextChild() ? 1 : -1;
         }
     }
 
@@ -876,13 +887,13 @@ final class DatasetBuilder {
      *
      * @return The number, or NULL (no value, for JFreeChart) when there is none.
      */
-    private static Double toNumber(final String text) {
+    static Double toNumber(final String text) {
         if (text == null) {
             return null;
         }
         try {
             final Double number = Double.valueOf(text);
-            return number.isNaN() ? null : number;
+            return number.isNaN() || number.isInfinite() ? null : number;
         } catch (final NumberFormatException ex) {
             return null;
         }

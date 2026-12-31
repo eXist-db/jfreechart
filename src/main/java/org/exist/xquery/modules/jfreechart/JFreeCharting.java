@@ -4,8 +4,6 @@
  */
 package org.exist.xquery.modules.jfreechart;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.exist.dom.QName;
 import org.exist.http.servlets.ResponseWrapper;
 import org.exist.xquery.Cardinality;
@@ -41,8 +39,6 @@ import java.io.OutputStream;
  * @author Leif-Jöran Olsson (ljo@exist-db.org)
  */
 public class JFreeCharting extends StrictResponseFunction {
-
-    protected static final Logger LOGGER = LogManager.getLogger(JFreeCharting.class);
 
     private static final String function1Txt =
             "Render chart using JFreechart. Check documentation on " +
@@ -114,7 +110,7 @@ public class JFreeCharting extends StrictResponseFunction {
     @Override
     public Sequence eval(final Sequence[] args, final ResponseWrapper response) throws XPathException {
 
-        //was an image and a mime-type specified
+        // without configuration or data there is no chart
         if (args[1].isEmpty() || args[2].isEmpty()) {
             return Sequence.EMPTY_SEQUENCE;
         }
@@ -125,7 +121,7 @@ public class JFreeCharting extends StrictResponseFunction {
 
             final Configuration config = new Configuration();
             final Renderer renderer;
-            final JFreeChart chart;
+            final byte[] image;
             try {
                 // Get configuration
                 config.parse(MapReader.read((AbstractMapType) args[1].itemAt(0)));
@@ -134,15 +130,22 @@ public class JFreeCharting extends StrictResponseFunction {
                 // Get chart
                 // read the data directly from the node
                 final XMLStreamReader reader = NodeReader.open(context.getBroker(), (NodeValue) args[2].itemAt(0));
-                chart = JFreeChartFactory.createJFreeChart(chartType, config, reader);
+                final JFreeChart chart = JFreeChartFactory.createJFreeChart(chartType, config, reader);
+
+                // render the image completely before anything is written to the response, because this can fail too
+                image = renderer.render(chart, config);
 
             } catch (final IllegalArgumentException ex) {
                 throw new XPathException(this, ex.getMessage());
+
+            } catch (final RuntimeException ex) {
+                // JFreeChart does not check all combinations of data and options
+                LOG.error("Unable to create a " + chartType, ex);
+                throw new XPathException(this, "Unable to create the " + chartType + " with this configuration and data: " + ex);
             }
 
             // Render output
             if (isCalledAs("render")) {
-                final byte[] image = renderer.render(chart, config);
                 return BinaryValueFromInputStream.getInstance(context, new Base64BinaryValueType(), new ByteArrayInputStream(image), this);
 
             } else {
@@ -151,7 +154,7 @@ public class JFreeCharting extends StrictResponseFunction {
                     throw (new XPathException(this, ErrorCodes.XPDY0002, signatures[1] + " can only be used within the EXistServlet or XQueryServlet"));
                 }
 
-                writeToResponseWrapper(config, response, chart, renderer);
+                writeToResponseWrapper(response, image, renderer);
             }
 
 
@@ -169,11 +172,11 @@ public class JFreeCharting extends StrictResponseFunction {
 
 
     /**
-     * Writes chart to response wrapper as PNG image.
+     * Writes the rendered image to the response.
      *
-     * @throws XPathException Thrown when an IO exception is thrown,
+     * @throws XPathException Thrown when an IO exception is thrown.
      */
-    private void writeToResponseWrapper(final Configuration config, final ResponseWrapper response, final JFreeChart chart, final Renderer renderer)
+    private void writeToResponseWrapper(final ResponseWrapper response, final byte[] image, final Renderer renderer)
             throws XPathException {
 
         response.setContentType(renderer.getContentType());
@@ -184,7 +187,7 @@ public class JFreeCharting extends StrictResponseFunction {
         }
 
         try (final OutputStream os = response.getOutputStream()) {
-            renderer.render(chart, config, os);
+            os.write(image);
 
         } catch (final IOException ex) {
             LOG.error(ex);

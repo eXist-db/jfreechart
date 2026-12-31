@@ -51,7 +51,10 @@ public class PiePlotDrawingSupplier extends DefaultDrawingSupplier {
         for (final String colorName : colors) {
             try {
                 final Color color = Colour.getColor(colorName);
-                paints.add(color);
+                // "null" is no color
+                if (color != null) {
+                    paints.add(color);
+                }
 
             } catch (final XPathException e) {
                 logger.warn(String.format("Invalid colour name or hex value specified for sectionColors: %s, default colour will be used instead.", colorName));

@@ -162,7 +162,7 @@ public class Colour {
      * Convert color text into color object
      *
      * @param value Name of color
-     * @return Color object representing the color name
+     * @return Color object representing the color name, NULL (no color) for the text "null"
      * @throws XPathException Thrown when color cannot be converted.
      */
     public static Color getColor(final String value) throws XPathException {
@@ -177,7 +177,11 @@ public class Colour {
             color = null;
         } else if (color == null) {
             try {
-                color = new Color(Integer.parseInt(value, 16));
+                final int rgb = Integer.parseInt(value, 16);
+                if (rgb < 0 || rgb > 0xFFFFFF) {
+                    throw new NumberFormatException(value);
+                }
+                color = new Color(rgb);
             } catch (final NumberFormatException e) {
                 throw (new XPathException("Cannot create color, value is not a valid color name or hex value: " + value));
             }

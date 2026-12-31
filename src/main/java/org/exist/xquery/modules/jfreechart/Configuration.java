@@ -40,6 +40,10 @@ public class Configuration {
 
     // Image type
     public static final String DEFAULT_IMAGE_TYPE = "svgz";
+
+    // Limits, so that a configuration cannot use all memory of the server
+    private static final int MAX_IMAGE_SIZE = 10_000;
+    private static final int MAX_PIXELS = 25_000_000;
     // Default dimension of image
     private int imageHeight = 300;
     private int imageWidth = 400;
@@ -763,6 +767,11 @@ public class Configuration {
                     }
             }
         }
+
+        // the memory that is needed for PNG and JPG depends on the number of pixels
+        if (!imageType.toLowerCase(Locale.ROOT).startsWith("svg") && (long) imageWidth * imageHeight > MAX_PIXELS) {
+            throw new XPathException(MessageFormat.format("The image is too large, the maximum is {0,number,0} pixels", MAX_PIXELS));
+        }
     }
 
     /**
@@ -787,11 +796,7 @@ public class Configuration {
                     type = getSingleValue(name, option.getValue());
                     break;
                 case "weight":
-                    final int number = parseInteger(name, getSingleValue(name, option.getValue()));
-                    if (number < 1) {
-                        throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", name));
-                    }
-                    weight = number;
+                    weight = parseIntegerInRange(name, getSingleValue(name, option.getValue()), 1, 1000);
                     break;
                 case "sharedRangeAxis":
                     sharedRangeAxis = parseBoolean(name, getSingleValue(name, option.getValue()));
@@ -926,11 +931,7 @@ public class Configuration {
                 }
                 break;
             case "histogramBins":
-                final int bins = parseInteger(localName, value);
-                if (bins < 1) {
-                    throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
-                }
-                histogramBins = bins;
+                histogramBins = parseIntegerInRange(localName, value, 1, 10_000);
                 break;
             case "timeZone":
                 try {
@@ -954,13 +955,13 @@ public class Configuration {
                 rangeAxisLabel = value;
                 break;
             case "pieSectionLabel":
-                pieSectionLabel = value;
+                pieSectionLabel = parseLabelFormat(localName, value);
                 break;
             case "pieSectionNumberFormat":
-                pieSectionNumberFormat = value;
+                pieSectionNumberFormat = parseFormat(localName, value);
                 break;
             case "pieSectionPercentFormat":
-                pieSectionPercentFormat = value;
+                pieSectionPercentFormat = parseFormat(localName, value);
                 break;
             case "orientation":
                 if ("HORIZONTAL".equalsIgnoreCase(value)) {
@@ -1066,19 +1067,19 @@ public class Configuration {
                 break;
 
             case "width":
-                imageWidth = parseInteger(localName, value);
+                imageWidth = parseIntegerInRange(localName, value, 1, MAX_IMAGE_SIZE);
                 break;
 
             case "height":
-                imageHeight = parseInteger(localName, value);
+                imageHeight = parseIntegerInRange(localName, value, 1, MAX_IMAGE_SIZE);
                 break;
 
             case "dotWidth":
-                dotWidth = parseInteger(localName, value);
+                dotWidth = parseIntegerInRange(localName, value, 1, 1000);
                 break;
 
             case "dotHeight":
-                dotHeight = parseInteger(localName, value);
+                dotHeight = parseIntegerInRange(localName, value, 1, 1000);
                 break;
 
             case "barWidth":
@@ -1138,11 +1139,11 @@ public class Configuration {
                 break;
 
             case "foregroundAlpha":
-                foregroundAlpha = parseFloat(localName, value);
+                foregroundAlpha = (float) parseInRange(localName, value, 0, 1);
                 break;
 
             case "lineWidth":
-                lineWidth = parseFloat(localName, value);
+                lineWidth = (float) parseInRange(localName, value, 0, 1000);
                 break;
 
             case "categoryItemLabelGeneratorClass":
@@ -1150,10 +1151,10 @@ public class Configuration {
                 break;
 
             case "categoryItemLabelGeneratorParameter":
-                categoryItemLabelGeneratorParameter = value;
+                categoryItemLabelGeneratorParameter = parseLabelFormat(localName, value);
                 break;
             case "categoryItemLabelGeneratorNumberFormat":
-                categoryItemLabelGeneratorNumberFormat = value;
+                categoryItemLabelGeneratorNumberFormat = parseFormat(localName, value);
                 break;
 
             case "categoryLabelPositions":
@@ -1213,7 +1214,7 @@ public class Configuration {
                 break;
 
             case "padding":
-                padding = (int) parseInRange(localName, String.valueOf(parseInteger(localName, value)), 0, 1000);
+                padding = parseIntegerInRange(localName, value, 0, 1000);
                 break;
 
             case "borderVisible":
@@ -1301,7 +1302,7 @@ public class Configuration {
                 break;
 
             case "itemLabelFormat":
-                itemLabelFormat = value;
+                itemLabelFormat = parseLabelFormat(localName, value);
                 break;
 
             case "itemLabelNumberFormat":
@@ -1367,23 +1368,41 @@ public class Configuration {
     }
 
     private static double parseDouble(final String name, final String value) throws XPathException {
+        final double number;
         try {
-            return Double.parseDouble(value);
+            number = Double.parseDouble(value);
         } catch (final NumberFormatException ex) {
             throw cannotConvert(name);
         }
-    }
-
-    private static float parseFloat(final String name, final String value) throws XPathException {
-        try {
-            return Float.parseFloat(value);
-        } catch (final NumberFormatException ex) {
+        // JFreeChart cannot draw an axis with INF or NaN
+        if (Double.isNaN(number) || Double.isInfinite(number)) {
             throw cannotConvert(name);
         }
+        return number;
     }
 
     private static XPathException cannotConvert(final String name) {
         return new XPathException(MessageFormat.format("Unable to convert value of \"{0}\"", name));
+    }
+
+    private static int parseIntegerInRange(final String name, final String value, final int minimum, final int maximum) throws XPathException {
+        final int number = parseInteger(name, value);
+        if (number < minimum || number > maximum) {
+            throw new XPathException(MessageFormat.format("Wrong value for \"{0}\", it must be {1,number,0} to {2,number,0}", name, minimum, maximum));
+        }
+        return number;
+    }
+
+    /**
+     * Verify the format of a label, like "{0} = {2}". Otherwise the error occurs while drawing the chart.
+     */
+    private static String parseLabelFormat(final String name, final String value) throws XPathException {
+        try {
+            new MessageFormat(value);
+            return value;
+        } catch (final IllegalArgumentException ex) {
+            throw new XPathException(MessageFormat.format("Wrong value for \"{0}\": {1}", name, ex.getMessage()));
+        }
     }
 
     private static double parseInRange(final String name, final String value, final double minimum, final double maximum) throws XPathException {

@@ -210,6 +210,15 @@ public class DatabaseNodesTest {
     }
 
     @Test
+    public void errorInJFreeChart() throws Exception {
+        // the renderer of JFreeChart throws a NullPointerException for a line that goes back
+        final String data = Files.readString(InMemoryNodes.EXAMPLES.resolve("splinedata.xml")).replaceFirst("(?s)^.*?(?=<XYDataset)", "")
+                .replaceFirst("<X>[^<]*</X>", "<X>1E18</X>");
+        final XPathException ex = assertThrows(XPathException.class, () -> render("XYBezierChart", data));
+        assertTrue(ex.getMessage(), ex.getMessage().contains("Unable to create the XYBezierChart with this configuration and data"));
+    }
+
+    @Test
     public void timeSeriesFromXQueryDates() throws Exception {
         query("""
                 <XYDataset><Series name="s">{

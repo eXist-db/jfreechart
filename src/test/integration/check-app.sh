@@ -169,4 +169,13 @@ else
     fail "POST is not rejected: $result"
 fi
 
+# a redirect must stay on this server, also when the path starts with two slashes
+path="/${app#*://*/}"
+location="$(curl --silent --path-as-is --max-time 60 --output /dev/null --write-out '%{redirect_url}' "${app%"$path"}/$path" || true)"
+if [[ -z "$location" || "$location" == "${app%"$path"}$path"* ]]; then
+    echo "ok      redirect stays on this server"
+else
+    fail "redirect to $location"
+fi
+
 exit "$failed"
