@@ -1,0 +1,5 @@
+[codespell]
+# wrong names in the tests
+ignore-words-list = widht,caf
+# a copy of the configuration of eXist-db
+skip = *conf.xml
