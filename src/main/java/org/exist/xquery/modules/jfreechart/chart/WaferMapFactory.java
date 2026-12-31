@@ -2,8 +2,10 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.chart;
 
+import org.exist.xquery.modules.jfreechart.config.Configuration;
+import org.exist.xquery.modules.jfreechart.style.SeriesColors;
 import org.jfree.chart.LegendItem;
 import org.jfree.chart.LegendItemCollection;
 import org.jfree.chart.plot.PlotRenderingInfo;
@@ -37,7 +39,7 @@ final class WaferMapFactory {
 
     static WaferMapPlot createWaferMapPlot(final XYZDataset data, final Configuration config) {
         final WaferMapDataset dataset = createDataset(data);
-        return new Plot(dataset, new Renderer(dataset, JFreeChartFactory.getSeriesColors(config)));
+        return new Plot(dataset, new Renderer(dataset, SeriesColors.getSeriesColors(config)));
     }
 
     /**

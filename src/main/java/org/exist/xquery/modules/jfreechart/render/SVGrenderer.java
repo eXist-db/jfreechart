@@ -7,7 +7,7 @@ package org.exist.xquery.modules.jfreechart.render;
 import org.apache.batik.dom.GenericDOMImplementation;
 import org.apache.batik.svggen.SVGGraphics2D;
 import org.apache.commons.io.output.ByteArrayOutputStream;
-import org.exist.xquery.modules.jfreechart.Configuration;
+import org.exist.xquery.modules.jfreechart.config.Configuration;
 import org.jfree.chart.JFreeChart;
 import org.jspecify.annotations.Nullable;
 import org.w3c.dom.DOMImplementation;

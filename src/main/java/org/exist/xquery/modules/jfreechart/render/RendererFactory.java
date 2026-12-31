@@ -4,7 +4,7 @@
  */
 package org.exist.xquery.modules.jfreechart.render;
 
-import org.exist.xquery.modules.jfreechart.Configuration;
+import org.exist.xquery.modules.jfreechart.config.Configuration;
 
 import java.util.Locale;
 

@@ -2,8 +2,10 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.style;
 
+import org.exist.xquery.modules.jfreechart.config.Configuration;
+import org.exist.xquery.modules.jfreechart.data.IntervalFactory;
 import org.jfree.chart.axis.NumberAxis;
 import org.jfree.chart.axis.ValueAxis;
 import org.jfree.chart.renderer.PaintScale;
@@ -24,7 +26,7 @@ import java.util.List;
 /**
  * The renderer and the legend for charts with colors that depend on the Z values.
  */
-final class ColorMap {
+public final class ColorMap {
 
     private static final Color LOWEST = new Color(222, 235, 247);
     private static final Color HIGHEST = new Color(8, 48, 107);
@@ -32,12 +34,12 @@ final class ColorMap {
     private final XYZDataset dataset;
     private final ColorScale scale;
 
-    ColorMap(final XYZDataset dataset, final Configuration config) {
+    public ColorMap(final XYZDataset dataset, final Configuration config) {
         this.dataset = dataset;
-        this.scale = createScale(dataset, JFreeChartFactory.getSeriesColors(config));
+        this.scale = createScale(dataset, SeriesColors.getSeriesColors(config));
     }
 
-    XYBlockRenderer createBlockRenderer() {
+    public XYBlockRenderer createBlockRenderer() {
         final XYBlockRenderer renderer = new XYBlockRenderer();
         // the blocks touch each other
         renderer.setBlockWidth(IntervalFactory.getSmallestDistance(dataset, dataset::getXValue));
@@ -46,7 +48,7 @@ final class ColorMap {
         return renderer;
     }
 
-    XYShapeRenderer createShapeRenderer() {
+    public XYShapeRenderer createShapeRenderer() {
         final XYShapeRenderer renderer = new XYShapeRenderer();
         renderer.setPaintScale(scale);
         renderer.setDefaultShape(new Ellipse2D.Double(-5, -5, 10, 10));
@@ -57,7 +59,7 @@ final class ColorMap {
     /**
      * @param example Axis with the fonts and the colors to use
      */
-    PaintScaleLegend createLegend(final @Nullable String label, final ValueAxis example) {
+    public PaintScaleLegend createLegend(final @Nullable String label, final ValueAxis example) {
         final NumberAxis axis = new NumberAxis(label);
         axis.setLabelFont(example.getLabelFont());
         axis.setLabelPaint(example.getLabelPaint());

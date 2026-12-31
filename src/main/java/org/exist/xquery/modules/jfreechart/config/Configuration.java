@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2009-2015 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.config;
 
 import org.exist.xquery.XPathException;
 import org.jfree.chart.axis.CategoryLabelPositions;
@@ -1453,7 +1453,7 @@ public class Configuration {
     /**
      * Style of a line, with the lengths of the dashes and spaces for a line width of 1.
      */
-    enum LineStyle {
+    public enum LineStyle {
         SOLID, DASHED(6, 4), DOTTED(1, 2);
 
         private final float[] lengths;
@@ -1462,7 +1462,7 @@ public class Configuration {
             this.lengths = lengths;
         }
 
-        Stroke createStroke(final float width) {
+        public Stroke createStroke(final float width) {
             if (lengths.length == 0) {
                 return new BasicStroke(width, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER);
             }
@@ -1479,7 +1479,7 @@ public class Configuration {
      *
      * <p>"from" and "to" are a number or date, "to" is null for one value. The label and color can be null.</p>
      */
-    static final class Marker {
+    public static final class Marker {
         private final String from;
         private final @Nullable String to;
         private final @Nullable String label;
@@ -1492,19 +1492,19 @@ public class Configuration {
             this.color = color;
         }
 
-        String from() {
+        public String from() {
             return from;
         }
 
-        @Nullable String to() {
+        public @Nullable String to() {
             return to;
         }
 
-        @Nullable String label() {
+        public @Nullable String label() {
             return label;
         }
 
-        @Nullable Color color() {
+        public @Nullable Color color() {
             return color;
         }
     }

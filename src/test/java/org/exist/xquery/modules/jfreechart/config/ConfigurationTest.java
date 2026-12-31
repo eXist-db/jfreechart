@@ -2,9 +2,13 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.config;
 
 import org.exist.xquery.XPathException;
+import org.exist.xquery.modules.jfreechart.InMemoryNodes;
+import org.exist.xquery.modules.jfreechart.JFreeCharting;
+import org.exist.xquery.modules.jfreechart.chart.JFreeChartFactory;
+import org.exist.xquery.modules.jfreechart.exist.NodeReader;
 import org.exist.xquery.modules.jfreechart.render.PNGrenderer;
 import org.exist.xquery.modules.jfreechart.render.RendererFactory;
 import org.exist.xquery.modules.jfreechart.render.SVGZrenderer;
@@ -156,7 +160,7 @@ public class ConfigurationTest {
     public void allOptionsAreDocumented() throws Exception {
         final String description = ((FunctionParameterSequenceType) JFreeCharting.signatures[0].getArgumentTypes()[1]).getDescription();
         final String readme = Files.readString(Path.of("README.md"));
-        final String code = Files.readString(Path.of("src/main/java/org/exist/xquery/modules/jfreechart/Configuration.java"));
+        final String code = Files.readString(Path.of("src/main/java/org/exist/xquery/modules/jfreechart/config/Configuration.java"));
         final Matcher matcher = Pattern.compile("case \"([a-zA-Z]+)\":").matcher(code);
         int count = 0;
         while (matcher.find()) {

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.exist;
 
 import org.exist.dom.memtree.DocumentImpl;
 import org.exist.dom.memtree.InMemoryXMLStreamReader;
@@ -21,7 +21,7 @@ import java.io.IOException;
 /**
  * Gives access to the content of eXist-db nodes, without serializing the nodes to text and parsing the result.
  */
-final class NodeReader {
+public final class NodeReader {
 
     private NodeReader() {
     }
@@ -37,7 +37,7 @@ final class NodeReader {
      * @return Reader, positioned before the (document) element.
      * @throws IllegalArgumentException The node is not an element, or a document that has an element.
      */
-    static XMLStreamReader open(final DBBroker broker, final NodeValue value) throws IOException, XMLStreamException {
+    public static XMLStreamReader open(final DBBroker broker, final NodeValue value) throws IOException, XMLStreamException {
         final Element element = getElement(value);
         if (value.getImplementationType() == NodeValue.PERSISTENT_NODE) {
             return ExistCompatibility.getXMLStreamReader(broker, (NodeHandle) element);

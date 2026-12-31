@@ -5,6 +5,11 @@
 package org.exist.xquery.modules.jfreechart;
 
 import org.exist.xquery.XPathException;
+import org.exist.xquery.modules.jfreechart.chart.ChartRenderingTest;
+import org.exist.xquery.modules.jfreechart.chart.JFreeChartFactory;
+import org.exist.xquery.modules.jfreechart.config.Colour;
+import org.exist.xquery.modules.jfreechart.config.Configuration;
+import org.exist.xquery.modules.jfreechart.exist.NodeReader;
 import org.exist.xquery.modules.jfreechart.render.RendererFactory;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.LogarithmicAxis;

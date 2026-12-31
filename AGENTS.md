@@ -28,10 +28,11 @@ versions of eXist-db, and the linters.
 | Path | Contents |
 | --- | --- |
 | `src/main/java/.../jfreechart/JFreeCharting.java` | The XQuery functions `render` and `stream-render`, and their documentation |
-| `src/main/java/.../jfreechart/Configuration.java` | Reads and validates the options |
-| `src/main/java/.../jfreechart/DatasetBuilder.java` | Creates the datasets of JFreeChart from the nodes of eXist-db |
-| `src/main/java/.../jfreechart/JFreeChartFactory.java` | Creates the chart for a chart type |
-| `src/main/java/.../jfreechart/ChartStyle.java` | Applies the options that many chart types have |
+| `src/main/java/.../jfreechart/config/` | `Configuration.java` reads and validates the options |
+| `src/main/java/.../jfreechart/exist/` | Reads the maps and nodes of eXist-db; `ExistCompatibility.java` has the differences between the versions |
+| `src/main/java/.../jfreechart/data/` | `DatasetBuilder.java` creates the datasets of JFreeChart |
+| `src/main/java/.../jfreechart/chart/` | `JFreeChartFactory.java` creates the chart for a chart type, with a separate factory for some of the types |
+| `src/main/java/.../jfreechart/style/` | Applies the options: `PlotStyle.java` for the plot and axes, `ChartStyle.java` for what many chart types have |
 | `src/main/java/.../jfreechart/render/` | Writes a chart as PNG, JPG, SVG or compressed SVG |
 | `src/main/xar-resources/` | The example application |
 | `src/main/xar/changelog.xml` | The changelog, which becomes a part of the package |
@@ -45,6 +46,8 @@ versions of eXist-db, and the linters.
 - The code in `src/main` must work with Java 8 and eXist-db 6.4; it is compiled against these. The tests use Java 21.
 - eXist-db 6 and 7 are not binary compatible. Do not use the constants of `Type` or the methods of `DBBroker` directly,
   use `ExistCompatibility`.
+- The packages depend on each other in one direction: `chart` uses `style` and `data`, `style` uses `data`, and these can
+  use `config`. Only the XQuery functions use `exist` and `render`.
 - Nothing is null, unless it is annotated with `@Nullable` of JSpecify.
 - Read the nodes of eXist-db directly, do not serialize and parse these.
 - Report wrong options and data as an XQuery error with a clear message. Limit everything that can use a lot of memory
@@ -76,7 +79,7 @@ versions of eXist-db, and the linters.
 
 ### Add an option
 
-1. Read and validate it in `Configuration.java`, and apply it in `ChartStyle.java` or `JFreeChartFactory.java`.
+1. Read and validate it in `Configuration.java`, and apply it in the package `style`, or in `JFreeChartFactory.java`.
 2. Describe it in `JFreeCharting.java` and in `README.md`. `ConfigurationTest` fails when one of these is missing.
 3. Add a test, and a line to the changelog.
 

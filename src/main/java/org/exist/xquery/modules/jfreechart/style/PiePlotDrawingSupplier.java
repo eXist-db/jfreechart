@@ -2,11 +2,12 @@
  * SPDX-FileCopyrightText: 2014-2015 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.style;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.xquery.XPathException;
+import org.exist.xquery.modules.jfreechart.config.Colour;
 import org.jfree.chart.plot.DefaultDrawingSupplier;
 
 import java.awt.Color;

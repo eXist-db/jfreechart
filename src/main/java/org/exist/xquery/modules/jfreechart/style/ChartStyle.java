@@ -2,8 +2,10 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.style;
 
+import org.exist.xquery.modules.jfreechart.config.Configuration;
+import org.exist.xquery.modules.jfreechart.data.DatasetBuilder;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.Axis;
 import org.jfree.chart.axis.DateAxis;
@@ -77,7 +79,7 @@ import java.util.List;
  * <p>An option that is not configured does not change the chart, and an option is ignored when a chart does not have the
  * part that it is for.</p>
  */
-final class ChartStyle {
+public final class ChartStyle {
 
     private static final Color MARKER_COLOR = new Color(200, 0, 0);
     private static final int INTERVAL_ALPHA = 51;
@@ -90,7 +92,7 @@ final class ChartStyle {
 
     // ---- the chart: titles, legend and all texts
 
-    static void applyToChart(final JFreeChart chart, final Configuration config) {
+    public static void applyToChart(final JFreeChart chart, final Configuration config) {
         if (config.getSubtitle() != null) {
             final TextTitle subtitle = new TextTitle(config.getSubtitle());
             if (chart.getTitle() != null) {
@@ -253,7 +255,7 @@ final class ChartStyle {
 
     // ---- the plot
 
-    static void applyToPlot(final Plot plot, final Configuration config) {
+    public static void applyToPlot(final Plot plot, final Configuration config) {
         applyToAxes(plot, config);
 
         if (plot instanceof CategoryPlot) {
@@ -349,7 +351,7 @@ final class ChartStyle {
             throw new IllegalArgumentException("Only an axis with numbers can be logarithmic.");
         }
         final LogarithmicAxis logarithmicAxis = new LogarithmicAxis(axis.getLabel());
-        JFreeChartFactory.copyAxisStyle(axis, logarithmicAxis);
+        PlotStyle.copyAxisStyle(axis, logarithmicAxis);
         // values below 10 are allowed, bars start at zero
         logarithmicAxis.setStrictValuesFlag(false);
         return logarithmicAxis;
@@ -590,7 +592,7 @@ final class ChartStyle {
     /**
      * The areas are behind the data, the lines are in front of it.
      */
-    static Layer getLayer(final Marker marker) {
+    public static Layer getLayer(final Marker marker) {
         return marker instanceof IntervalMarker ? Layer.BACKGROUND : Layer.FOREGROUND;
     }
 

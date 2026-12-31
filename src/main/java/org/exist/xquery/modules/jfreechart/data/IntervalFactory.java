@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.data;
 
 import org.jfree.data.xy.IntervalXYDataset;
 import org.jfree.data.xy.XYDataset;
@@ -16,7 +16,7 @@ import java.util.function.ToDoubleBiFunction;
 /**
  * Calculates sizes that JFreeChart needs, but that are not in the chart data.
  */
-final class IntervalFactory {
+public final class IntervalFactory {
 
     private static final double BAR_WIDTH = 0.8;
 
@@ -28,7 +28,7 @@ final class IntervalFactory {
      *
      * @param value Function to get a value for the index of a series and an item
      */
-    static double getSmallestDistance(final XYDataset dataset, final ToDoubleBiFunction<Integer, Integer> value) {
+    public static double getSmallestDistance(final XYDataset dataset, final ToDoubleBiFunction<Integer, Integer> value) {
         final TreeSet<Double> values = new TreeSet<>();
         for (int series = 0; series < dataset.getSeriesCount(); series++) {
             for (int item = 0; item < dataset.getItemCount(series); item++) {
@@ -51,14 +51,14 @@ final class IntervalFactory {
      *
      * @param fraction Part of the distance between the X values, null for the default that has some space between the bars.
      */
-    static double getBarWidth(final XYDataset dataset, final @Nullable Double fraction) {
+    public static double getBarWidth(final XYDataset dataset, final @Nullable Double fraction) {
         return getSmallestDistance(dataset, dataset::getXValue) * (fraction == null ? BAR_WIDTH : fraction);
     }
 
     /**
      * Add a width to the X values, for the width of the bars.
      */
-    static IntervalXYDataset addWidth(final IntervalXYDataset source, final @Nullable Double fraction) {
+    public static IntervalXYDataset addWidth(final IntervalXYDataset source, final @Nullable Double fraction) {
         final double margin = getBarWidth(source, fraction) / 2;
         final XYIntervalSeriesCollection dataset = new XYIntervalSeriesCollection();
         for (int i = 0; i < source.getSeriesCount(); i++) {

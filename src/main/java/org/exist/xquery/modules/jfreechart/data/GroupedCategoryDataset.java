@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.data;
 
 import org.jfree.data.KeyToGroupMap;
 import org.jfree.data.category.DefaultCategoryDataset;
@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 /**
  * A dataset with series that belong to a group.
  */
-final class GroupedCategoryDataset extends DefaultCategoryDataset {
+public final class GroupedCategoryDataset extends DefaultCategoryDataset {
 
     private final Map<String, String> groups = new LinkedHashMap<>();
 
@@ -23,11 +23,11 @@ final class GroupedCategoryDataset extends DefaultCategoryDataset {
         groups.put(series, group);
     }
 
-    List<String> getGroups() {
+    public List<String> getGroups() {
         return groups.values().stream().distinct().collect(Collectors.toList());
     }
 
-    KeyToGroupMap createGroupMap() {
+    public KeyToGroupMap createGroupMap() {
         // the order of the groups starts with the default one
         final KeyToGroupMap map = groups.isEmpty() ? new KeyToGroupMap() : new KeyToGroupMap(getGroups().get(0));
         groups.forEach(map::mapKeyToGroup);

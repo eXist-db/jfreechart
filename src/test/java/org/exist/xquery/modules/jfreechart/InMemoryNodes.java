@@ -17,18 +17,18 @@ import java.nio.file.Path;
 /**
  * Creates eXist-db in-memory nodes, without a database.
  */
-final class InMemoryNodes {
+public final class InMemoryNodes {
 
-    static final Path EXAMPLES = Path.of("src/main/xar-resources/examples");
+    public static final Path EXAMPLES = Path.of("src/main/xar-resources/examples");
 
     private InMemoryNodes() {
     }
 
-    static NodeValue example(final String fileName) throws Exception {
+    public static NodeValue example(final String fileName) throws Exception {
         return parse(Files.readString(EXAMPLES.resolve(fileName)));
     }
 
-    static NodeValue parse(final String xml) throws Exception {
+    public static NodeValue parse(final String xml) throws Exception {
         final SAXParserFactory factory = SAXParserFactory.newInstance();
         factory.setNamespaceAware(true);
         final XMLReader reader = factory.newSAXParser().getXMLReader();

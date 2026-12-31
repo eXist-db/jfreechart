@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.exist;
 
 import org.exist.dom.persistent.NodeHandle;
 import org.exist.storage.DBBroker;
@@ -16,15 +16,15 @@ import java.lang.reflect.InvocationTargetException;
 /**
  * The differences between eXist-db 6 and 7, so that one JAR works with both versions.
  */
-final class ExistCompatibility {
+public final class ExistCompatibility {
 
     // The numbers and some of the names of the types are different. The compiler copies the value of a constant, so
     // using the constants of Type directly gives the wrong types in the version that is not used for compiling.
-    static final int STRING = getType("STRING");
-    static final int NODE = getType("NODE");
-    static final int BASE64_BINARY = getType("BASE64_BINARY");
-    static final int MAP = getType("MAP_ITEM", "MAP");
-    static final int EMPTY_SEQUENCE = getType("EMPTY_SEQUENCE", "EMPTY");
+    public static final int STRING = getType("STRING");
+    public static final int NODE = getType("NODE");
+    public static final int BASE64_BINARY = getType("BASE64_BINARY");
+    public static final int MAP = getType("MAP_ITEM", "MAP");
+    public static final int EMPTY_SEQUENCE = getType("EMPTY_SEQUENCE", "EMPTY");
 
     private ExistCompatibility() {
     }

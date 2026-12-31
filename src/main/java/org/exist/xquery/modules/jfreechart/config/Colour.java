@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2009 The eXist Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.config;
 
 import org.exist.xquery.XPathException;
 import org.jspecify.annotations.Nullable;

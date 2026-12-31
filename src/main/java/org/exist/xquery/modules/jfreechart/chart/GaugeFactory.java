@@ -2,8 +2,10 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.chart;
 
+import org.exist.xquery.modules.jfreechart.config.Configuration;
+import org.exist.xquery.modules.jfreechart.style.SeriesColors;
 import org.jfree.chart.axis.NumberAxis;
 import org.jfree.chart.needle.PointerNeedle;
 import org.jfree.chart.plot.CompassPlot;
@@ -165,7 +167,7 @@ final class GaugeFactory {
     }
 
     private static Color getColor(final Configuration config) {
-        final List<Color> colors = JFreeChartFactory.getSeriesColors(config);
+        final List<Color> colors = SeriesColors.getSeriesColors(config);
         return colors.isEmpty() ? DEFAULT_COLOR : colors.get(0);
     }
 }

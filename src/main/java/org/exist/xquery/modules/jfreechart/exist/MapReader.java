@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.exist;
 
 import org.exist.xquery.XPathException;
 import org.exist.xquery.functions.array.ArrayType;
@@ -20,7 +20,7 @@ import java.util.Map;
 /**
  * Converts an XQuery map to a Java map.
  */
-final class MapReader {
+public final class MapReader {
 
     private MapReader() {
     }
@@ -33,7 +33,7 @@ final class MapReader {
      * text of numbers, booleans, nodes, etc. The members of an array are added to the list.
      * @throws XPathException A value cannot be converted to text.
      */
-    static Map<String, Object> read(final AbstractMapType map) throws XPathException {
+    public static Map<String, Object> read(final AbstractMapType map) throws XPathException {
         final Map<String, Object> result = new LinkedHashMap<>();
         for (final SequenceIterator keys = map.keys().iterate(); keys.hasNext(); ) {
             final AtomicValue key = (AtomicValue) keys.nextItem();

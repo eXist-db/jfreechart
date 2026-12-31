@@ -2,9 +2,13 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.chart;
 
 import org.exist.xquery.XPathException;
+import org.exist.xquery.modules.jfreechart.config.Configuration;
+import org.exist.xquery.modules.jfreechart.data.DatasetBuilder;
+import org.exist.xquery.modules.jfreechart.style.ChartStyle;
+import org.exist.xquery.modules.jfreechart.style.PieStyle;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.AxisLocation;
@@ -240,7 +244,7 @@ final class CombinedChartFactory {
                 config.isGenerateLegend(), config.isGenerateTooltips(), config.isGenerateUrls());
         final PiePlot<?> plot = (PiePlot<?>) chart.getPlot();
         colors.forEach(plot::setSectionPaint);
-        JFreeChartFactory.setPieChartParameters(chart, config);
+        PieStyle.setPieChartParameters(chart, config);
         return chart;
     }
 

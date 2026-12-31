@@ -2,9 +2,14 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.chart;
 
 import org.exist.xquery.XPathException;
+import org.exist.xquery.modules.jfreechart.InMemoryNodes;
+import org.exist.xquery.modules.jfreechart.config.Configuration;
+import org.exist.xquery.modules.jfreechart.data.DatasetBuilder;
+import org.exist.xquery.modules.jfreechart.data.GroupedCategoryDataset;
+import org.exist.xquery.modules.jfreechart.exist.NodeReader;
 import org.exist.xquery.modules.jfreechart.render.RendererFactory;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.DateAxis;

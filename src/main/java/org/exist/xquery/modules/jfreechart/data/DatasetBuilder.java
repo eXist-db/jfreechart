@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-package org.exist.xquery.modules.jfreechart;
+package org.exist.xquery.modules.jfreechart.data;
 
 import org.exist.xquery.XPathException;
 import org.jfree.data.category.CategoryDataset;
@@ -78,7 +78,7 @@ import java.util.function.ToDoubleFunction;
  *
  * <p>All methods throw an {@link IllegalArgumentException} when the data does not have the expected structure.</p>
  */
-final class DatasetBuilder {
+public final class DatasetBuilder {
 
     private static final String SERIES = "Series";
     private static final String ITEM = "Item";
@@ -114,7 +114,7 @@ final class DatasetBuilder {
         this.reader = reader;
     }
 
-    static PieDataset<String> readPieDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static PieDataset<String> readPieDataset(final XMLStreamReader reader) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final DefaultPieDataset<String> dataset = new DefaultPieDataset<>();
 
@@ -131,7 +131,7 @@ final class DatasetBuilder {
         return dataset;
     }
 
-    static CategoryDataset readCategoryDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static CategoryDataset readCategoryDataset(final XMLStreamReader reader) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final DefaultCategoryDataset dataset = new DefaultCategoryDataset();
 
@@ -149,7 +149,7 @@ final class DatasetBuilder {
     /**
      * Read a CategoryDataset that has a group for each of the series.
      */
-    static GroupedCategoryDataset readGroupedCategoryDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static GroupedCategoryDataset readGroupedCategoryDataset(final XMLStreamReader reader) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final GroupedCategoryDataset dataset = new GroupedCategoryDataset();
 
@@ -172,7 +172,7 @@ final class DatasetBuilder {
     /**
      * Read a dataset for each of the readers, from a CombinedDataset.
      */
-    static void readCombinedDataset(final XMLStreamReader reader, final List<ChildReader> childReaders) throws XMLStreamException, XPathException {
+    public static void readCombinedDataset(final XMLStreamReader reader, final List<ChildReader> childReaders) throws XMLStreamException, XPathException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         builder.startDataset("CombinedDataset");
         for (final ChildReader childReader : childReaders) {
@@ -189,7 +189,7 @@ final class DatasetBuilder {
     /**
      * Reads a dataset completely.
      */
-    interface ChildReader {
+    public interface ChildReader {
         void read(XMLStreamReader reader) throws XMLStreamException, XPathException;
     }
 
@@ -217,7 +217,7 @@ final class DatasetBuilder {
     /**
      * Read vectors that start at X and Y.
      */
-    static VectorXYDataset readVectorDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static VectorXYDataset readVectorDataset(final XMLStreamReader reader) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final VectorSeriesCollection dataset = new VectorSeriesCollection();
 
@@ -233,7 +233,7 @@ final class DatasetBuilder {
         return dataset;
     }
 
-    static XYDataset readXYDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static XYDataset readXYDataset(final XMLStreamReader reader) throws XMLStreamException {
         return readXYDataset(reader, item -> requiredNumber(item, X));
     }
 
@@ -243,12 +243,12 @@ final class DatasetBuilder {
      *
      * @param timeZone Time zone for values that do not have one.
      */
-    static XYDataset readTimeSeriesDataset(final XMLStreamReader reader, final TimeZone timeZone) throws XMLStreamException {
+    public static XYDataset readTimeSeriesDataset(final XMLStreamReader reader, final TimeZone timeZone) throws XMLStreamException {
         final Dates dates = new Dates(timeZone);
         return readXYDataset(reader, item -> dates.toMillis(item, X));
     }
 
-    private static XYDataset readXYDataset(final XMLStreamReader reader, final ToDoubleFunction<Map<String, String>> x)
+    public static XYDataset readXYDataset(final XMLStreamReader reader, final ToDoubleFunction<Map<String, String>> x)
             throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final XYSeriesCollection dataset = new XYSeriesCollection();
@@ -265,7 +265,7 @@ final class DatasetBuilder {
         return dataset;
     }
 
-    static XYZDataset readXYZDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static XYZDataset readXYZDataset(final XMLStreamReader reader) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final DefaultXYZDataset dataset = new DefaultXYZDataset();
 
@@ -293,7 +293,7 @@ final class DatasetBuilder {
     /**
      * Read a XYDataset of which the values can be stacked. An X value can be used once in each of the series.
      */
-    static DefaultTableXYDataset readTableXYDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static DefaultTableXYDataset readTableXYDataset(final XMLStreamReader reader) throws XMLStreamException {
         final XYSeriesCollection source = (XYSeriesCollection) readXYDataset(reader);
         final DefaultTableXYDataset dataset = new DefaultTableXYDataset();
         for (int i = 0; i < source.getSeriesCount(); i++) {
@@ -313,7 +313,7 @@ final class DatasetBuilder {
     /**
      * Read Y values that have a lower and an upper limit.
      */
-    static IntervalXYDataset readYIntervalDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static IntervalXYDataset readYIntervalDataset(final XMLStreamReader reader) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final YIntervalSeriesCollection dataset = new YIntervalSeriesCollection();
 
@@ -334,7 +334,7 @@ final class DatasetBuilder {
      *
      * @param timeZone Time zone for dates that do not have one.
      */
-    static OHLCDataset readOHLCDataset(final XMLStreamReader reader, final TimeZone timeZone) throws XMLStreamException {
+    public static OHLCDataset readOHLCDataset(final XMLStreamReader reader, final TimeZone timeZone) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final Dates dates = new Dates(timeZone);
 
@@ -364,7 +364,7 @@ final class DatasetBuilder {
      *
      * @param timeZone Time zone for dates that do not have one.
      */
-    static WindDataset readWindDataset(final XMLStreamReader reader, final TimeZone timeZone) throws XMLStreamException {
+    public static WindDataset readWindDataset(final XMLStreamReader reader, final TimeZone timeZone) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final Dates dates = new Dates(timeZone);
         final List<String> names = new ArrayList<>();
@@ -395,7 +395,7 @@ final class DatasetBuilder {
      *
      * @param timeZone Time zone for dates that do not have one.
      */
-    static TaskSeriesCollection readTaskDataset(final XMLStreamReader reader, final TimeZone timeZone) throws XMLStreamException {
+    public static TaskSeriesCollection readTaskDataset(final XMLStreamReader reader, final TimeZone timeZone) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final Dates dates = new Dates(timeZone);
         final TaskSeriesCollection dataset = new TaskSeriesCollection();
@@ -429,7 +429,7 @@ final class DatasetBuilder {
     /**
      * Read values and count them in bins. The bins are the same for all series.
      */
-    static IntervalXYDataset readHistogramDataset(final XMLStreamReader reader, final int bins) throws XMLStreamException {
+    public static IntervalXYDataset readHistogramDataset(final XMLStreamReader reader, final int bins) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final Map<String, double[]> data = new LinkedHashMap<>();
         double minimum = Double.POSITIVE_INFINITY;
@@ -469,7 +469,7 @@ final class DatasetBuilder {
     /**
      * Read a list of values for each item, JFreeChart calculates the statistics.
      */
-    static BoxAndWhiskerCategoryDataset readBoxAndWhiskerDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static BoxAndWhiskerCategoryDataset readBoxAndWhiskerDataset(final XMLStreamReader reader) throws XMLStreamException {
         final DefaultBoxAndWhiskerCategoryDataset dataset = new DefaultBoxAndWhiskerCategoryDataset();
         readMultiValueItems(reader, dataset::add);
         return dataset;
@@ -478,7 +478,7 @@ final class DatasetBuilder {
     /**
      * Read the same data as for a BoxAndWhiskerCategoryDataset, but keep the values.
      */
-    static MultiValueCategoryDataset readMultiValueDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static MultiValueCategoryDataset readMultiValueDataset(final XMLStreamReader reader) throws XMLStreamException {
         final DefaultMultiValueCategoryDataset dataset = new DefaultMultiValueCategoryDataset();
         readMultiValueItems(reader, dataset::add);
         return dataset;
@@ -505,7 +505,7 @@ final class DatasetBuilder {
      *
      * @param timeZone Time zone for dates that do not have one.
      */
-    static BoxAndWhiskerXYDataset readBoxAndWhiskerXYDataset(final XMLStreamReader reader, final TimeZone timeZone) throws XMLStreamException {
+    public static BoxAndWhiskerXYDataset readBoxAndWhiskerXYDataset(final XMLStreamReader reader, final TimeZone timeZone) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final Dates dates = new Dates(timeZone);
         final SortedMap<Long, List<Double>> items = new TreeMap<>();
@@ -567,7 +567,7 @@ final class DatasetBuilder {
     /**
      * Read values that have a deviation.
      */
-    static StatisticalCategoryDataset readStatisticalDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static StatisticalCategoryDataset readStatisticalDataset(final XMLStreamReader reader) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final DefaultStatisticalCategoryDataset dataset = new DefaultStatisticalCategoryDataset();
 
@@ -589,7 +589,7 @@ final class DatasetBuilder {
     /**
      * Read intervals that have a low and a high value.
      */
-    static IntervalCategoryDataset readIntervalDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static IntervalCategoryDataset readIntervalDataset(final XMLStreamReader reader) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final Map<String, Map<String, double[]>> data = new LinkedHashMap<>();
         final Set<String> keys = new LinkedHashSet<>();
@@ -629,7 +629,7 @@ final class DatasetBuilder {
         return new DefaultIntervalCategoryDataset(data.keySet().toArray(new String[0]), keys.toArray(new String[0]), low, high);
     }
 
-    static ValueDataset readValueDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static ValueDataset readValueDataset(final XMLStreamReader reader) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         builder.startDataset("ValueDataset");
         final Double value = builder.nextChild() ? builder.readValue() : null;
@@ -643,7 +643,7 @@ final class DatasetBuilder {
      * Read flows from a source to a destination. The destinations of a stage are the sources of the next one; the first
      * stage is 0, which is also the default.
      */
-    static FlowDataset<String> readFlowDataset(final XMLStreamReader reader) throws XMLStreamException {
+    public static FlowDataset<String> readFlowDataset(final XMLStreamReader reader) throws XMLStreamException {
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final List<Flow> flows = new ArrayList<>();
 
@@ -832,7 +832,7 @@ final class DatasetBuilder {
      * @param timeZone Time zone for a value that does not have one.
      * @return NULL when the text is not a date.
      */
-    static @Nullable Long parseDate(final String text, final TimeZone timeZone) {
+    public static @Nullable Long parseDate(final String text, final TimeZone timeZone) {
         return new Dates(timeZone).parse(text);
     }
 
@@ -888,7 +888,7 @@ final class DatasetBuilder {
      *
      * @return The number, or NULL (no value, for JFreeChart) when there is none.
      */
-    static @Nullable Double toNumber(final @Nullable String text) {
+    public static @Nullable Double toNumber(final @Nullable String text) {
         if (text == null) {
             return null;
         }
