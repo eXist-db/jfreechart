@@ -9,6 +9,7 @@ import org.jfree.chart.axis.CategoryLabelPositions;
 import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.chart.ui.RectangleEdge;
 import org.jfree.chart.util.TableOrder;
+import org.jspecify.annotations.Nullable;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -51,51 +52,51 @@ public class Configuration {
     private int dotHeight = 1;
     private int dotWidth = 1;
     // for XYBarRenderer
-    private Double barWidth;
+    private @Nullable Double barWidth;
     // for CyclicXYLineChart
-    private Double domainCyclePeriod;
+    private @Nullable Double domainCyclePeriod;
     // for combined charts
     private final List<Chart> charts = new ArrayList<>();
     // for Histogram
     private int histogramBins = 10;
     // Chart title
-    private String title;
+    private @Nullable String title;
     private String imageType = DEFAULT_IMAGE_TYPE;
 
     // Labels
-    private String categoryAxisLabel;
-    private String domainAxisLabel;
-    private String rangeAxisLabel;
-    private String timeAxisLabel;
-    private String valueAxisLabel;
-    private String pieSectionLabel;
+    private @Nullable String categoryAxisLabel;
+    private @Nullable String domainAxisLabel;
+    private @Nullable String rangeAxisLabel;
+    private @Nullable String timeAxisLabel;
+    private @Nullable String valueAxisLabel;
+    private @Nullable String pieSectionLabel;
     private String pieSectionNumberFormat = "0";
     private String pieSectionPercentFormat = "0.0%";
 
-    private String categoryItemLabelGeneratorClass;
+    private @Nullable String categoryItemLabelGeneratorClass;
     private String categoryItemLabelGeneratorParameter = "{2}";
     private String categoryItemLabelGeneratorNumberFormat = "0";
     private CategoryLabelPositions categoryLabelPositions = CategoryLabelPositions.STANDARD;
 
     // Time axis; not the time zone of the server, to get the same chart on each server
     private TimeZone timeZone = TimeZone.getTimeZone("UTC");
-    private String dateFormat;
+    private @Nullable String dateFormat;
 
     // Orientation and Order
     private TableOrder order = TableOrder.BY_COLUMN;
     private PlotOrientation orientation = PlotOrientation.HORIZONTAL;
 
     // Colors
-    private Color titleColor;
-    private Color chartBackgroundColor;
-    private Color plotBackgroundColor = Color.white;
+    private @Nullable Color titleColor;
+    private @Nullable Color chartBackgroundColor;
+    private @Nullable Color plotBackgroundColor = Color.white;
 
-    private Color categoryAxisColor;
-    private Color timeAxisColor;
-    private Color valueAxisColor;
+    private @Nullable Color categoryAxisColor;
+    private @Nullable Color timeAxisColor;
+    private @Nullable Color valueAxisColor;
 
-    private Color outlineColor = Color.gray;
-    private Color pieShadowColor = new Color(151, 151, 151, 128);
+    private @Nullable Color outlineColor = Color.gray;
+    private @Nullable Color pieShadowColor = new Color(151, 151, 151, 128);
 
     private List<String> seriesColors = Collections.emptyList();
 
@@ -103,19 +104,19 @@ public class Configuration {
     private final Map<String, String> sectionColorsByName = new LinkedHashMap<>();
 
     // Range
-    private Double rangeLowerBound;
-    private Double rangeUpperBound;
-    private Double rangeLowerMargin;
-    private Double rangeUpperMargin;
+    private @Nullable Double rangeLowerBound;
+    private @Nullable Double rangeUpperBound;
+    private @Nullable Double rangeLowerMargin;
+    private @Nullable Double rangeUpperMargin;
 
     // Domain
-    private Double domainLowerBound;
-    private Double domainUpperBound;
-    private Double domainLowerMargin;
-    private Double domainUpperMargin;
+    private @Nullable Double domainLowerBound;
+    private @Nullable Double domainUpperBound;
+    private @Nullable Double domainLowerMargin;
+    private @Nullable Double domainUpperMargin;
 
     // Alpha
-    private Float foregroundAlpha;
+    private @Nullable Float foregroundAlpha;
 
     // Misc flags
     private boolean generateLegend = false;
@@ -143,58 +144,58 @@ public class Configuration {
     private boolean useDomainSymbolAxis = false;
     private boolean useDomainNumberAxis = false;
     private boolean useRangeSymbolAxis = false;
-    private Float lineWidth;
+    private @Nullable Float lineWidth;
 
     // Texts
-    private String subtitle;
-    private String fontFamily;
-    private Float titleFontSize;
-    private Float labelFontSize;
-    private Float tickLabelFontSize;
-    private Float legendFontSize;
-    private Float itemLabelFontSize;
-    private Color textColor;
+    private @Nullable String subtitle;
+    private @Nullable String fontFamily;
+    private @Nullable Float titleFontSize;
+    private @Nullable Float labelFontSize;
+    private @Nullable Float tickLabelFontSize;
+    private @Nullable Float legendFontSize;
+    private @Nullable Float itemLabelFontSize;
+    private @Nullable Color textColor;
 
     // Chart
-    private RectangleEdge legendPosition;
-    private Integer padding;
-    private Boolean borderVisible;
-    private Color borderColor;
-    private Color gridlineColor;
+    private @Nullable RectangleEdge legendPosition;
+    private @Nullable Integer padding;
+    private @Nullable Boolean borderVisible;
+    private @Nullable Color borderColor;
+    private @Nullable Color gridlineColor;
 
     // Axes; null is the default of JFreeChart
-    private Color domainAxisColor;
-    private Color rangeAxisColor;
-    private Boolean domainAxisVisible;
-    private Boolean rangeAxisVisible;
-    private Boolean domainInverted;
-    private Boolean rangeInverted;
-    private Boolean domainLogarithmic;
-    private Boolean rangeLogarithmic;
-    private Double domainTickUnit;
-    private Double rangeTickUnit;
-    private String domainNumberFormat;
-    private String rangeNumberFormat;
-    private Boolean domainVerticalTickLabels;
-    private String timeLowerBound;
-    private String timeUpperBound;
+    private @Nullable Color domainAxisColor;
+    private @Nullable Color rangeAxisColor;
+    private @Nullable Boolean domainAxisVisible;
+    private @Nullable Boolean rangeAxisVisible;
+    private @Nullable Boolean domainInverted;
+    private @Nullable Boolean rangeInverted;
+    private @Nullable Boolean domainLogarithmic;
+    private @Nullable Boolean rangeLogarithmic;
+    private @Nullable Double domainTickUnit;
+    private @Nullable Double rangeTickUnit;
+    private @Nullable String domainNumberFormat;
+    private @Nullable String rangeNumberFormat;
+    private @Nullable Boolean domainVerticalTickLabels;
+    private @Nullable String timeLowerBound;
+    private @Nullable String timeUpperBound;
 
     // Lines, shapes, labels and bars
-    private Boolean linesVisible;
-    private Boolean shapesVisible;
-    private Boolean itemLabelsVisible;
+    private @Nullable Boolean linesVisible;
+    private @Nullable Boolean shapesVisible;
+    private @Nullable Boolean itemLabelsVisible;
     private String itemLabelFormat = "{2}";
     private String itemLabelNumberFormat = "0.##";
-    private Double barMargin;
-    private Double categoryMargin;
-    private Double maximumBarWidth;
-    private Boolean barOutlinesVisible;
-    private Boolean stackedAsPercentages;
+    private @Nullable Double barMargin;
+    private @Nullable Double categoryMargin;
+    private @Nullable Double maximumBarWidth;
+    private @Nullable Boolean barOutlinesVisible;
+    private @Nullable Boolean stackedAsPercentages;
 
     // Pies
-    private Double pieStartAngle;
-    private Boolean pieLabelsVisible;
-    private Double ringSectionDepth;
+    private @Nullable Double pieStartAngle;
+    private @Nullable Boolean pieLabelsVisible;
+    private @Nullable Double ringSectionDepth;
     private final Map<String, Double> pieExplodedSections = new LinkedHashMap<>();
 
     // Styles of the lines of the series
@@ -206,127 +207,127 @@ public class Configuration {
 
     // =========================
     // Getters
-    public String getSubtitle() {
+    public @Nullable String getSubtitle() {
         return subtitle;
     }
 
-    public String getFontFamily() {
+    public @Nullable String getFontFamily() {
         return fontFamily;
     }
 
-    public Float getTitleFontSize() {
+    public @Nullable Float getTitleFontSize() {
         return titleFontSize;
     }
 
-    public Float getLabelFontSize() {
+    public @Nullable Float getLabelFontSize() {
         return labelFontSize;
     }
 
-    public Float getTickLabelFontSize() {
+    public @Nullable Float getTickLabelFontSize() {
         return tickLabelFontSize;
     }
 
-    public Float getLegendFontSize() {
+    public @Nullable Float getLegendFontSize() {
         return legendFontSize;
     }
 
-    public Float getItemLabelFontSize() {
+    public @Nullable Float getItemLabelFontSize() {
         return itemLabelFontSize;
     }
 
-    public Color getTextColor() {
+    public @Nullable Color getTextColor() {
         return textColor;
     }
 
-    public RectangleEdge getLegendPosition() {
+    public @Nullable RectangleEdge getLegendPosition() {
         return legendPosition;
     }
 
-    public Integer getPadding() {
+    public @Nullable Integer getPadding() {
         return padding;
     }
 
-    public Boolean getBorderVisible() {
+    public @Nullable Boolean getBorderVisible() {
         return borderVisible;
     }
 
-    public Color getBorderColor() {
+    public @Nullable Color getBorderColor() {
         return borderColor;
     }
 
-    public Color getGridlineColor() {
+    public @Nullable Color getGridlineColor() {
         return gridlineColor;
     }
 
-    public Color getDomainAxisColor() {
+    public @Nullable Color getDomainAxisColor() {
         return domainAxisColor;
     }
 
-    public Color getRangeAxisColor() {
+    public @Nullable Color getRangeAxisColor() {
         return rangeAxisColor;
     }
 
-    public Boolean getDomainAxisVisible() {
+    public @Nullable Boolean getDomainAxisVisible() {
         return domainAxisVisible;
     }
 
-    public Boolean getRangeAxisVisible() {
+    public @Nullable Boolean getRangeAxisVisible() {
         return rangeAxisVisible;
     }
 
-    public Boolean getDomainInverted() {
+    public @Nullable Boolean getDomainInverted() {
         return domainInverted;
     }
 
-    public Boolean getRangeInverted() {
+    public @Nullable Boolean getRangeInverted() {
         return rangeInverted;
     }
 
-    public Boolean getDomainLogarithmic() {
+    public @Nullable Boolean getDomainLogarithmic() {
         return domainLogarithmic;
     }
 
-    public Boolean getRangeLogarithmic() {
+    public @Nullable Boolean getRangeLogarithmic() {
         return rangeLogarithmic;
     }
 
-    public Double getDomainTickUnit() {
+    public @Nullable Double getDomainTickUnit() {
         return domainTickUnit;
     }
 
-    public Double getRangeTickUnit() {
+    public @Nullable Double getRangeTickUnit() {
         return rangeTickUnit;
     }
 
-    public String getDomainNumberFormat() {
+    public @Nullable String getDomainNumberFormat() {
         return domainNumberFormat;
     }
 
-    public String getRangeNumberFormat() {
+    public @Nullable String getRangeNumberFormat() {
         return rangeNumberFormat;
     }
 
-    public Boolean getDomainVerticalTickLabels() {
+    public @Nullable Boolean getDomainVerticalTickLabels() {
         return domainVerticalTickLabels;
     }
 
-    public String getTimeLowerBound() {
+    public @Nullable String getTimeLowerBound() {
         return timeLowerBound;
     }
 
-    public String getTimeUpperBound() {
+    public @Nullable String getTimeUpperBound() {
         return timeUpperBound;
     }
 
-    public Boolean getLinesVisible() {
+    public @Nullable Boolean getLinesVisible() {
         return linesVisible;
     }
 
-    public Boolean getShapesVisible() {
+    public @Nullable Boolean getShapesVisible() {
         return shapesVisible;
     }
 
-    public Boolean getItemLabelsVisible() {
+    public @Nullable Boolean getItemLabelsVisible() {
         return itemLabelsVisible;
     }
 
@@ -338,35 +339,35 @@ public class Configuration {
         return itemLabelNumberFormat;
     }
 
-    public Double getBarMargin() {
+    public @Nullable Double getBarMargin() {
         return barMargin;
     }
 
-    public Double getCategoryMargin() {
+    public @Nullable Double getCategoryMargin() {
         return categoryMargin;
     }
 
-    public Double getMaximumBarWidth() {
+    public @Nullable Double getMaximumBarWidth() {
         return maximumBarWidth;
     }
 
-    public Boolean getBarOutlinesVisible() {
+    public @Nullable Boolean getBarOutlinesVisible() {
         return barOutlinesVisible;
     }
 
-    public Boolean getStackedAsPercentages() {
+    public @Nullable Boolean getStackedAsPercentages() {
         return stackedAsPercentages;
     }
 
-    public Double getPieStartAngle() {
+    public @Nullable Double getPieStartAngle() {
         return pieStartAngle;
     }
 
-    public Boolean getPieLabelsVisible() {
+    public @Nullable Boolean getPieLabelsVisible() {
         return pieLabelsVisible;
     }
 
-    public Double getRingSectionDepth() {
+    public @Nullable Double getRingSectionDepth() {
         return ringSectionDepth;
     }
 
@@ -390,19 +391,19 @@ public class Configuration {
         return imageType;
     }
 
-    public String getTimeAxisLabel() {
+    public @Nullable String getTimeAxisLabel() {
         return timeAxisLabel;
     }
 
-    public Color getTimeAxisColor() {
+    public @Nullable Color getTimeAxisColor() {
         return timeAxisColor;
     }
 
-    public String getCategoryAxisLabel() {
+    public @Nullable String getCategoryAxisLabel() {
         return categoryAxisLabel;
     }
 
-    public Color getCategoryAxisColor() {
+    public @Nullable Color getCategoryAxisColor() {
         return categoryAxisColor;
     }
 
@@ -494,15 +495,15 @@ public class Configuration {
         return order;
     }
 
-    public String getTitle() {
+    public @Nullable String getTitle() {
         return title;
     }
 
-    public String getValueAxisLabel() {
+    public @Nullable String getValueAxisLabel() {
         return valueAxisLabel;
     }
 
-    public Color getValueAxisColor() {
+    public @Nullable Color getValueAxisColor() {
         return valueAxisColor;
     }
 
@@ -522,7 +523,7 @@ public class Configuration {
         return dotWidth;
     }
 
-    public Double getBarWidth() {
+    public @Nullable Double getBarWidth() {
         return barWidth;
     }
 
@@ -566,7 +567,7 @@ public class Configuration {
         return charts;
     }
 
-    public Double getDomainCyclePeriod() {
+    public @Nullable Double getDomainCyclePeriod() {
         return domainCyclePeriod;
     }
 
@@ -581,19 +582,19 @@ public class Configuration {
     /**
      * Get the pattern for the dates on the time axis, NULL when the format depends on the range of the axis.
      */
-    public String getDateFormat() {
+    public @Nullable String getDateFormat() {
         return dateFormat;
     }
 
-    public String getDomainAxisLabel() {
+    public @Nullable String getDomainAxisLabel() {
         return domainAxisLabel;
     }
 
-    public String getRangeAxisLabel() {
+    public @Nullable String getRangeAxisLabel() {
         return rangeAxisLabel;
     }
 
-    public String getPieSectionLabel() {
+    public @Nullable String getPieSectionLabel() {
         return pieSectionLabel;
     }
 
@@ -605,67 +606,67 @@ public class Configuration {
         return pieSectionPercentFormat;
     }
 
-    public Color getTitleColor() {
+    public @Nullable Color getTitleColor() {
         return titleColor;
     }
 
-    public Color getChartBackgroundColor() {
+    public @Nullable Color getChartBackgroundColor() {
         return chartBackgroundColor;
     }
 
-    public Color getPlotBackgroundColor() {
+    public @Nullable Color getPlotBackgroundColor() {
         return plotBackgroundColor;
     }
 
-    public Color getOutlineColor() {
+    public @Nullable Color getOutlineColor() {
         return outlineColor;
     }
 
-    public Color getPieShadowColor() {
+    public @Nullable Color getPieShadowColor() {
         return pieShadowColor;
     }
 
-    public Double getRangeLowerBound() {
+    public @Nullable Double getRangeLowerBound() {
         return rangeLowerBound;
     }
 
-    public Double getRangeUpperBound() {
+    public @Nullable Double getRangeUpperBound() {
         return rangeUpperBound;
     }
 
-    public Double getRangeLowerMargin() {
+    public @Nullable Double getRangeLowerMargin() {
         return rangeLowerMargin;
     }
 
-    public Double getRangeUpperMargin() {
+    public @Nullable Double getRangeUpperMargin() {
         return rangeUpperMargin;
     }
 
-    public Double getDomainLowerBound() {
+    public @Nullable Double getDomainLowerBound() {
         return domainLowerBound;
     }
 
-    public Double getDomainUpperBound() {
+    public @Nullable Double getDomainUpperBound() {
         return domainUpperBound;
     }
 
-    public Double getDomainLowerMargin() {
+    public @Nullable Double getDomainLowerMargin() {
         return domainLowerMargin;
     }
 
-    public Double getDomainUpperMargin() {
+    public @Nullable Double getDomainUpperMargin() {
         return domainUpperMargin;
     }
 
-    public Float getForegroundAlpha() {
+    public @Nullable Float getForegroundAlpha() {
         return foregroundAlpha;
     }
 
-    public Float getLineWidth() {
+    public @Nullable Float getLineWidth() {
         return lineWidth;
     }
 
-    public String getCategoryItemLabelGeneratorClass() {
+    public @Nullable String getCategoryItemLabelGeneratorClass() {
         return categoryItemLabelGeneratorClass;
     }
 
@@ -1480,11 +1481,11 @@ public class Configuration {
      */
     static final class Marker {
         private final String from;
-        private final String to;
-        private final String label;
-        private final Color color;
+        private final @Nullable String to;
+        private final @Nullable String label;
+        private final @Nullable Color color;
 
-        Marker(final String from, final String to, final String label, final Color color) {
+        Marker(final String from, final @Nullable String to, final @Nullable String label, final @Nullable Color color) {
             this.from = from;
             this.to = to;
             this.label = label;
@@ -1495,15 +1496,15 @@ public class Configuration {
             return from;
         }
 
-        String to() {
+        @Nullable String to() {
             return to;
         }
 
-        String label() {
+        @Nullable String label() {
             return label;
         }
 
-        Color color() {
+        @Nullable Color color() {
             return color;
         }
     }

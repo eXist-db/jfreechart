@@ -6,6 +6,7 @@ package org.exist.xquery.modules.jfreechart.render;
 
 import org.exist.xquery.modules.jfreechart.Configuration;
 import org.jfree.chart.JFreeChart;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -49,6 +50,6 @@ public interface Renderer {
      *
      * @return Normally returns null, or gzip when result is gzip-ped.
      */
-    String getContentEncoding();
+    @Nullable String getContentEncoding();
 
 }

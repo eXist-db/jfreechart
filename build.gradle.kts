@@ -32,6 +32,9 @@ dependencies {
     compileOnly(libs.batik.exist6.svggen)
     compileOnly(libs.batik.exist6.dom)
 
+    // annotations for null values, not needed at runtime. The compiler warns about ElementType.MODULE, as Java 8 has no modules
+    compileOnly(libs.jspecify)
+
     // bundled in the XAR, see requiredJars below
     implementation(libs.jfreechart)
 

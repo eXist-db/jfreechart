@@ -22,6 +22,7 @@ import org.jfree.chart.plot.dial.StandardDialFrame;
 import org.jfree.chart.plot.dial.StandardDialScale;
 import org.jfree.data.Range;
 import org.jfree.data.general.ValueDataset;
+import org.jspecify.annotations.Nullable;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -157,7 +158,7 @@ final class GaugeFactory {
         }
 
         @Override
-        public void draw(final Graphics2D g2, final Rectangle2D area, final Point2D anchor, final PlotState parentState, final PlotRenderingInfo info) {
+        public void draw(final Graphics2D g2, final Rectangle2D area, final @Nullable Point2D anchor, final @Nullable PlotState parentState, final @Nullable PlotRenderingInfo info) {
             final double size = Math.min(area.getWidth(), area.getHeight());
             super.draw(g2, new Rectangle2D.Double(area.getCenterX() - size / 2, area.getCenterY() - size / 2, size, size), anchor, parentState, info);
         }

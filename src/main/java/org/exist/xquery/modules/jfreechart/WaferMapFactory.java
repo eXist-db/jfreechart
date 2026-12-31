@@ -12,6 +12,7 @@ import org.jfree.chart.plot.WaferMapPlot;
 import org.jfree.chart.renderer.WaferMapRenderer;
 import org.jfree.data.general.WaferMapDataset;
 import org.jfree.data.xy.XYZDataset;
+import org.jspecify.annotations.Nullable;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -92,7 +93,7 @@ final class WaferMapFactory {
         }
 
         @Override
-        public void draw(final Graphics2D g2, final Rectangle2D area, final Point2D anchor, final PlotState state, final PlotRenderingInfo info) {
+        public void draw(final Graphics2D g2, final Rectangle2D area, final @Nullable Point2D anchor, final @Nullable PlotState state, final @Nullable PlotRenderingInfo info) {
             // JFreeChart does not calculate the size of the chips when the area is a square
             final Rectangle2D trimmed = getInsets().createInsetRectangle(area);
             if (trimmed.getWidth() == trimmed.getHeight()) {

@@ -45,6 +45,7 @@ import org.jfree.data.xy.XYSeriesCollection;
 import org.jfree.data.xy.XYZDataset;
 import org.jfree.data.xy.YIntervalSeries;
 import org.jfree.data.xy.YIntervalSeriesCollection;
+import org.jspecify.annotations.Nullable;
 
 import javax.xml.XMLConstants;
 import javax.xml.datatype.DatatypeConfigurationException;
@@ -727,7 +728,7 @@ final class DatasetBuilder {
         return name;
     }
 
-    private String getAttribute(final String name) {
+    private @Nullable String getAttribute(final String name) {
         // null, for any namespace, does not find an attribute of a stored document in eXist-db 6
         return reader.getAttributeValue(XMLConstants.NULL_NS_URI, name);
     }
@@ -746,7 +747,7 @@ final class DatasetBuilder {
         return item;
     }
 
-    private Double readValue() throws XMLStreamException {
+    private @Nullable Double readValue() throws XMLStreamException {
         expect(VALUE);
         return readNumber(VALUE);
     }
@@ -831,7 +832,7 @@ final class DatasetBuilder {
      * @param timeZone Time zone for a value that does not have one.
      * @return NULL when the text is not a date.
      */
-    static Long parseDate(final String text, final TimeZone timeZone) {
+    static @Nullable Long parseDate(final String text, final TimeZone timeZone) {
         return new Dates(timeZone).parse(text);
     }
 
@@ -867,7 +868,7 @@ final class DatasetBuilder {
             return millis;
         }
 
-        private Long parse(final String text) {
+        private @Nullable Long parse(final String text) {
             try {
                 final XMLGregorianCalendar calendar = factory.newXMLGregorianCalendar(text.trim());
                 final QName type = calendar.getXMLSchemaType();
@@ -887,7 +888,7 @@ final class DatasetBuilder {
      *
      * @return The number, or NULL (no value, for JFreeChart) when there is none.
      */
-    static Double toNumber(final String text) {
+    static @Nullable Double toNumber(final @Nullable String text) {
         if (text == null) {
             return null;
         }

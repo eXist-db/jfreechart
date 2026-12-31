@@ -55,6 +55,7 @@ import org.jfree.chart.ui.RectangleEdge;
 import org.jfree.chart.ui.RectangleInsets;
 import org.jfree.chart.ui.TextAnchor;
 import org.jfree.data.Range;
+import org.jspecify.annotations.Nullable;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -245,7 +246,7 @@ final class ChartStyle {
         }
     }
 
-    private static Font getFont(final Font font, final Configuration config, final Float size) {
+    private static Font getFont(final Font font, final Configuration config, final @Nullable Float size) {
         final Font family = config.getFontFamily() == null ? font : new Font(config.getFontFamily(), font.getStyle(), font.getSize());
         return size == null ? family : family.deriveFont(size);
     }
@@ -380,8 +381,8 @@ final class ChartStyle {
         }
     }
 
-    private static void applyToAxis(final Axis axis, final Color color, final Boolean visible, final Boolean inverted,
-                                    final Double tickUnit, final String numberFormat) {
+    private static void applyToAxis(final @Nullable Axis axis, final @Nullable Color color, final @Nullable Boolean visible, final @Nullable Boolean inverted,
+                                    final @Nullable Double tickUnit, final @Nullable String numberFormat) {
         if (axis == null) {
             return;
         }
@@ -625,7 +626,7 @@ final class ChartStyle {
      * @param sharedDomainAxis Axis of a combined chart, null when each plot has its own axis
      * @param sharedRangeAxis  Axis of a combined chart, null when each plot has its own axis
      */
-    private static void includeMarkers(final Plot plot, final ValueAxis sharedDomainAxis, final ValueAxis sharedRangeAxis) {
+    private static void includeMarkers(final Plot plot, final @Nullable ValueAxis sharedDomainAxis, final @Nullable ValueAxis sharedRangeAxis) {
         final Axis domainAxis = getDomainAxis(plot);
         for (final Plot subplot : getSubplots(plot)) {
             includeMarkers(subplot, domainAxis instanceof ValueAxis ? (ValueAxis) domainAxis : null, getRangeAxis(plot));
@@ -645,7 +646,7 @@ final class ChartStyle {
         }
     }
 
-    private static void includeValues(final ValueAxis axis, final Collection<?> markers) {
+    private static void includeValues(final @Nullable ValueAxis axis, final @Nullable Collection<?> markers) {
         if (axis != null && markers != null) {
             for (final Object marker : markers) {
                 if (marker instanceof ValueMarker) {
@@ -705,7 +706,7 @@ final class ChartStyle {
         return Collections.emptyList();
     }
 
-    private static Axis getDomainAxis(final Plot plot) {
+    private static @Nullable Axis getDomainAxis(final Plot plot) {
         if (plot instanceof CategoryPlot) {
             final CategoryPlot categoryPlot = (CategoryPlot) plot;
             return categoryPlot.getDomainAxis();
@@ -719,7 +720,7 @@ final class ChartStyle {
         return null;
     }
 
-    private static ValueAxis getRangeAxis(final Plot plot) {
+    private static @Nullable ValueAxis getRangeAxis(final Plot plot) {
         if (plot instanceof CategoryPlot) {
             final CategoryPlot categoryPlot = (CategoryPlot) plot;
             return categoryPlot.getRangeAxis();

@@ -5,6 +5,7 @@
 package org.exist.xquery.modules.jfreechart;
 
 import org.exist.xquery.XPathException;
+import org.jspecify.annotations.Nullable;
 
 import java.awt.Color;
 
@@ -165,7 +166,7 @@ public class Colour {
      * @return Color object representing the color name, NULL (no color) for the text "null"
      * @throws XPathException Thrown when color cannot be converted.
      */
-    public static Color getColor(final String value) throws XPathException {
+    public static @Nullable Color getColor(final String value) throws XPathException {
         Color color = null;
         for (final String[] colour : COLOURS) {
             if (value.equalsIgnoreCase(colour[0])) {

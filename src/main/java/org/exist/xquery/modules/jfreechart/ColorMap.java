@@ -13,6 +13,7 @@ import org.jfree.chart.title.PaintScaleLegend;
 import org.jfree.chart.ui.RectangleEdge;
 import org.jfree.chart.ui.RectangleInsets;
 import org.jfree.data.xy.XYZDataset;
+import org.jspecify.annotations.Nullable;
 
 import java.awt.Color;
 import java.awt.Paint;
@@ -56,7 +57,7 @@ final class ColorMap {
     /**
      * @param example Axis with the fonts and the colors to use
      */
-    PaintScaleLegend createLegend(final String label, final ValueAxis example) {
+    PaintScaleLegend createLegend(final @Nullable String label, final ValueAxis example) {
         final NumberAxis axis = new NumberAxis(label);
         axis.setLabelFont(example.getLabelFont());
         axis.setLabelPaint(example.getLabelPaint());

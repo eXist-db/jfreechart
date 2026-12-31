@@ -8,6 +8,7 @@ import org.jfree.data.xy.IntervalXYDataset;
 import org.jfree.data.xy.XYDataset;
 import org.jfree.data.xy.XYIntervalSeries;
 import org.jfree.data.xy.XYIntervalSeriesCollection;
+import org.jspecify.annotations.Nullable;
 
 import java.util.TreeSet;
 import java.util.function.ToDoubleBiFunction;
@@ -50,14 +51,14 @@ final class IntervalFactory {
      *
      * @param fraction Part of the distance between the X values, null for the default that has some space between the bars.
      */
-    static double getBarWidth(final XYDataset dataset, final Double fraction) {
+    static double getBarWidth(final XYDataset dataset, final @Nullable Double fraction) {
         return getSmallestDistance(dataset, dataset::getXValue) * (fraction == null ? BAR_WIDTH : fraction);
     }
 
     /**
      * Add a width to the X values, for the width of the bars.
      */
-    static IntervalXYDataset addWidth(final IntervalXYDataset source, final Double fraction) {
+    static IntervalXYDataset addWidth(final IntervalXYDataset source, final @Nullable Double fraction) {
         final double margin = getBarWidth(source, fraction) / 2;
         final XYIntervalSeriesCollection dataset = new XYIntervalSeriesCollection();
         for (int i = 0; i < source.getSeriesCount(); i++) {

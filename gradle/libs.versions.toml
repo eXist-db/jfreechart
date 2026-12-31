@@ -11,6 +11,7 @@ html-templating-min = "1.1.0"
 batik-exist6 = "1.16"
 batik-exist7 = "1.19"
 jfreechart = "1.5.6"
+jspecify = "1.0.1"
 junit = "4.13.2"
 
 xar-plugin = "1.0.0"
@@ -26,6 +27,7 @@ batik-exist6-dom = { module = "org.apache.xmlgraphics:batik-dom", version.ref = 
 batik-exist6-svggen = { module = "org.apache.xmlgraphics:batik-svggen", version.ref = "batik-exist6" }
 batik-exist7-dom = { module = "org.apache.xmlgraphics:batik-dom", version.ref = "batik-exist7" }
 batik-exist7-svggen = { module = "org.apache.xmlgraphics:batik-svggen", version.ref = "batik-exist7" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 jfreechart = { module = "org.jfree:jfreechart", version.ref = "jfreechart" }
 
 junit = { module = "junit:junit", version.ref = "junit" }
