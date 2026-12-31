@@ -138,7 +138,7 @@ public class ChartRenderingTest {
         final XMLStreamReader reader = NodeReader.open(null, InMemoryNodes.example(dataFile));
         final JFreeChart chart = JFreeChartFactory.createJFreeChart(chartType, config, reader);
         assertNotNull(chart);
-        return RendererFactory.getRenderer(imageType).render(chart, config);
+        return RendererFactory.getRenderer(imageType).render(chart, config).toByteArray();
     }
 
     private static void assertImage(final byte[] data) throws IOException {

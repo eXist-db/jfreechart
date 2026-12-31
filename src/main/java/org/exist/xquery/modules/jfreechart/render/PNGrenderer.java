@@ -4,7 +4,6 @@
  */
 package org.exist.xquery.modules.jfreechart.render;
 
-import org.apache.commons.io.output.ByteArrayOutputStream;
 import org.exist.xquery.modules.jfreechart.config.Configuration;
 import org.jfree.chart.ChartUtils;
 import org.jfree.chart.JFreeChart;
@@ -33,12 +32,5 @@ public class PNGrenderer implements Renderer {
     @Override
     public @Nullable String getContentEncoding() {
         return null;
-    }
-
-    @Override
-    public byte[] render(final JFreeChart chart, final Configuration config) throws IOException {
-        final ByteArrayOutputStream os = new ByteArrayOutputStream();
-        render(chart, config, os);
-        return os.toByteArray();
     }
 }

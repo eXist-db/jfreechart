@@ -156,6 +156,6 @@ public class RobustnessTest {
     }
 
     private static void render(final JFreeChart chart) throws Exception {
-        assertTrue(RendererFactory.getRenderer("png").render(chart, new Configuration()).length > 0);
+        assertTrue(RendererFactory.getRenderer("png").render(chart, new Configuration()).size() > 0);
     }
 }

@@ -6,7 +6,6 @@ package org.exist.xquery.modules.jfreechart.render;
 
 import org.apache.batik.dom.GenericDOMImplementation;
 import org.apache.batik.svggen.SVGGraphics2D;
-import org.apache.commons.io.output.ByteArrayOutputStream;
 import org.exist.xquery.modules.jfreechart.config.Configuration;
 import org.jfree.chart.JFreeChart;
 import org.jspecify.annotations.Nullable;
@@ -64,12 +63,5 @@ public class SVGrenderer implements Renderer {
     @Override
     public @Nullable String getContentEncoding() {
         return null;
-    }
-
-    @Override
-    public byte[] render(final JFreeChart chart, final Configuration config) throws IOException {
-        final ByteArrayOutputStream os = new ByteArrayOutputStream();
-        render(chart, config, os);
-        return os.toByteArray();
     }
 }

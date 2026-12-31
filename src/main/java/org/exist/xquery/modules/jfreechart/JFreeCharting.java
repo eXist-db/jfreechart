@@ -4,6 +4,7 @@
  */
 package org.exist.xquery.modules.jfreechart;
 
+import org.apache.commons.io.output.ByteArrayOutputStream;
 import org.exist.dom.QName;
 import org.exist.http.servlets.HttpResponseWrapper;
 import org.exist.http.servlets.ResponseWrapper;
@@ -32,7 +33,6 @@ import org.jfree.chart.JFreeChart;
 
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 
@@ -127,7 +127,7 @@ public class JFreeCharting extends StrictResponseFunction {
 
             final Configuration config = new Configuration();
             final Renderer renderer;
-            final byte[] image;
+            final ByteArrayOutputStream image;
             try {
                 // Get configuration
                 config.parse(MapReader.read((AbstractMapType) args[1].itemAt(0)));
@@ -152,7 +152,7 @@ public class JFreeCharting extends StrictResponseFunction {
 
             // Render output
             if (isCalledAs("render")) {
-                return BinaryValueFromInputStream.getInstance(context, new Base64BinaryValueType(), new ByteArrayInputStream(image), this);
+                return BinaryValueFromInputStream.getInstance(context, new Base64BinaryValueType(), image.toInputStream(), this);
 
             } else {
 
@@ -182,7 +182,7 @@ public class JFreeCharting extends StrictResponseFunction {
      *
      * @throws XPathException Thrown when an IO exception is thrown.
      */
-    private void writeToResponseWrapper(final ResponseWrapper response, final byte[] image, final Renderer renderer)
+    private void writeToResponseWrapper(final ResponseWrapper response, final ByteArrayOutputStream image, final Renderer renderer)
             throws XPathException {
 
         response.setContentType(renderer.getContentType());
@@ -193,7 +193,7 @@ public class JFreeCharting extends StrictResponseFunction {
         }
 
         try (final OutputStream os = response.getOutputStream()) {
-            os.write(image);
+            image.writeTo(os);
 
         } catch (final IOException ex) {
             LOG.error(ex);
