@@ -86,6 +86,7 @@ import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -649,7 +650,7 @@ public class JFreeChartFactory {
                 final XYPlot colorPlot = chart.getXYPlot();
                 if ("HeatMapChart".equals(chartType)) {
                     colorPlot.setRenderer(colorMap.createBlockRenderer());
-                    for (final ValueAxis axis : List.of(colorPlot.getDomainAxis(), colorPlot.getRangeAxis())) {
+                    for (final ValueAxis axis : Arrays.asList(colorPlot.getDomainAxis(), colorPlot.getRangeAxis())) {
                         axis.setLowerMargin(0);
                         axis.setUpperMargin(0);
                     }
@@ -978,7 +979,8 @@ public class JFreeChartFactory {
     private static void setPlotAndNumberAxisParameters(final JFreeChart chart, final Configuration config) {
         ChartStyle.setLogarithmicAxes(chart.getPlot(), config);
         setRenderer(chart, config);
-        if (chart.getPlot() instanceof final CategoryPlot categoryPlot) {
+        if (chart.getPlot() instanceof CategoryPlot) {
+            final CategoryPlot categoryPlot = (CategoryPlot) chart.getPlot();
             if (config.getForegroundAlpha() != null) {
                 categoryPlot.setForegroundAlpha(config.getForegroundAlpha());
             }
@@ -999,7 +1001,8 @@ public class JFreeChartFactory {
             }
 
             // the GanttChart has a time axis
-            if (categoryPlot.getRangeAxis() instanceof final NumberAxis rangeAxis) {
+            if (categoryPlot.getRangeAxis() instanceof NumberAxis) {
+                final NumberAxis rangeAxis = (NumberAxis) categoryPlot.getRangeAxis();
                 if (config.getRangeLowerMargin() != null) {
                     rangeAxis.setLowerMargin(config.getRangeLowerMargin());
                 }
@@ -1012,7 +1015,8 @@ public class JFreeChartFactory {
                 }
             }
 
-        } else if (chart.getPlot() instanceof final XYPlot xyPlot) {
+        } else if (chart.getPlot() instanceof XYPlot) {
+            final XYPlot xyPlot = (XYPlot) chart.getPlot();
             if (config.getForegroundAlpha() != null) {
                 xyPlot.setForegroundAlpha(config.getForegroundAlpha());
             }
@@ -1054,7 +1058,8 @@ public class JFreeChartFactory {
                 xyPlot.setDomainAxis(xAxis);
             }
 
-            if (xyPlot.getDomainAxis() instanceof final NumberAxis domainAxis) {
+            if (xyPlot.getDomainAxis() instanceof NumberAxis) {
+                final NumberAxis domainAxis = (NumberAxis) xyPlot.getDomainAxis();
                 final Double domainLowerBound = config.getDomainLowerBound();
                 final Double domainUpperBound = config.getDomainUpperBound();
                 final Double domainLowerMargin = config.getDomainLowerMargin();
@@ -1080,7 +1085,8 @@ public class JFreeChartFactory {
                 domainAxis.setAutoRangeIncludesZero(config.isDomainAutoRangeIncludesZero());
             }
 
-            if (xyPlot.getRangeAxis() instanceof final NumberAxis rangeAxis) {
+            if (xyPlot.getRangeAxis() instanceof NumberAxis) {
+                final NumberAxis rangeAxis = (NumberAxis) xyPlot.getRangeAxis();
                 final Double rangeLowerBound = config.getRangeLowerBound();
                 final Double rangeUpperBound = config.getRangeUpperBound();
                 final Double rangeLowerMargin = config.getRangeLowerMargin();
@@ -1167,12 +1173,14 @@ public class JFreeChartFactory {
     }
 
     private static void setRenderer(final JFreeChart chart, final Configuration config) {
-        if (chart.getPlot() instanceof final CategoryPlot plot && config.isOnlyShape()) {
+        if (chart.getPlot() instanceof CategoryPlot && config.isOnlyShape()) {
+            final CategoryPlot plot = (CategoryPlot) chart.getPlot();
             final CategoryItemRenderer renderer = new LineAndShapeRenderer(false, true);
             plot.setDomainGridlinesVisible(true);
             plot.setRangeGridlinesVisible(true);
             plot.setRenderer(renderer);
-        } else if (chart.getPlot() instanceof final XYPlot xyPlot) {
+        } else if (chart.getPlot() instanceof XYPlot) {
+            final XYPlot xyPlot = (XYPlot) chart.getPlot();
             if (config.getDotWidth() != 1 || config.getDotHeight() != 1) {
                 final XYDotRenderer xyDotRenderer = new XYDotRenderer();
                 if (config.getDotWidth() != 1) {
@@ -1182,7 +1190,8 @@ public class JFreeChartFactory {
                     xyDotRenderer.setDotHeight(config.getDotHeight());
                 }
                 xyPlot.setRenderer(xyDotRenderer);
-            } else if (xyPlot.getRenderer() instanceof final XYBarRenderer xyPlotRenderer) {
+            } else if (xyPlot.getRenderer() instanceof XYBarRenderer) {
+                final XYBarRenderer xyPlotRenderer = (XYBarRenderer) xyPlot.getRenderer();
                 if (config.isUseYInterval()) {
                     xyPlotRenderer.setUseYInterval(true);
                     xyPlot.setRenderer(xyPlotRenderer);

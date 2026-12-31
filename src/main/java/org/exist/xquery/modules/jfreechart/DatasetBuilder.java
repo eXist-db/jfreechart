@@ -46,6 +46,8 @@ import org.jfree.data.xy.XYZDataset;
 import org.jfree.data.xy.YIntervalSeries;
 import org.jfree.data.xy.YIntervalSeriesCollection;
 
+import javax.xml.XMLConstants;
+import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeConstants;
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
@@ -55,6 +57,8 @@ import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 import javax.xml.stream.util.StreamReaderDelegate;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
@@ -149,7 +153,7 @@ final class DatasetBuilder {
         builder.startDataset("CategoryDataset");
         while (builder.nextChild()) {
             final String series = builder.startSeries();
-            final String group = reader.getAttributeValue(null, "group");
+            final String group = builder.getAttribute("group");
             if (group == null) {
                 throw new IllegalArgumentException("Attribute 'group' is missing on <Series>.");
             }
@@ -347,7 +351,7 @@ final class DatasetBuilder {
             throw new IllegalArgumentException("Only one <Series> is supported in <OHLCDataset>.");
         }
 
-        final DefaultOHLCDataset dataset = new DefaultOHLCDataset(series, items.toArray(OHLCDataItem[]::new));
+        final DefaultOHLCDataset dataset = new DefaultOHLCDataset(series, items.toArray(new OHLCDataItem[0]));
         dataset.sortDataByDate();
         return dataset;
     }
@@ -371,9 +375,9 @@ final class DatasetBuilder {
                 final Map<String, String> item = builder.readItem(X, DIRECTION, FORCE);
                 items.add(new Object[]{dates.toMillis(item, X), requiredNumber(item, DIRECTION), requiredNumber(item, FORCE)});
             }
-            data.add(items.toArray(Object[][]::new));
+            data.add(items.toArray(new Object[0][]));
         }
-        return new DefaultWindDataset(names, data.toArray(Object[][][]::new));
+        return new DefaultWindDataset(names, data.toArray(new Object[0][][]));
     }
 
     /**
@@ -503,7 +507,7 @@ final class DatasetBuilder {
         final DefaultBoxAndWhiskerXYDataset dataset = new DefaultBoxAndWhiskerXYDataset(builder.startSeries());
         while (builder.nextChild()) {
             final MultiValueItem item = builder.readMultiValueItem(X);
-            if (items.put(dates.toMillis(Map.of(X, item.key()), X), item.values()) != null) {
+            if (items.put(dates.toMillis(Collections.singletonMap(X, item.key()), X), item.values()) != null) {
                 throw new IllegalArgumentException("Value '" + item.key() + "' of <X> is used more than once.");
             }
         }
@@ -514,7 +518,22 @@ final class DatasetBuilder {
         return dataset;
     }
 
-    private record MultiValueItem(String key, List<Double> values) {
+    private static final class MultiValueItem {
+        private final String key;
+        private final List<Double> values;
+
+        MultiValueItem(final String key, final List<Double> values) {
+            this.key = key;
+            this.values = values;
+        }
+
+        private String key() {
+            return key;
+        }
+
+        private List<Double> values() {
+            return values;
+        }
     }
 
     private MultiValueItem readMultiValueItem(final String keyName) throws XMLStreamException {
@@ -597,7 +616,7 @@ final class DatasetBuilder {
             }
             row++;
         }
-        return new DefaultIntervalCategoryDataset(data.keySet().toArray(String[]::new), keys.toArray(String[]::new), low, high);
+        return new DefaultIntervalCategoryDataset(data.keySet().toArray(new String[0]), keys.toArray(new String[0]), low, high);
     }
 
     static ValueDataset readValueDataset(final XMLStreamReader reader) throws XMLStreamException {
@@ -615,9 +634,6 @@ final class DatasetBuilder {
      * stage is 0, which is also the default.
      */
     static FlowDataset<String> readFlowDataset(final XMLStreamReader reader) throws XMLStreamException {
-        record Flow(int stage, String source, String destination, double value) {
-        }
-
         final DatasetBuilder builder = new DatasetBuilder(reader);
         final List<Flow> flows = new ArrayList<>();
 
@@ -652,6 +668,36 @@ final class DatasetBuilder {
         return dataset;
     }
 
+    private static final class Flow {
+        private final int stage;
+        private final String source;
+        private final String destination;
+        private final double value;
+
+        Flow(final int stage, final String source, final String destination, final double value) {
+            this.stage = stage;
+            this.source = source;
+            this.destination = destination;
+            this.value = value;
+        }
+
+        private int stage() {
+            return stage;
+        }
+
+        private String source() {
+            return source;
+        }
+
+        private String destination() {
+            return destination;
+        }
+
+        private double value() {
+            return value;
+        }
+    }
+
     /**
      * Move to the start of the dataset element.
      */
@@ -665,11 +711,16 @@ final class DatasetBuilder {
 
     private String startSeries() {
         expect(SERIES);
-        final String name = reader.getAttributeValue(null, "name");
+        final String name = getAttribute("name");
         if (name == null) {
             throw new IllegalArgumentException("Attribute 'name' is missing on <Series>.");
         }
         return name;
+    }
+
+    private String getAttribute(final String name) {
+        // null, for any namespace, does not find an attribute of a stored document in eXist-db 6
+        return reader.getAttributeValue(XMLConstants.NULL_NS_URI, name);
     }
 
     /**
@@ -692,23 +743,25 @@ final class DatasetBuilder {
     }
 
     private double readNumber(final String name) throws XMLStreamException {
-        return requiredNumber(Map.of(name, readText(name)), name);
+        return requiredNumber(Collections.singletonMap(name, readText(name)), name);
     }
 
     private String readText(final String name) throws XMLStreamException {
         final StringBuilder text = new StringBuilder();
         while (true) {
             switch (reader.next()) {
-                case XMLStreamConstants.CHARACTERS, XMLStreamConstants.CDATA, XMLStreamConstants.SPACE ->
-                        text.append(reader.getText());
-                case XMLStreamConstants.START_ELEMENT ->
-                        throw new IllegalArgumentException("Unexpected element <" + reader.getLocalName() + "> in <" + name + ">.");
-                case XMLStreamConstants.END_ELEMENT -> {
+                case XMLStreamConstants.CHARACTERS:
+                case XMLStreamConstants.CDATA:
+                case XMLStreamConstants.SPACE:
+                    text.append(reader.getText());
+                    break;
+                case XMLStreamConstants.START_ELEMENT:
+                    throw new IllegalArgumentException("Unexpected element <" + reader.getLocalName() + "> in <" + name + ">.");
+                case XMLStreamConstants.END_ELEMENT:
                     return text.toString();
-                }
-                default -> {
+                default:
                     // attribute, comment or processing instruction
-                }
+                    break;
             }
         }
     }
@@ -721,15 +774,13 @@ final class DatasetBuilder {
     private boolean nextChild() throws XMLStreamException {
         while (true) {
             switch (reader.next()) {
-                case XMLStreamConstants.START_ELEMENT -> {
+                case XMLStreamConstants.START_ELEMENT:
                     return true;
-                }
-                case XMLStreamConstants.END_ELEMENT -> {
+                case XMLStreamConstants.END_ELEMENT:
                     return false;
-                }
-                default -> {
+                default:
                     // white space, attribute, comment or processing instruction
-                }
+                    break;
             }
         }
     }
@@ -741,7 +792,7 @@ final class DatasetBuilder {
     }
 
     private void expect(final String... names) {
-        if (!List.of(names).contains(reader.getLocalName())) {
+        if (!Arrays.asList(names).contains(reader.getLocalName())) {
             throw new IllegalArgumentException("Expected <" + String.join("> or <", names) + "> in the chart data, but found <" + reader.getLocalName() + ">.");
         }
     }
@@ -778,7 +829,7 @@ final class DatasetBuilder {
      */
     private static final class Dates {
 
-        private final DatatypeFactory factory = DatatypeFactory.newDefaultInstance();
+        private final DatatypeFactory factory;
         private final TimeZone timeZone;
 
         /**
@@ -786,6 +837,11 @@ final class DatasetBuilder {
          */
         private Dates(final TimeZone timeZone) {
             this.timeZone = timeZone;
+            try {
+                this.factory = DatatypeFactory.newInstance();
+            } catch (final DatatypeConfigurationException ex) {
+                throw new IllegalStateException(ex);
+            }
         }
 
         /**
@@ -802,7 +858,7 @@ final class DatasetBuilder {
 
         private Long parse(final String text) {
             try {
-                final XMLGregorianCalendar calendar = factory.newXMLGregorianCalendar(text.strip());
+                final XMLGregorianCalendar calendar = factory.newXMLGregorianCalendar(text.trim());
                 final QName type = calendar.getXMLSchemaType();
                 if (DatatypeConstants.DATETIME.equals(type) || DatatypeConstants.DATE.equals(type)) {
                     final boolean hasTimeZone = calendar.getTimezone() != DatatypeConstants.FIELD_UNDEFINED;

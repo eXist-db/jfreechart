@@ -26,12 +26,17 @@ public class RendererFactory {
         if (type == null) {
             return getRenderer(Configuration.DEFAULT_IMAGE_TYPE);
         }
-        return switch (type.toLowerCase(Locale.ROOT)) {
-            case "png" -> new PNGrenderer();
-            case "jpg" -> new JPGrenderer();
-            case "svg" -> new SVGrenderer();
-            case "svgz" -> new SVGZrenderer();
-            default -> throw new IllegalArgumentException("Unknown image type '" + type + "'. Supported image types: png jpg svg svgz.");
-        };
+        switch (type.toLowerCase(Locale.ROOT)) {
+            case "png":
+                return new PNGrenderer();
+            case "jpg":
+                return new JPGrenderer();
+            case "svg":
+                return new SVGrenderer();
+            case "svgz":
+                return new SVGZrenderer();
+            default:
+                throw new IllegalArgumentException("Unknown image type '" + type + "'. Supported image types: png jpg svg svgz.");
+        }
     }
 }

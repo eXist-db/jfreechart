@@ -32,10 +32,13 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Creates the charts that need more than one dataset.
@@ -45,7 +48,8 @@ import java.util.Set;
 final class CombinedChartFactory {
 
     private static final String PIE_COMPARISON = "PieComparisonChart";
-    static final Set<String> CHART_TYPES = Set.of("CombinedDomainChart", "CombinedRangeChart", "OverlayChart", PIE_COMPARISON);
+    static final Set<String> CHART_TYPES = Collections.unmodifiableSet(new HashSet<>(
+            Arrays.asList("CombinedDomainChart", "CombinedRangeChart", "OverlayChart", PIE_COMPARISON)));
 
     // A difference of 20% or more has the brightest color
     private static final double MAX_DIFFERENCE = 0.2;
@@ -79,12 +83,12 @@ final class CombinedChartFactory {
 
         final Plot plot;
         if (plots.stream().allMatch(XYPlot.class::isInstance)) {
-            plot = combineXYPlots(chartType, charts, plots.stream().map(XYPlot.class::cast).toList());
+            plot = combineXYPlots(chartType, charts, plots.stream().map(XYPlot.class::cast).collect(Collectors.toList()));
         } else if (plots.stream().allMatch(CategoryPlot.class::isInstance)) {
-            plot = combineCategoryPlots(chartType, charts, plots.stream().map(CategoryPlot.class::cast).toList());
+            plot = combineCategoryPlots(chartType, charts, plots.stream().map(CategoryPlot.class::cast).collect(Collectors.toList()));
         } else {
             throw new IllegalArgumentException("These chart types cannot be combined: "
-                    + String.join(", ", charts.stream().map(Configuration.Chart::type).toList()) + ".");
+                    + String.join(", ", charts.stream().map(Configuration.Chart::type).collect(Collectors.toList())) + ".");
         }
 
         final JFreeChart chart = new JFreeChart(config.getTitle(), JFreeChart.DEFAULT_TITLE_FONT, plot, config.isGenerateLegend());
@@ -103,10 +107,10 @@ final class CombinedChartFactory {
     private static Plot combineXYPlots(final String chartType, final List<Configuration.Chart> charts, final List<XYPlot> plots) {
         final XYPlot first = plots.get(0);
         if (!"CombinedRangeChart".equals(chartType)) {
-            verifyAxes(plots.stream().map(XYPlot::getDomainAxis).toList());
+            verifyAxes(plots.stream().map(XYPlot::getDomainAxis).collect(Collectors.toList()));
         }
         switch (chartType) {
-            case "CombinedDomainChart" -> {
+            case "CombinedDomainChart": {
                 final CombinedDomainXYPlot combined = new CombinedDomainXYPlot(first.getDomainAxis());
                 for (int i = 0; i < plots.size(); i++) {
                     combined.add(plots.get(i), charts.get(i).weight());
@@ -114,7 +118,7 @@ final class CombinedChartFactory {
                 combined.setOrientation(first.getOrientation());
                 return combined;
             }
-            case "CombinedRangeChart" -> {
+            case "CombinedRangeChart": {
                 final CombinedRangeXYPlot combined = new CombinedRangeXYPlot(first.getRangeAxis());
                 for (int i = 0; i < plots.size(); i++) {
                     combined.add(plots.get(i), charts.get(i).weight());
@@ -122,7 +126,7 @@ final class CombinedChartFactory {
                 combined.setOrientation(first.getOrientation());
                 return combined;
             }
-            default -> {
+            default: {
                 for (int i = 1; i < plots.size(); i++) {
                     final XYPlot plot = plots.get(i);
                     first.setDataset(i, plot.getDataset());
@@ -149,10 +153,10 @@ final class CombinedChartFactory {
     private static Plot combineCategoryPlots(final String chartType, final List<Configuration.Chart> charts, final List<CategoryPlot> plots) {
         final CategoryPlot first = plots.get(0);
         if ("CombinedRangeChart".equals(chartType)) {
-            verifyAxes(plots.stream().map(CategoryPlot::getRangeAxis).toList());
+            verifyAxes(plots.stream().map(CategoryPlot::getRangeAxis).collect(Collectors.toList()));
         }
         switch (chartType) {
-            case "CombinedDomainChart" -> {
+            case "CombinedDomainChart": {
                 final CombinedDomainCategoryPlot combined = new CombinedDomainCategoryPlot(first.getDomainAxis());
                 for (int i = 0; i < plots.size(); i++) {
                     combined.add(plots.get(i), charts.get(i).weight());
@@ -160,7 +164,7 @@ final class CombinedChartFactory {
                 combined.setOrientation(first.getOrientation());
                 return combined;
             }
-            case "CombinedRangeChart" -> {
+            case "CombinedRangeChart": {
                 final CombinedRangeCategoryPlot combined = new CombinedRangeCategoryPlot(first.getRangeAxis());
                 for (int i = 0; i < plots.size(); i++) {
                     combined.add(plots.get(i), charts.get(i).weight());
@@ -168,7 +172,7 @@ final class CombinedChartFactory {
                 combined.setOrientation(first.getOrientation());
                 return combined;
             }
-            default -> {
+            default: {
                 for (int i = 1; i < plots.size(); i++) {
                     final CategoryPlot plot = plots.get(i);
                     first.setDataset(i, plot.getDataset());
@@ -214,7 +218,7 @@ final class CombinedChartFactory {
             throws XPathException, XMLStreamException {
         final List<PieDataset<String>> datasets = new ArrayList<>();
         final DatasetBuilder.ChildReader childReader = child -> datasets.add(DatasetBuilder.readPieDataset(child));
-        DatasetBuilder.readCombinedDataset(reader, List.of(childReader, childReader));
+        DatasetBuilder.readCombinedDataset(reader, Arrays.asList(childReader, childReader));
 
         // JFreeChart can do this too, but its theme removes the colors
         final PieDataset<String> previous = datasets.get(1);

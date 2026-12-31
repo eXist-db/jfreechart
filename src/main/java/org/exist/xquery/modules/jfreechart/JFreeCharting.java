@@ -24,7 +24,6 @@ import org.exist.xquery.value.FunctionReturnSequenceType;
 import org.exist.xquery.value.NodeValue;
 import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.SequenceType;
-import org.exist.xquery.value.Type;
 import org.jfree.chart.JFreeChart;
 
 import javax.xml.stream.XMLStreamException;
@@ -87,24 +86,24 @@ public class JFreeCharting extends StrictResponseFunction {
                     new QName("render", JFreeChartModule.NAMESPACE_URI, JFreeChartModule.PREFIX),
                     function1Txt,
                     new SequenceType[]{
-                            new FunctionParameterSequenceType("chart-type", Type.STRING, Cardinality.EXACTLY_ONE, chartText),
-                            new FunctionParameterSequenceType("configuration", Type.MAP_ITEM, Cardinality.EXACTLY_ONE, parametersText),
-                            new FunctionParameterSequenceType("data", Type.NODE, Cardinality.EXACTLY_ONE,
+                            new FunctionParameterSequenceType("chart-type", ExistCompatibility.STRING, Cardinality.EXACTLY_ONE, chartText),
+                            new FunctionParameterSequenceType("configuration", ExistCompatibility.MAP, Cardinality.EXACTLY_ONE, parametersText),
+                            new FunctionParameterSequenceType("data", ExistCompatibility.NODE, Cardinality.EXACTLY_ONE,
                                     dataText)
                     },
-                    new FunctionReturnSequenceType(Type.BASE64_BINARY, Cardinality.ZERO_OR_ONE, "the generated image")
+                    new FunctionReturnSequenceType(ExistCompatibility.BASE64_BINARY, Cardinality.ZERO_OR_ONE, "the generated image")
             ),
 
             new FunctionSignature(
                     new QName("stream-render", JFreeChartModule.NAMESPACE_URI, JFreeChartModule.PREFIX),
                     function2Txt,
                     new SequenceType[]{
-                            new FunctionParameterSequenceType("chart-type", Type.STRING, Cardinality.EXACTLY_ONE, chartText),
-                            new FunctionParameterSequenceType("configuration", Type.MAP_ITEM, Cardinality.EXACTLY_ONE, parametersText),
-                            new FunctionParameterSequenceType("data", Type.NODE, Cardinality.EXACTLY_ONE,
+                            new FunctionParameterSequenceType("chart-type", ExistCompatibility.STRING, Cardinality.EXACTLY_ONE, chartText),
+                            new FunctionParameterSequenceType("configuration", ExistCompatibility.MAP, Cardinality.EXACTLY_ONE, parametersText),
+                            new FunctionParameterSequenceType("data", ExistCompatibility.NODE, Cardinality.EXACTLY_ONE,
                                     dataText)
                     },
-                    new SequenceType(Type.EMPTY_SEQUENCE, Cardinality.EMPTY_SEQUENCE)
+                    new SequenceType(ExistCompatibility.EMPTY_SEQUENCE, Cardinality.EMPTY_SEQUENCE)
             )
     };
 

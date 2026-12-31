@@ -161,8 +161,9 @@ public class ConfigurationTest {
         int count = 0;
         while (matcher.find()) {
             final String name = matcher.group(1);
-            // options of the maps of a combined chart
-            if (!Set.of("type", "weight", "sharedRangeAxis").contains(name)) {
+            // keys of the maps of a combined chart and a marker, and the values of legendPosition
+            if (!Set.of("type", "weight", "sharedRangeAxis", "value", "from", "to", "label", "color",
+                    "top", "bottom", "left", "right").contains(name)) {
                 assertTrue(name, Pattern.compile("\\b" + name + "\\b").matcher(description).find());
                 assertTrue(name, readme.contains("`" + name + "`"));
                 count++;

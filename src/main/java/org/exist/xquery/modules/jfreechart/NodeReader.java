@@ -40,7 +40,7 @@ final class NodeReader {
     static XMLStreamReader open(final DBBroker broker, final NodeValue value) throws IOException, XMLStreamException {
         final Element element = getElement(value);
         if (value.getImplementationType() == NodeValue.PERSISTENT_NODE) {
-            return broker.getXMLStreamReader((NodeHandle) element, true);
+            return ExistCompatibility.getXMLStreamReader(broker, (NodeHandle) element);
         }
         final NodeImpl<?> node = (NodeImpl<?>) element;
         return new InMemoryXMLStreamReader(node.getOwnerDocument(), node);
@@ -69,9 +69,9 @@ final class NodeReader {
     }
 
     private static Element toElement(final Node node) {
-        final Node element = node instanceof final Document document ? document.getDocumentElement() : node;
-        if (element instanceof final Element result) {
-            return result;
+        final Node element = node instanceof Document ? ((Document) node).getDocumentElement() : node;
+        if (element instanceof Element) {
+            return (Element) element;
         }
         throw new IllegalArgumentException("Expected an element, or a document that contains an element.");
     }

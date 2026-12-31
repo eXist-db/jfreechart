@@ -4,10 +4,10 @@
  */
 package org.exist.xquery.modules.jfreechart.render;
 
+import org.apache.commons.io.output.ByteArrayOutputStream;
 import org.exist.xquery.modules.jfreechart.Configuration;
 import org.jfree.chart.JFreeChart;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.zip.GZIPOutputStream;

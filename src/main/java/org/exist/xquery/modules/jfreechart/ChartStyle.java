@@ -64,6 +64,7 @@ import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -118,7 +119,8 @@ final class ChartStyle {
 
     private static void applyToSubtitle(final Title title, final Configuration config) {
         final Color color = config.getTextColor();
-        if (title instanceof final TextTitle subtitle) {
+        if (title instanceof TextTitle) {
+            final TextTitle subtitle = (TextTitle) title;
             subtitle.setFont(getFont(subtitle.getFont(), config, null));
             if (color != null) {
                 subtitle.setPaint(color);
@@ -126,14 +128,16 @@ final class ChartStyle {
             return;
         }
 
-        if (title instanceof final LegendTitle legend) {
+        if (title instanceof LegendTitle) {
+            final LegendTitle legend = (LegendTitle) title;
             legend.setItemFont(getFont(legend.getItemFont(), config, config.getLegendFontSize()));
             if (color != null) {
                 legend.setItemPaint(color);
                 // a white box is only useful for black text
                 legend.setBackgroundPaint(null);
             }
-        } else if (title instanceof final PaintScaleLegend legend) {
+        } else if (title instanceof PaintScaleLegend) {
+            final PaintScaleLegend legend = (PaintScaleLegend) title;
             applyTexts(legend.getAxis(), config);
             if (color != null) {
                 legend.setBackgroundPaint(null);
@@ -153,28 +157,34 @@ final class ChartStyle {
             applyTexts(axis, config);
         }
 
-        if (plot instanceof final CategoryPlot categoryPlot) {
+        if (plot instanceof CategoryPlot) {
+            final CategoryPlot categoryPlot = (CategoryPlot) plot;
             for (int i = 0; i < categoryPlot.getRendererCount(); i++) {
                 applyItemLabelTexts(categoryPlot.getRenderer(i), config);
             }
-        } else if (plot instanceof final XYPlot xyPlot) {
+        } else if (plot instanceof XYPlot) {
+            final XYPlot xyPlot = (XYPlot) plot;
             for (int i = 0; i < xyPlot.getRendererCount(); i++) {
                 applyItemLabelTexts(xyPlot.getRenderer(i), config);
             }
-        } else if (plot instanceof final PolarPlot polarPlot) {
+        } else if (plot instanceof PolarPlot) {
+            final PolarPlot polarPlot = (PolarPlot) plot;
             polarPlot.setAngleLabelFont(getFont(polarPlot.getAngleLabelFont(), config, config.getTickLabelFontSize()));
             if (color != null) {
                 polarPlot.setAngleLabelPaint(color);
             }
-        } else if (plot instanceof final SpiderWebPlot spiderWebPlot) {
+        } else if (plot instanceof SpiderWebPlot) {
+            final SpiderWebPlot spiderWebPlot = (SpiderWebPlot) plot;
             spiderWebPlot.setLabelFont(getFont(spiderWebPlot.getLabelFont(), config, config.getLabelFontSize()));
             if (color != null) {
                 spiderWebPlot.setLabelPaint(color);
             }
-        } else if (plot instanceof final PiePlot<?> piePlot) {
+        } else if (plot instanceof PiePlot<?>) {
+            final PiePlot<?> piePlot = (PiePlot<?>) plot;
             // these labels have their own background, so these keep their color
             piePlot.setLabelFont(getFont(piePlot.getLabelFont(), config, config.getLabelFontSize()));
-        } else if (plot instanceof final MultiplePiePlot multiplePiePlot) {
+        } else if (plot instanceof MultiplePiePlot) {
+            final MultiplePiePlot multiplePiePlot = (MultiplePiePlot) plot;
             final JFreeChart pie = multiplePiePlot.getPieChart();
             applyTexts(pie.getPlot(), config);
             pie.getTitle().setFont(getFont(pie.getTitle().getFont(), config, null));
@@ -187,14 +197,16 @@ final class ChartStyle {
     private static void applyTexts(final Axis axis, final Configuration config) {
         axis.setLabelFont(getFont(axis.getLabelFont(), config, config.getLabelFontSize()));
         axis.setTickLabelFont(getFont(axis.getTickLabelFont(), config, config.getTickLabelFontSize()));
-        if (axis instanceof final SubCategoryAxis subCategoryAxis) {
+        if (axis instanceof SubCategoryAxis) {
+            final SubCategoryAxis subCategoryAxis = (SubCategoryAxis) axis;
             subCategoryAxis.setSubLabelFont(getFont(subCategoryAxis.getSubLabelFont(), config, config.getTickLabelFontSize()));
         }
 
         final Color color = config.getTextColor();
         if (color != null) {
             axis.setTickLabelPaint(color);
-            if (axis instanceof final SubCategoryAxis subCategoryAxis) {
+            if (axis instanceof SubCategoryAxis) {
+                final SubCategoryAxis subCategoryAxis = (SubCategoryAxis) axis;
                 subCategoryAxis.setSubLabelPaint(color);
             }
             // the color of an axis has been set before
@@ -217,7 +229,8 @@ final class ChartStyle {
     }
 
     private static void applyItemLabelTexts(final Object renderer, final Configuration config) {
-        if (renderer instanceof final AbstractRenderer labels) {
+        if (renderer instanceof AbstractRenderer) {
+            final AbstractRenderer labels = (AbstractRenderer) renderer;
             labels.setDefaultItemLabelFont(getFont(labels.getDefaultItemLabelFont(), config, config.getItemLabelFontSize()));
             if (config.getTextColor() != null) {
                 labels.setDefaultItemLabelPaint(config.getTextColor());
@@ -235,7 +248,8 @@ final class ChartStyle {
     static void applyToPlot(final Plot plot, final Configuration config) {
         applyToAxes(plot, config);
 
-        if (plot instanceof final CategoryPlot categoryPlot) {
+        if (plot instanceof CategoryPlot) {
+            final CategoryPlot categoryPlot = (CategoryPlot) plot;
             final CategoryItemRenderer renderer = categoryPlot.getRenderer();
             applyToBars(renderer, config);
             applyToLines(renderer, categoryPlot.getDataset() == null ? 0 : categoryPlot.getDataset().getRowCount(), config);
@@ -261,7 +275,8 @@ final class ChartStyle {
                 categoryPlot.addRangeMarker(rangeMarker, getLayer(rangeMarker));
             }
 
-        } else if (plot instanceof final XYPlot xyPlot) {
+        } else if (plot instanceof XYPlot) {
+            final XYPlot xyPlot = (XYPlot) plot;
             final XYItemRenderer renderer = xyPlot.getRenderer();
             applyToBars(renderer, config);
             applyToLines(renderer, xyPlot.getSeriesCount(), config);
@@ -284,16 +299,20 @@ final class ChartStyle {
                 xyPlot.addRangeMarker(rangeMarker, getLayer(rangeMarker));
             }
 
-        } else if (plot instanceof final PolarPlot polarPlot) {
+        } else if (plot instanceof PolarPlot) {
+            final PolarPlot polarPlot = (PolarPlot) plot;
             applyToLines(polarPlot.getRenderer(), polarPlot.getDataset() == null ? 0 : polarPlot.getDataset().getSeriesCount(), config);
-        } else if (plot instanceof final SpiderWebPlot spiderWebPlot) {
+        } else if (plot instanceof SpiderWebPlot) {
+            final SpiderWebPlot spiderWebPlot = (SpiderWebPlot) plot;
             final int count = spiderWebPlot.getDataset() == null ? 0 : spiderWebPlot.getDataset().getRowCount();
             for (int i = 0; i < count && hasStrokes(config); i++) {
                 spiderWebPlot.setSeriesOutlineStroke(i, createStroke(i, config));
             }
-        } else if (plot instanceof final PiePlot<?> piePlot) {
+        } else if (plot instanceof PiePlot<?>) {
+            final PiePlot<?> piePlot = (PiePlot<?>) plot;
             applyToPie(piePlot, config);
-        } else if (plot instanceof final MultiplePiePlot multiplePiePlot) {
+        } else if (plot instanceof MultiplePiePlot) {
+            final MultiplePiePlot multiplePiePlot = (MultiplePiePlot) plot;
             applyToPie((PiePlot<?>) multiplePiePlot.getPieChart().getPlot(), config);
         }
     }
@@ -302,13 +321,16 @@ final class ChartStyle {
      * Replace the axes with numbers. This must be done before the other settings of the axes.
      */
     static void setLogarithmicAxes(final Plot plot, final Configuration config) {
-        if (plot instanceof final XYPlot xyPlot && Boolean.TRUE.equals(config.getDomainLogarithmic())) {
+        if (plot instanceof XYPlot && Boolean.TRUE.equals(config.getDomainLogarithmic())) {
+            final XYPlot xyPlot = (XYPlot) plot;
             xyPlot.setDomainAxis(createLogarithmicAxis(xyPlot.getDomainAxis()));
         }
         if (Boolean.TRUE.equals(config.getRangeLogarithmic())) {
-            if (plot instanceof final XYPlot xyPlot) {
+            if (plot instanceof XYPlot) {
+                final XYPlot xyPlot = (XYPlot) plot;
                 xyPlot.setRangeAxis(createLogarithmicAxis(xyPlot.getRangeAxis()));
-            } else if (plot instanceof final CategoryPlot categoryPlot) {
+            } else if (plot instanceof CategoryPlot) {
+                final CategoryPlot categoryPlot = (CategoryPlot) plot;
                 categoryPlot.setRangeAxis(createLogarithmicAxis(categoryPlot.getRangeAxis()));
             }
         }
@@ -334,11 +356,13 @@ final class ChartStyle {
         applyToAxis(rangeAxis, config.getRangeAxisColor(), config.getRangeAxisVisible(), config.getRangeInverted(),
                 config.getRangeTickUnit(), config.getRangeNumberFormat());
 
-        if (config.getDomainVerticalTickLabels() != null && domainAxis instanceof final ValueAxis valueAxis) {
+        if (config.getDomainVerticalTickLabels() != null && domainAxis instanceof ValueAxis) {
+            final ValueAxis valueAxis = (ValueAxis) domainAxis;
             valueAxis.setVerticalTickLabels(config.getDomainVerticalTickLabels());
         }
         for (final Axis axis : getAxes(plot)) {
-            if (axis instanceof final DateAxis dateAxis) {
+            if (axis instanceof DateAxis) {
+                final DateAxis dateAxis = (DateAxis) axis;
                 if (config.getTimeUpperBound() != null) {
                     dateAxis.setUpperBound(parseDate(config.getTimeUpperBound(), config));
                 }
@@ -360,10 +384,12 @@ final class ChartStyle {
         if (visible != null) {
             axis.setVisible(visible);
         }
-        if (inverted != null && axis instanceof final ValueAxis valueAxis) {
+        if (inverted != null && axis instanceof ValueAxis) {
+            final ValueAxis valueAxis = (ValueAxis) axis;
             valueAxis.setInverted(inverted);
         }
-        if (axis instanceof final NumberAxis numberAxis) {
+        if (axis instanceof NumberAxis) {
+            final NumberAxis numberAxis = (NumberAxis) axis;
             final NumberFormat format = numberFormat == null ? null : new DecimalFormat(numberFormat);
             if (format != null) {
                 numberAxis.setNumberFormatOverride(format);
@@ -375,7 +401,8 @@ final class ChartStyle {
     }
 
     private static void applyToBars(final Object renderer, final Configuration config) {
-        if (renderer instanceof final BarRenderer bars) {
+        if (renderer instanceof BarRenderer) {
+            final BarRenderer bars = (BarRenderer) renderer;
             if (config.getBarMargin() != null) {
                 bars.setItemMargin(config.getBarMargin());
             }
@@ -385,14 +412,16 @@ final class ChartStyle {
             if (config.getBarOutlinesVisible() != null) {
                 bars.setDrawBarOutline(config.getBarOutlinesVisible());
             }
-        } else if (renderer instanceof final BoxAndWhiskerRenderer boxes) {
+        } else if (renderer instanceof BoxAndWhiskerRenderer) {
+            final BoxAndWhiskerRenderer boxes = (BoxAndWhiskerRenderer) renderer;
             if (config.getBarMargin() != null) {
                 boxes.setItemMargin(config.getBarMargin());
             }
             if (config.getMaximumBarWidth() != null) {
                 boxes.setMaximumBarWidth(config.getMaximumBarWidth());
             }
-        } else if (renderer instanceof final XYBarRenderer bars) {
+        } else if (renderer instanceof XYBarRenderer) {
+            final XYBarRenderer bars = (XYBarRenderer) renderer;
             if (config.getBarMargin() != null) {
                 bars.setMargin(config.getBarMargin());
             }
@@ -403,7 +432,8 @@ final class ChartStyle {
     }
 
     private static void applyToLines(final Object renderer, final int seriesCount, final Configuration config) {
-        if (hasStrokes(config) && renderer instanceof final AbstractRenderer lines) {
+        if (hasStrokes(config) && renderer instanceof AbstractRenderer) {
+            final AbstractRenderer lines = (AbstractRenderer) renderer;
             for (int i = 0; i < seriesCount; i++) {
                 lines.setSeriesStroke(i, createStroke(i, config));
             }
@@ -412,22 +442,29 @@ final class ChartStyle {
         final Boolean linesVisible = config.getLinesVisible();
         final Boolean shapesVisible = config.getShapesVisible();
         if (linesVisible != null) {
-            if (renderer instanceof final LineAndShapeRenderer lines) {
+            if (renderer instanceof LineAndShapeRenderer) {
+                final LineAndShapeRenderer lines = (LineAndShapeRenderer) renderer;
                 lines.setDefaultLinesVisible(linesVisible);
-            } else if (renderer instanceof final XYLineAndShapeRenderer lines) {
+            } else if (renderer instanceof XYLineAndShapeRenderer) {
+                final XYLineAndShapeRenderer lines = (XYLineAndShapeRenderer) renderer;
                 lines.setDefaultLinesVisible(linesVisible);
-            } else if (renderer instanceof final StandardXYItemRenderer lines) {
+            } else if (renderer instanceof StandardXYItemRenderer) {
+                final StandardXYItemRenderer lines = (StandardXYItemRenderer) renderer;
                 lines.setPlotLines(linesVisible);
             }
         }
         if (shapesVisible != null) {
-            if (renderer instanceof final LineAndShapeRenderer shapes) {
+            if (renderer instanceof LineAndShapeRenderer) {
+                final LineAndShapeRenderer shapes = (LineAndShapeRenderer) renderer;
                 shapes.setDefaultShapesVisible(shapesVisible);
-            } else if (renderer instanceof final XYLineAndShapeRenderer shapes) {
+            } else if (renderer instanceof XYLineAndShapeRenderer) {
+                final XYLineAndShapeRenderer shapes = (XYLineAndShapeRenderer) renderer;
                 shapes.setDefaultShapesVisible(shapesVisible);
-            } else if (renderer instanceof final StandardXYItemRenderer shapes) {
+            } else if (renderer instanceof StandardXYItemRenderer) {
+                final StandardXYItemRenderer shapes = (StandardXYItemRenderer) renderer;
                 shapes.setBaseShapesVisible(shapesVisible);
-            } else if (renderer instanceof final DefaultPolarItemRenderer shapes) {
+            } else if (renderer instanceof DefaultPolarItemRenderer) {
+                final DefaultPolarItemRenderer shapes = (DefaultPolarItemRenderer) renderer;
                 shapes.setShapesVisible(shapesVisible);
             }
         }
@@ -455,16 +492,20 @@ final class ChartStyle {
     }
 
     private static void applyPercentages(final Object renderer, final ValueAxis axis, final Configuration config) {
-        if (renderer instanceof final StackedBarRenderer bars) {
+        if (renderer instanceof StackedBarRenderer) {
+            final StackedBarRenderer bars = (StackedBarRenderer) renderer;
             bars.setRenderAsPercentages(true);
-        } else if (renderer instanceof final StackedAreaRenderer areas) {
+        } else if (renderer instanceof StackedAreaRenderer) {
+            final StackedAreaRenderer areas = (StackedAreaRenderer) renderer;
             areas.setRenderAsPercentages(true);
-        } else if (renderer instanceof final StackedXYBarRenderer bars) {
+        } else if (renderer instanceof StackedXYBarRenderer) {
+            final StackedXYBarRenderer bars = (StackedXYBarRenderer) renderer;
             bars.setRenderAsPercentages(true);
         } else {
             throw new IllegalArgumentException("The option stackedAsPercentages is not supported by this chart type.");
         }
-        if (axis instanceof final NumberAxis numberAxis && config.getRangeNumberFormat() == null) {
+        if (axis instanceof NumberAxis && config.getRangeNumberFormat() == null) {
+            final NumberAxis numberAxis = (NumberAxis) axis;
             numberAxis.setNumberFormatOverride(new DecimalFormat("0%"));
         }
         if (config.getRangeUpperMargin() == null) {
@@ -480,7 +521,8 @@ final class ChartStyle {
         if (Boolean.FALSE.equals(config.getPieLabelsVisible())) {
             plot.setLabelGenerator(null);
         }
-        if (config.getRingSectionDepth() != null && plot instanceof final RingPlot ringPlot) {
+        if (config.getRingSectionDepth() != null && plot instanceof RingPlot) {
+            final RingPlot ringPlot = (RingPlot) plot;
             ringPlot.setSectionDepth(config.getRingSectionDepth());
         }
         if (plot.getDataset() != null) {
@@ -551,15 +593,18 @@ final class ChartStyle {
      * @param sharedRangeAxis  Axis of a combined chart, null when each plot has its own axis
      */
     private static void includeMarkers(final Plot plot, final ValueAxis sharedDomainAxis, final ValueAxis sharedRangeAxis) {
+        final Axis domainAxis = getDomainAxis(plot);
         for (final Plot subplot : getSubplots(plot)) {
-            includeMarkers(subplot, getDomainAxis(plot) instanceof final ValueAxis axis ? axis : null, getRangeAxis(plot));
+            includeMarkers(subplot, domainAxis instanceof ValueAxis ? (ValueAxis) domainAxis : null, getRangeAxis(plot));
         }
-        if (plot instanceof final XYPlot xyPlot) {
+        if (plot instanceof XYPlot) {
+            final XYPlot xyPlot = (XYPlot) plot;
             includeValues(xyPlot.getDomainAxis() == null ? sharedDomainAxis : xyPlot.getDomainAxis(), xyPlot.getDomainMarkers(Layer.FOREGROUND));
             for (int i = 0; i < Math.max(1, xyPlot.getRangeAxisCount()); i++) {
                 includeValues(xyPlot.getRangeAxis(i) == null ? sharedRangeAxis : xyPlot.getRangeAxis(i), xyPlot.getRangeMarkers(i, Layer.FOREGROUND));
             }
-        } else if (plot instanceof final CategoryPlot categoryPlot) {
+        } else if (plot instanceof CategoryPlot) {
+            final CategoryPlot categoryPlot = (CategoryPlot) plot;
             for (int i = 0; i < Math.max(1, categoryPlot.getRangeAxisCount()); i++) {
                 includeValues(categoryPlot.getRangeAxis(i) == null ? sharedRangeAxis : categoryPlot.getRangeAxis(i),
                         categoryPlot.getRangeMarkers(i, Layer.FOREGROUND));
@@ -570,7 +615,8 @@ final class ChartStyle {
     private static void includeValues(final ValueAxis axis, final Collection<?> markers) {
         if (axis != null && markers != null) {
             for (final Object marker : markers) {
-                if (marker instanceof final ValueMarker valueMarker) {
+                if (marker instanceof ValueMarker) {
+                    final ValueMarker valueMarker = (ValueMarker) marker;
                     includeValue(axis, valueMarker.getValue());
                 }
             }
@@ -610,37 +656,48 @@ final class ChartStyle {
     // ---- parts of a plot
 
     private static List<? extends Plot> getSubplots(final Plot plot) {
-        if (plot instanceof final CombinedDomainXYPlot combined) {
+        if (plot instanceof CombinedDomainXYPlot) {
+            final CombinedDomainXYPlot combined = (CombinedDomainXYPlot) plot;
             return combined.getSubplots();
-        } else if (plot instanceof final CombinedRangeXYPlot combined) {
+        } else if (plot instanceof CombinedRangeXYPlot) {
+            final CombinedRangeXYPlot combined = (CombinedRangeXYPlot) plot;
             return combined.getSubplots();
-        } else if (plot instanceof final CombinedDomainCategoryPlot combined) {
+        } else if (plot instanceof CombinedDomainCategoryPlot) {
+            final CombinedDomainCategoryPlot combined = (CombinedDomainCategoryPlot) plot;
             return combined.getSubplots();
-        } else if (plot instanceof final CombinedRangeCategoryPlot combined) {
+        } else if (plot instanceof CombinedRangeCategoryPlot) {
+            final CombinedRangeCategoryPlot combined = (CombinedRangeCategoryPlot) plot;
             return combined.getSubplots();
         }
-        return List.of();
+        return Collections.emptyList();
     }
 
     private static Axis getDomainAxis(final Plot plot) {
-        if (plot instanceof final CategoryPlot categoryPlot) {
+        if (plot instanceof CategoryPlot) {
+            final CategoryPlot categoryPlot = (CategoryPlot) plot;
             return categoryPlot.getDomainAxis();
-        } else if (plot instanceof final XYPlot xyPlot) {
+        } else if (plot instanceof XYPlot) {
+            final XYPlot xyPlot = (XYPlot) plot;
             return xyPlot.getDomainAxis();
-        } else if (plot instanceof final FastScatterPlot scatterPlot) {
+        } else if (plot instanceof FastScatterPlot) {
+            final FastScatterPlot scatterPlot = (FastScatterPlot) plot;
             return scatterPlot.getDomainAxis();
         }
         return null;
     }
 
     private static ValueAxis getRangeAxis(final Plot plot) {
-        if (plot instanceof final CategoryPlot categoryPlot) {
+        if (plot instanceof CategoryPlot) {
+            final CategoryPlot categoryPlot = (CategoryPlot) plot;
             return categoryPlot.getRangeAxis();
-        } else if (plot instanceof final XYPlot xyPlot) {
+        } else if (plot instanceof XYPlot) {
+            final XYPlot xyPlot = (XYPlot) plot;
             return xyPlot.getRangeAxis();
-        } else if (plot instanceof final FastScatterPlot scatterPlot) {
+        } else if (plot instanceof FastScatterPlot) {
+            final FastScatterPlot scatterPlot = (FastScatterPlot) plot;
             return scatterPlot.getRangeAxis();
-        } else if (plot instanceof final PolarPlot polarPlot) {
+        } else if (plot instanceof PolarPlot) {
+            final PolarPlot polarPlot = (PolarPlot) plot;
             return polarPlot.getAxis();
         }
         return null;
@@ -651,11 +708,13 @@ final class ChartStyle {
         axes.add(getDomainAxis(plot));
         axes.add(getRangeAxis(plot));
         // an OverlayChart has more range axes
-        if (plot instanceof final CategoryPlot categoryPlot) {
+        if (plot instanceof CategoryPlot) {
+            final CategoryPlot categoryPlot = (CategoryPlot) plot;
             for (int i = 1; i < categoryPlot.getRangeAxisCount(); i++) {
                 axes.add(categoryPlot.getRangeAxis(i));
             }
-        } else if (plot instanceof final XYPlot xyPlot) {
+        } else if (plot instanceof XYPlot) {
+            final XYPlot xyPlot = (XYPlot) plot;
             for (int i = 1; i < xyPlot.getRangeAxisCount(); i++) {
                 axes.add(xyPlot.getRangeAxis(i));
             }

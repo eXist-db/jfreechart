@@ -10,6 +10,7 @@ import org.jfree.data.category.DefaultCategoryDataset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * A dataset with series that belong to a group.
@@ -23,7 +24,7 @@ final class GroupedCategoryDataset extends DefaultCategoryDataset {
     }
 
     List<String> getGroups() {
-        return groups.values().stream().distinct().toList();
+        return groups.values().stream().distinct().collect(Collectors.toList());
     }
 
     KeyToGroupMap createGroupMap() {

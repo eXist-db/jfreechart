@@ -17,6 +17,7 @@ import org.jfree.data.xy.XYZDataset;
 import java.awt.Color;
 import java.awt.Paint;
 import java.awt.geom.Ellipse2D;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -89,18 +90,30 @@ final class ColorMap {
             maximum += 0.5;
         }
 
-        final List<Color> colors = switch (configured.size()) {
-            case 0 -> List.of(LOWEST, HIGHEST);
-            case 1 -> List.of(Color.WHITE, configured.get(0));
-            default -> configured;
-        };
+        final List<Color> colors;
+        if (configured.isEmpty()) {
+            colors = Arrays.asList(LOWEST, HIGHEST);
+        } else if (configured.size() == 1) {
+            colors = Arrays.asList(Color.WHITE, configured.get(0));
+        } else {
+            colors = configured;
+        }
         return new ColorScale(minimum, maximum, colors);
     }
 
     /**
      * Fades from one color to the next one.
      */
-    record ColorScale(double minimum, double maximum, List<Color> colors) implements PaintScale {
+    static final class ColorScale implements PaintScale {
+        private final double minimum;
+        private final double maximum;
+        private final List<Color> colors;
+
+        ColorScale(final double minimum, final double maximum, final List<Color> colors) {
+            this.minimum = minimum;
+            this.maximum = maximum;
+            this.colors = colors;
+        }
 
         @Override
         public double getLowerBound() {

@@ -46,7 +46,7 @@ final class MapReader {
         final List<Object> result = new ArrayList<>();
         for (final SequenceIterator items = ArrayType.flatten(sequence).iterate(); items.hasNext(); ) {
             final Item item = items.nextItem();
-            result.add(item instanceof final AbstractMapType map ? read(map) : item.atomize().getStringValue());
+            result.add(item instanceof AbstractMapType ? read((AbstractMapType) item) : item.atomize().getStringValue());
         }
         return result;
     }

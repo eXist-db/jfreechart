@@ -21,6 +21,7 @@ import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -92,9 +93,9 @@ public class Configuration {
     private Color outlineColor = Color.gray;
     private Color pieShadowColor = new Color(151, 151, 151, 128);
 
-    private List<String> seriesColors = List.of();
+    private List<String> seriesColors = Collections.emptyList();
 
-    private List<String> sectionColors = List.of();
+    private List<String> sectionColors = Collections.emptyList();
     private final Map<String, String> sectionColorsByName = new LinkedHashMap<>();
 
     // Range
@@ -527,7 +528,34 @@ public class Configuration {
      * @param weight          Size, compared to the other charts
      * @param sharedRangeAxis Use the range axis of the first chart
      */
-    public record Chart(String type, int weight, boolean sharedRangeAxis, Configuration configuration) {
+    public static final class Chart {
+        private final String type;
+        private final int weight;
+        private final boolean sharedRangeAxis;
+        private final Configuration configuration;
+
+        Chart(final String type, final int weight, final boolean sharedRangeAxis, final Configuration configuration) {
+            this.type = type;
+            this.weight = weight;
+            this.sharedRangeAxis = sharedRangeAxis;
+            this.configuration = configuration;
+        }
+
+        public String type() {
+            return type;
+        }
+
+        public int weight() {
+            return weight;
+        }
+
+        public boolean sharedRangeAxis() {
+            return sharedRangeAxis;
+        }
+
+        public Configuration configuration() {
+            return configuration;
+        }
     }
 
     public List<Chart> getCharts() {
@@ -671,9 +699,9 @@ public class Configuration {
     public void parse(final Map<String, ?> options) throws XPathException {
         for (final Map.Entry<String, ?> option : options.entrySet()) {
             final String name = option.getKey();
-            final List<?> values = option.getValue() instanceof final Collection<?> collection
-                    ? List.copyOf(collection)
-                    : List.of(option.getValue());
+            final List<?> values = option.getValue() instanceof Collection<?>
+                    ? new ArrayList<>((Collection<?>) option.getValue())
+                    : Collections.singletonList(option.getValue());
 
             switch (name) {
                 case "charts":
@@ -698,10 +726,10 @@ public class Configuration {
 
                 case "pieExplodedSections":
                     for (final Object value : values) {
-                        if (!(value instanceof final Map<?, ?> sections)) {
+                        if (!(value instanceof Map<?, ?>)) {
                             throw new XPathException(MessageFormat.format("\"{0}\" must be a map", name));
                         }
-                        for (final Map.Entry<?, ?> section : sections.entrySet()) {
+                        for (final Map.Entry<?, ?> section : ((Map<?, ?>) value).entrySet()) {
                             pieExplodedSections.put(String.valueOf(section.getKey()),
                                     parseInRange(name, getSingleValue(name, section.getValue()), 0, 1));
                         }
@@ -713,7 +741,8 @@ public class Configuration {
                     break;
 
                 case "sectionColors":
-                    if (values.size() == 1 && values.get(0) instanceof final Map<?, ?> colors) {
+                    if (values.size() == 1 && values.get(0) instanceof Map<?, ?>) {
+                        final Map<?, ?> colors = (Map<?, ?>) values.get(0);
                         for (final Map.Entry<?, ?> color : colors.entrySet()) {
                             sectionColorsByName.put(String.valueOf(color.getKey()), getSingleValue(name, color.getValue()));
                         }
@@ -740,7 +769,7 @@ public class Configuration {
      * Read the configuration of one of the charts of a combined chart.
      */
     private void parseChart(final Object value) throws XPathException {
-        if (!(value instanceof final Map<?, ?> chart)) {
+        if (!(value instanceof Map<?, ?>)) {
             throw new XPathException("Each of the \"charts\" must be a map");
         }
 
@@ -748,9 +777,9 @@ public class Configuration {
         int weight = 1;
         boolean sharedRangeAxis = false;
         final Map<String, Object> options = new LinkedHashMap<>();
-        for (final Map.Entry<?, ?> option : chart.entrySet()) {
+        for (final Map.Entry<?, ?> option : ((Map<?, ?>) value).entrySet()) {
             final String name = String.valueOf(option.getKey());
-            if (option.getValue() instanceof final Collection<?> values && values.isEmpty()) {
+            if (isEmpty(option.getValue())) {
                 continue;
             }
             switch (name) {
@@ -785,11 +814,12 @@ public class Configuration {
      */
     private static void addMarkers(final List<Marker> markers, final String name, final List<?> values) throws XPathException {
         for (final Object value : values) {
-            if (!(value instanceof final Map<?, ?> options)) {
+            if (!(value instanceof Map<?, ?>)) {
                 // only a value
                 markers.add(new Marker(getSingleValue(name, value), null, null, null));
                 continue;
             }
+            final Map<?, ?> options = (Map<?, ?>) value;
 
             String from = null;
             String to = null;
@@ -802,16 +832,24 @@ public class Configuration {
                     continue;
                 }
                 switch (key) {
-                    case "value", "from" -> {
+                    case "value":
+                    case "from":
                         if (from != null) {
                             throw new XPathException(MessageFormat.format("\"{0}\" cannot have a \"value\" and a \"from\"", name));
                         }
                         from = text;
-                    }
-                    case "to" -> to = text;
-                    case "label" -> label = text;
-                    case "color" -> color = Colour.getColor(text);
-                    default -> throw new XPathException(MessageFormat.format("Unexpected key \"{0}\" in \"{1}\"", key, name));
+                        break;
+                    case "to":
+                        to = text;
+                        break;
+                    case "label":
+                        label = text;
+                        break;
+                    case "color":
+                        color = Colour.getColor(text);
+                        break;
+                    default:
+                        throw new XPathException(MessageFormat.format("Unexpected key \"{0}\" in \"{1}\"", key, name));
                 }
             }
             if (from == null || (to == null) == options.containsKey("from")) {
@@ -839,14 +877,19 @@ public class Configuration {
         return result;
     }
 
+    private static boolean isEmpty(final Object value) {
+        return value instanceof Collection<?> && ((Collection<?>) value).isEmpty();
+    }
+
     /**
      * Get the text of an option that has one value.
      */
     private static String getSingleValue(final String name, final Object value) throws XPathException {
-        if (value instanceof final Collection<?> values && values.isEmpty()) {
+        if (isEmpty(value)) {
             return "";
         }
-        final Object single = value instanceof final Collection<?> values && values.size() == 1 ? values.iterator().next() : value;
+        final Object single = value instanceof Collection<?> && ((Collection<?>) value).size() == 1
+                ? ((Collection<?>) value).iterator().next() : value;
         if (single instanceof Collection || single instanceof Map) {
             throw new XPathException(MessageFormat.format("\"{0}\" must have a single value", name));
         }
@@ -1364,13 +1407,18 @@ public class Configuration {
     }
 
     private static RectangleEdge parsePosition(final String name, final String value) throws XPathException {
-        return switch (value.toLowerCase(Locale.ROOT)) {
-            case "top" -> RectangleEdge.TOP;
-            case "bottom" -> RectangleEdge.BOTTOM;
-            case "left" -> RectangleEdge.LEFT;
-            case "right" -> RectangleEdge.RIGHT;
-            default -> throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", name));
-        };
+        switch (value.toLowerCase(Locale.ROOT)) {
+            case "top":
+                return RectangleEdge.TOP;
+            case "bottom":
+                return RectangleEdge.BOTTOM;
+            case "left":
+                return RectangleEdge.LEFT;
+            case "right":
+                return RectangleEdge.RIGHT;
+            default:
+                throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", name));
+        }
     }
 
     private static LineStyle parseLineStyle(final String name, final String value) throws XPathException {
@@ -1409,11 +1457,35 @@ public class Configuration {
     /**
      * Marks a value, or the values between two values, on an axis.
      *
-     * @param from  A number or date
-     * @param to    A number or date, null for one value
-     * @param label Text, can be null
-     * @param color Color, null for the default
+     * <p>"from" and "to" are a number or date, "to" is null for one value. The label and color can be null.</p>
      */
-    record Marker(String from, String to, String label, Color color) {
+    static final class Marker {
+        private final String from;
+        private final String to;
+        private final String label;
+        private final Color color;
+
+        Marker(final String from, final String to, final String label, final Color color) {
+            this.from = from;
+            this.to = to;
+            this.label = label;
+            this.color = color;
+        }
+
+        String from() {
+            return from;
+        }
+
+        String to() {
+            return to;
+        }
+
+        String label() {
+            return label;
+        }
+
+        Color color() {
+            return color;
+        }
     }
 }

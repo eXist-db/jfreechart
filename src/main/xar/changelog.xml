@@ -32,8 +32,9 @@
     </change>
     <change version="0.6.0">
         <ul xmlns="http://www.w3.org/1999/xhtml">
-            <li>Requires eXist-db v7 and Java 21.</li>
-            <li>Updated JFreeChart to 1.5.6 and Apache Batik to 1.20.</li>
+            <li>Compatible with eXist-db v6.4 and newer, including v7. Requires Java 8 or newer.</li>
+            <li>Updated JFreeChart to 1.5.6.</li>
+            <li>Apache Batik is no longer bundled, the version of eXist-db is used.</li>
             <li>The example application now uses the HTML Templating Library package.</li>
             <li>The example application uses Bootstrap 5, instead of the shared-resources package.</li>
             <li>Switched the build from Maven to Gradle.</li>

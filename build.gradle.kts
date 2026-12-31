@@ -18,21 +18,35 @@ repositories {
     }
 }
 
+// for running the tests with eXist-db 6
+val exist6TestRuntime: Configuration by configurations.creating {
+    extendsFrom(configurations.implementation.get())
+}
+
 // versions are defined in gradle/libs.versions.toml
 dependencies {
     // provided by eXist-db
-    compileOnly(libs.exist.core)
+    compileOnly(libs.exist6.core)
+    compileOnly(libs.commons.io)
     compileOnly(libs.log4j.api)
+    compileOnly(libs.batik.exist6.svggen)
+    compileOnly(libs.batik.exist6.dom)
 
-    // when changing these, also check requiredJars below
+    // bundled in the XAR, see requiredJars below
     implementation(libs.jfreechart)
-    implementation(libs.batik.svggen)
-    implementation(libs.batik.dom)
 
-    testImplementation(libs.exist.core)
+    testImplementation(libs.exist7.core)
     // for the embedded database server
-    testImplementation(variantOf(libs.exist.core) { classifier("tests") })
+    testImplementation(variantOf(libs.exist7.core) { classifier("tests") })
+    testImplementation(libs.commons.io)
+    testImplementation(libs.batik.exist7.svggen)
+    testImplementation(libs.batik.exist7.dom)
     testImplementation(libs.junit)
+
+    exist6TestRuntime(libs.exist6.core)
+    exist6TestRuntime(libs.batik.exist6.svggen)
+    exist6TestRuntime(libs.batik.exist6.dom)
+    exist6TestRuntime(libs.junit)
 }
 
 xar {
@@ -52,23 +66,27 @@ xar {
     prepare = "pre-install.xq"
     finish = "post-install.xq"
 
-    // JARs to bundle, next to the JAR of this project; other transitive dependencies are provided by eXist-db
-    val batikVersion = libs.versions.batik.get()
-    requiredJars = listOf(
-        "jfreechart-${libs.versions.jfreechart.get()}.jar",
-        "batik-svggen-$batikVersion.jar",
-        "batik-dom-$batikVersion.jar",
-        "batik-util-$batikVersion.jar",
-        "batik-awt-util-$batikVersion.jar"
-    )
+    // JARs to bundle, next to the JAR of this project; eXist-db provides the others, such as Apache Batik
+    requiredJars = listOf("jfreechart-${libs.versions.jfreechart.get()}.jar")
 
     processorDependencies = listOf(VersionedDependency(existProcessor, "", libs.versions.exist.processor.min.get(), ""))
     packageDependencies = listOf(VersionedDependency("http://exist-db.org/html-templating", "", libs.versions.html.templating.min.get(), ""))
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.release = 21
     options.encoding = "UTF-8"
+}
+
+tasks.compileJava {
+    // eXist-db 6 supports Java 8
+    options.release = 8
+    // no warning that Java 8 is old
+    options.compilerArgs.add("-Xlint:-options")
+}
+
+tasks.compileTestJava {
+    // needed for eXist-db 7
+    options.release = 21
 }
 
 tasks.jar {
@@ -83,9 +101,22 @@ tasks.jar {
     }
 }
 
-tasks.test {
+tasks.withType<Test>().configureEach {
     // the tests render the example datasets
     inputs.dir("src/main/xar-resources/examples").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
+val testExist6 by tasks.registering(Test::class) {
+    description = "Runs the tests with eXist-db 6."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().output + sourceSets.main.get().output + exist6TestRuntime
+    // needs the embedded database server, that has not been published for eXist-db 6
+    exclude("**/DatabaseNodesTest.class")
+}
+
+tasks.check {
+    dependsOn(testExist6)
 }
 
 tasks.copyXarResources {

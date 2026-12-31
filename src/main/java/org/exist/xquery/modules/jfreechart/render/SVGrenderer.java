@@ -6,6 +6,7 @@ package org.exist.xquery.modules.jfreechart.render;
 
 import org.apache.batik.dom.GenericDOMImplementation;
 import org.apache.batik.svggen.SVGGraphics2D;
+import org.apache.commons.io.output.ByteArrayOutputStream;
 import org.exist.xquery.modules.jfreechart.Configuration;
 import org.jfree.chart.JFreeChart;
 import org.w3c.dom.DOMImplementation;
@@ -13,7 +14,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import java.awt.Rectangle;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
