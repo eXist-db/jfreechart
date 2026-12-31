@@ -36,9 +36,49 @@ else
     exit 1
 fi
 
+# the stylesheets, scripts and images of the page, the examples are checked below
+tags="$(grep -oE '<(link|script|img)[^>]*' "$tmp/index.html" | grep -v 'src="examples/')"
+while read -r tag; do
+    resource="$(sed -nE 's/.* (href|src)="([^"]+)".*/\2/p' <<< "$tag")"
+    integrity="$(sed -nE 's/.* integrity="sha384-([^"]+)".*/\1/p' <<< "$tag")"
+    case "$resource" in
+        "") continue ;;
+        https://*) result="$(fetch "$resource")" ;;
+        *) result="$(fetch "$app/$resource")" ;;
+    esac
+    if [[ "$result" != 200\ * ]]; then
+        fail "$resource: $result"
+    elif [[ "$resource" == https://* && "$(openssl dgst -sha384 -binary "$tmp/body" | base64)" != "$integrity" ]]; then
+        fail "$resource does not match its integrity attribute"
+    else
+        echo "ok      $resource"
+    fi
+done <<< "$tags"
+
+# the charts are sorted by name, and all have a data type
+names="$(sed -nE 's/.* alt="([^"]+)" width.*/\1/p' <<< "$(sed 's/<img/\
+<img/g' "$tmp/index.html")" | tr '[:upper:]' '[:lower:]')"
+if [[ -n "$names" ]] && LC_ALL=C sort -c <<< "$names" && ! grep -q 'data-type=""' "$tmp/index.html"; then
+    echo "ok      names and data types"
+else
+    fail "names or data types"
+fi
+
+# the page must use the selected image type for all charts
+for type in png svg jpg; do
+    result="$(fetch "$app/index.html?imageType=$type")"
+    charts="$(grep -oE 'src="examples/[^"]*"' "$tmp/body" || true)"
+    if [[ "$result" == 200\ * && -n "$charts" ]] && ! grep -qv "?imageType=$type\"" <<< "$charts"; then
+        echo "ok      index.html with $type"
+    else
+        fail "index.html with $type: $result"
+    fi
+done
+
 # each of the examples must stream an image
 for file in "$examples"/*.xq; do
     name="$(basename "$file")"
+
     result="$(fetch "$app/examples/$name")"
     if [[ "$result" == "200 image/png"* ]] && [[ "$(head -c 8 "$tmp/body" | od -An -tx1 | tr -d ' \n')" == 89504e470d0a1a0a ]]; then
         echo "ok      $name"
@@ -48,9 +88,45 @@ for file in "$examples"/*.xq; do
         echo
     fi
 
+    result="$(fetch "$app/examples/$name?imageType=jpg")"
+    if [[ "$result" == "200 image/jpeg"* ]] && [[ "$(head -c 3 "$tmp/body" | od -An -tx1 | tr -d ' \n')" == ffd8ff ]]; then
+        echo "ok      $name as jpg"
+    else
+        fail "$name as jpg: $result"
+        head -c 2000 "$tmp/body" 2>/dev/null || true
+        echo
+    fi
+
+    result="$(fetch "$app/examples/$name?imageType=svg")"
+    if [[ "$result" == "200 image/svg+xml"* ]] && grep -q '<svg' "$tmp/body"; then
+        echo "ok      $name as svg"
+    else
+        fail "$name as svg: $result"
+        head -c 2000 "$tmp/body" 2>/dev/null || true
+        echo
+    fi
+
+    # the page reserves space for images of this size
+    if [[ "$name" == *-advanced.xq ]] && ! { grep -q '<width>700</width>' "$file" && grep -q '<height>500</height>' "$file"; }; then
+        fail "$name is not 700 x 500"
+    fi
+
     if [[ "$name" == *-advanced.xq ]] && ! grep -q "examples/$name" "$tmp/index.html"; then
         fail "$name is not on index.html"
     fi
 done
+
+# the data that is shown for a chart must be the data that its query uses
+while IFS=$'\t' read -r name data; do
+    result="$(fetch "$app/examples/$data")"
+    if ! grep -qE "doc\( *[\"']${data}[\"'] *\)" "$examples/$name"; then
+        fail "$name does not use $data"
+    elif [[ "$result" == "200 application/xml"* ]] && grep -q 'Dataset' "$tmp/body"; then
+        echo "ok      $data for $name"
+    else
+        fail "$data for $name: $result"
+    fi
+done < <(tr -d '\n' < "$tmp/index.html" | grep -oE '<figure.*</figure>' | sed 's/<\/figure>/\
+/g' | sed -nE 's/.*src="examples\/([^"?]+)[^"]*".*href="examples\/([^"]+)".*/\1\t\2/p' | sed 's/\\t/\t/')
 
 exit "$failed"

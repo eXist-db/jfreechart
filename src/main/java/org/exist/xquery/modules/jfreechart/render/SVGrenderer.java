@@ -10,6 +10,7 @@ import org.exist.xquery.modules.jfreechart.Configuration;
 import org.jfree.chart.JFreeChart;
 import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 
 import java.awt.Rectangle;
 import java.io.ByteArrayOutputStream;
@@ -42,8 +43,14 @@ public class SVGrenderer implements Renderer {
         // draw the chart in the SVG generator
         chart.draw(svgGenerator, bounds);
 
+        // browsers need the size and the view box to scale the image
+        final Element root = svgGenerator.getRoot();
+        root.setAttributeNS(null, "width", String.valueOf(bounds.width));
+        root.setAttributeNS(null, "height", String.valueOf(bounds.height));
+        root.setAttributeNS(null, "viewBox", "0 0 " + bounds.width + " " + bounds.height);
+
         final Writer out = new OutputStreamWriter(os, StandardCharsets.UTF_8);
-        svgGenerator.stream(out, true /* use css */);
+        svgGenerator.stream(root, out, true /* use css */, false);
         os.flush();
         os.close();
     }

@@ -35,6 +35,7 @@
             <li>Requires eXist-db v7 and Java 21.</li>
             <li>Updated JFreeChart to 1.5.6 and Apache Batik to 1.20.</li>
             <li>The example application now uses the HTML Templating Library package.</li>
+            <li>The example application uses Bootstrap 5, instead of the shared-resources package.</li>
             <li>Switched the build from Maven to Gradle.</li>
             <li>Added TimeSeriesChart, for a XYDataset with xs:dateTime or xs:date values, with the new configuration
                 options timeZone (default UTC) and dateFormat.</li>
@@ -57,6 +58,10 @@
             <li>BarChart3D, LineChart3D and StackedBarChart3D are rendered as the chart without 3D.</li>
             <li>XYBarChart has numbers instead of dates on the domain axis.</li>
             <li>Gridlines are visible on a white background.</li>
+            <li>SVG images have a size and a viewBox, so that browsers can scale them.</li>
+            <li>The example application can show the charts as PNG, SVG and JPG.</li>
+            <li>The example application can show the XML data of each chart, and loads the charts while scrolling.</li>
+            <li>The charts of the example application can be searched, and grouped by data type.</li>
             <li>Fixed: errors for a titleColor without title, and for a rangeLowerBound for the SpiderWebChart.</li>
         </ul>
     </change>

@@ -19,6 +19,8 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
 import static org.junit.Assert.assertEquals;
@@ -145,7 +147,11 @@ public class ChartRenderingTest {
 
     private static void assertSvg(final byte[] data) {
         final String svg = new String(data, StandardCharsets.UTF_8);
-        assertTrue(svg.contains("<svg"));
+        final Matcher root = Pattern.compile("<svg[^>]*>").matcher(svg);
+        assertTrue(root.find());
+        assertTrue(root.group(), root.group().contains("viewBox=\"0 0 400 300\""));
+        assertTrue(root.group(), root.group().contains(" width=\"400\""));
+        assertTrue(root.group(), root.group().contains(" height=\"300\""));
         // Batik puts a line break inside the closing tag
         assertTrue(svg.matches("(?s).*</svg\\s*>\\s*"));
     }

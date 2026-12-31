@@ -1,5 +1,116 @@
 /*
  * SPDX-FileCopyrightText: 2014 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
+ *
+ * Additions to Bootstrap
  */
-/* Application styles could go here */
+
+:root {
+    --bs-code-color: var(--bs-secondary-color);
+}
+
+body > header {
+    border-bottom: 3px solid #0e86cd;
+}
+
+main {
+    max-width: 110rem;
+}
+
+.toolbar {
+    background: var(--bs-tertiary-bg);
+}
+
+#filter-text {
+    flex: 1 1 14rem;
+    max-width: 24rem;
+}
+
+#filter-type {
+    width: auto;
+    max-width: 100%;
+}
+
+.charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: 1.5rem;
+}
+
+.chart {
+    margin: 0;
+}
+
+.chart img {
+    max-width: 100%;
+    height: auto;
+    padding: 0.75rem 0.75rem 0;
+}
+
+.chart figcaption {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chart-name {
+    font-weight: 500;
+    cursor: default;
+}
+
+/* the charts of one document, that has a single link to the data */
+.data-set {
+    overflow: hidden;
+}
+
+.data-set-large {
+    grid-column: 1 / -1;
+}
+
+.data-set .chart {
+    border: 0;
+}
+
+.data-set .chart .show-data {
+    display: none;
+}
+
+/* popup window with the XML data */
+.data {
+    width: min(50rem, 90vw);
+    max-height: 85vh;
+    padding: 0;
+    border: 0;
+    border-radius: var(--bs-border-radius-lg);
+}
+
+.data::backdrop {
+    background: rgb(0 0 0 / 50%);
+}
+
+.data[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.data code {
+    color: inherit;
+}
+
+.xml-tag {
+    color: #0b5a8a;
+}
+
+.xml-attribute {
+    color: #8a3b00;
+}
+
+.xml-value {
+    color: #1c6b2c;
+}
+
+.xml-comment,
+.xml-instruction {
+    color: #666;
+}
