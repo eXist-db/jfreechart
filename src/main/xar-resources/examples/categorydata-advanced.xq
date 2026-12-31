@@ -1,3 +1,7 @@
+(:
+ : SPDX-FileCopyrightText: 2010 The eXist-db Project
+ : SPDX-License-Identifier: LGPL-2.1-or-later
+ :)
 (: 
     Advanced Example code for jfreechart module 
     Load the data files into /db 

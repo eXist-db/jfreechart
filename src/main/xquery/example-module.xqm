@@ -1,4 +1,8 @@
 xquery version "3.1";
+(:
+ : SPDX-FileCopyrightText: 2019 The eXist-db Project
+ : SPDX-License-Identifier: LGPL-2.1-or-later
+ :)
 
 (:~
  : A very simple example XQuery Library Module implemented

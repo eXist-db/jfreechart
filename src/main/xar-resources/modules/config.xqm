@@ -1,4 +1,8 @@
 xquery version "3.0";
+(:
+ : SPDX-FileCopyrightText: 2014 The eXist-db Project
+ : SPDX-License-Identifier: LGPL-2.1-or-later
+ :)
 
 (:~
  : A set of helper functions to access the application context from

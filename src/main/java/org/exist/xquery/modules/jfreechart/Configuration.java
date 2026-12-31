@@ -1,22 +1,6 @@
 /*
- *  eXist Open Source Native XML Database
- *  Copyright (C) 2009-2015 The eXist-db Project
- *  http://exist-db.org
- *
- *  This program is free software; you can redistribute it and/or
- *  modify it under the terms of the GNU Lesser General Public License
- *  as published by the Free Software Foundation; either version 2
- *  of the License, or (at your option) any later version.
- *
- *  This program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *  GNU Lesser General Public License for more details.
- *
- *  You should have received a copy of the GNU Lesser General Public
- *  License along with this library; if not, write to the Free Software
- *  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
- *
+ * SPDX-FileCopyrightText: 2009-2015 The eXist-db Project
+ * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 package org.exist.xquery.modules.jfreechart;
 
@@ -28,7 +12,7 @@ import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.chart.util.TableOrder;
 import org.w3c.dom.Node;
 
-import java.awt.*;
+import java.awt.Color;
 import java.text.MessageFormat;
 
 /**
@@ -42,7 +26,7 @@ public class Configuration {
 
     // Image type
     public static final String DEFAULT_IMAGE_TYPE = "png";
-    private final static Logger LOGGER = LogManager.getLogger(Configuration.class);
+    private static final Logger LOGGER = LogManager.getLogger(Configuration.class);
     // Default dimension of image
     private int imageHeight = 300;
     private int imageWidth = 400;
@@ -74,7 +58,7 @@ public class Configuration {
     private TableOrder order = TableOrder.BY_COLUMN;
     private PlotOrientation orientation = PlotOrientation.HORIZONTAL;
 
-    // Colors   
+    // Colors
     private Color titleColor;
     private Color chartBackgroundColor;
     private Color plotBackgroundColor = Color.white;
@@ -91,7 +75,7 @@ public class Configuration {
     private String sectionColors;
     private String sectionColorsDelimiter = ",";
 
-    // Range  
+    // Range
     private Double rangeLowerBound;
     private Double rangeUpperBound;
     private Double rangeLowerMargin;

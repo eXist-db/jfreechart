@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2014 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+-->
 <PieDataset>
         <Item>
             <Key>1</Key>

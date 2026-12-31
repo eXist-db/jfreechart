@@ -1,3 +1,8 @@
+(:
+ : SPDX-FileCopyrightText: 2014 The eXist-db Project
+ : SPDX-License-Identifier: LGPL-2.1-or-later
+ :)
+
 (:~
  : This is the main XQuery which will (by default) be called by controller.xql
  : to process any URI ending with ".html". It receives the HTML from
