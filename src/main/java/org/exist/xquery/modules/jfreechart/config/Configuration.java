@@ -529,9 +529,6 @@ public class Configuration {
 
     /**
      * One of the charts of a combined chart.
-     *
-     * @param weight          Size, compared to the other charts
-     * @param sharedRangeAxis Use the range axis of the first chart
      */
     public static final class Chart {
         private final String type;
@@ -550,10 +547,16 @@ public class Configuration {
             return type;
         }
 
+        /**
+         * Size, compared to the other charts.
+         */
         public int weight() {
             return weight;
         }
 
+        /**
+         * Use the range axis of the first chart.
+         */
         public boolean sharedRangeAxis() {
             return sharedRangeAxis;
         }

@@ -72,6 +72,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Applies the options that are the same for many chart types: texts, axes, markers, lines, bars and pies.
@@ -755,7 +756,7 @@ public final class ChartStyle {
                 axes.add(xyPlot.getRangeAxis(i));
             }
         }
-        axes.removeIf(axis -> axis == null);
+        axes.removeIf(Objects::isNull);
         return axes;
     }
 }

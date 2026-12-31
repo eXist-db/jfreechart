@@ -70,7 +70,7 @@ public final class SeriesColors {
                     colors.add(color);
                 }
             } catch (final XPathException e) {
-                LOGGER.warn("Invalid colour name or hex value specified for SeriesColors: " + colorName + ", it will be ignored.");
+                LOGGER.warn("Invalid colour name or hex value specified for SeriesColors: {}, it will be ignored.", colorName);
             }
         }
         return colors;
@@ -92,7 +92,7 @@ public final class SeriesColors {
                 }
 
             } catch (final XPathException e) {
-                LOGGER.warn("Invalid colour name or hex value specified for SeriesColors: " + seriesColors.get(i) + ", default colour will be used instead.");
+                LOGGER.warn("Invalid colour name or hex value specified for SeriesColors: {}, default colour will be used instead.", seriesColors.get(i));
             }
         }
     }

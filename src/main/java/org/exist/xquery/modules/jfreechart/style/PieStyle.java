@@ -15,7 +15,6 @@ import org.jfree.chart.plot.MultiplePiePlot;
 import org.jfree.chart.plot.PiePlot;
 
 import java.text.DecimalFormat;
-import java.text.MessageFormat;
 import java.util.List;
 
 /**
@@ -73,9 +72,9 @@ public final class PieStyle {
         try {
             plot.setSectionPaint(sectionName, Colour.getColor(colorName));
         } catch (final XPathException e) {
-            LOGGER.warn(MessageFormat.format("Invalid colour name or hex value specified for "
-                    + "SectionColors: {0}, default colour will be used instead. "
-                    + "Section Name: {1}", colorName, sectionName));
+            LOGGER.warn("Invalid colour name or hex value specified for "
+                    + "SectionColors: {}, default colour will be used instead. "
+                    + "Section Name: {}", colorName, sectionName);
         }
     }
 }

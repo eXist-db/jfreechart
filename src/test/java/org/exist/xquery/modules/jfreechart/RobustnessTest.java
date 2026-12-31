@@ -111,12 +111,8 @@ public class RobustnessTest {
         // eXist-db supports 32767 levels in memory
         final int depth = 30_000;
         final StringBuilder data = new StringBuilder("<PieDataset><Unknown>");
-        for (int i = 0; i < depth; i++) {
-            data.append("<a>");
-        }
-        for (int i = 0; i < depth; i++) {
-            data.append("</a>");
-        }
+        data.repeat("<a>", depth);
+        data.repeat("</a>", depth);
         data.append("</Unknown></PieDataset>");
         try {
             create("PieChart", Map.of(), data.toString());

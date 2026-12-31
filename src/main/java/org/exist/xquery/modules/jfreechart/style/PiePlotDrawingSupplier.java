@@ -58,7 +58,7 @@ public class PiePlotDrawingSupplier extends DefaultDrawingSupplier {
                 }
 
             } catch (final XPathException e) {
-                logger.warn(String.format("Invalid colour name or hex value specified for sectionColors: %s, default colour will be used instead.", colorName));
+                logger.warn("Invalid colour name or hex value specified for sectionColors: {}, default colour will be used instead.", colorName);
             }
 
         }

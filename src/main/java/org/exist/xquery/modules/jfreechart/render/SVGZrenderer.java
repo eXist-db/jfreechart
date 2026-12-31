@@ -26,7 +26,7 @@ public class SVGZrenderer extends SVGrenderer {
 
     @Override
     public String getContentType() {
-        return ("image/svg+xml");
+        return super.getContentType();
     }
 
     @Override

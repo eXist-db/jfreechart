@@ -82,7 +82,7 @@ final class WaferMapFactory {
                     throw new IllegalArgumentException("There is more than one <Item> for the chip with <X> "
                             + data.getXValue(series, item) + " and <Y> " + data.getYValue(series, item) + ".");
                 }
-                dataset.addValue(data.getZValue(series, item), Integer.valueOf(x + 1), Integer.valueOf(y));
+                dataset.addValue(data.getZValue(series, item), x + 1, y);
             }
         }
         return dataset;

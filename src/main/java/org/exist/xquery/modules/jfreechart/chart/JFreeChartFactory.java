@@ -136,7 +136,7 @@ public class JFreeChartFactory {
     public static JFreeChart createJFreeChart(final String chartType, final Configuration conf, final XMLStreamReader reader)
             throws XPathException, XMLStreamException {
 
-        LOGGER.debug("Generating " + chartType);
+        LOGGER.debug("Generating {}", chartType);
 
         if (CombinedChartFactory.CHART_TYPES.contains(chartType)) {
             final JFreeChart combinedChart = CombinedChartFactory.createChart(chartType, conf, reader);

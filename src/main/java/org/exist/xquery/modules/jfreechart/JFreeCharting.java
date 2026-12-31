@@ -5,6 +5,7 @@
 package org.exist.xquery.modules.jfreechart;
 
 import org.exist.dom.QName;
+import org.exist.http.servlets.HttpResponseWrapper;
 import org.exist.http.servlets.ResponseWrapper;
 import org.exist.xquery.Cardinality;
 import org.exist.xquery.ErrorCodes;
@@ -145,7 +146,7 @@ public class JFreeCharting extends StrictResponseFunction {
 
             } catch (final RuntimeException ex) {
                 // JFreeChart does not check all combinations of data and options
-                LOG.error("Unable to create a " + chartType, ex);
+                LOG.error("Unable to create a {}", chartType, ex);
                 throw new XPathException(this, "Unable to create the " + chartType + " with this configuration and data: " + ex);
             }
 
@@ -155,7 +156,7 @@ public class JFreeCharting extends StrictResponseFunction {
 
             } else {
 
-                if (!"org.exist.http.servlets.HttpResponseWrapper".equals(response.getClass().getName())) {
+                if (!(response instanceof HttpResponseWrapper)) {
                     throw (new XPathException(this, ErrorCodes.XPDY0002, signatures[1] + " can only be used within the EXistServlet or XQueryServlet"));
                 }
 
