@@ -149,6 +149,11 @@ Prompts that start this work:
 5. Run `ExamplesTest`, that compares the list with the queries.
 6. Add tests, and a line to the changelog.
 
+## Releases
+
+`README.md` describes how to make a release. Never create or push a tag, and never publish a release, unless you are asked
+to do so: a published release is uploaded to the public repository of eXist-db.
+
 ## Before you finish
 
 - Run `./gradlew build`. After a change in the example application, also run `check-app.sh`, if possible with both

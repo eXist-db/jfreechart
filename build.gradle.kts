@@ -1,6 +1,8 @@
 import org.existdb.plugin.PackageType.APPLICATION
 import org.existdb.plugin.VersionedDependency
 import org.existdb.plugin.existProcessor
+import org.w3c.dom.Element
+import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
     java
@@ -142,6 +144,29 @@ tasks.createRepoXml {
         val meta = repoXml.readText()
         check(meta.endsWith("</meta>")) { "Unexpected content in $repoXml" }
         repoXml.writeText(meta.removeSuffix("</meta>") + changelog.readText() + "</meta>\n")
+    }
+}
+
+tasks.register("releaseNotes") {
+    description = "Writes the changes of this version to a file, for a release on GitHub."
+    group = "distribution"
+    val changelog = layout.projectDirectory.file("src/main/xar/changelog.xml").asFile
+    val notes = layout.buildDirectory.file("release-notes.html")
+    // a prerelease like 0.6.0-beta.1 has the changes of 0.6.0
+    val release = project.version.toString().substringBefore('-')
+    inputs.file(changelog).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.property("release", release)
+    outputs.file(notes)
+    doLast {
+        val changes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(changelog).getElementsByTagName("change")
+        val change = (0 until changes.length).map { changes.item(it) as Element }.find { it.getAttribute("version") == release }
+        val items = change?.getElementsByTagName("li")
+        check(items != null && items.length > 0) { "Version $release has no changes in $changelog" }
+        val lines = (0 until items.length).map {
+            val text = items.item(it).textContent.trim().replace(Regex("\\s+"), " ")
+            "<li>" + text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") + "</li>"
+        }
+        notes.get().asFile.writeText(lines.joinToString("\n", "<ul>\n", "\n</ul>\n"))
     }
 }
 
