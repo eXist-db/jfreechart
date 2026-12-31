@@ -16,9 +16,11 @@ import org.jfree.chart.plot.CombinedDomainXYPlot;
 import org.jfree.chart.plot.CombinedRangeCategoryPlot;
 import org.jfree.chart.plot.CombinedRangeXYPlot;
 import org.jfree.chart.plot.DatasetRenderingOrder;
+import org.jfree.chart.plot.Marker;
 import org.jfree.chart.plot.PiePlot;
 import org.jfree.chart.plot.Plot;
 import org.jfree.chart.plot.XYPlot;
+import org.jfree.chart.ui.Layer;
 import org.jfree.data.general.DefaultPieDataset;
 import org.jfree.data.general.PieDataset;
 
@@ -28,6 +30,8 @@ import java.awt.Color;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,7 +64,7 @@ final class CombinedChartFactory {
 
         final List<Configuration.Chart> charts = config.getCharts();
         if (charts.isEmpty()) {
-            throw new IllegalArgumentException("The configuration of a " + chartType + " needs a <chart> for each of the datasets.");
+            throw new IllegalArgumentException("The configuration of a " + chartType + " needs \"charts\", with a map for each of the datasets.");
         }
 
         final List<Plot> plots = new ArrayList<>();
@@ -123,6 +127,12 @@ final class CombinedChartFactory {
                     final XYPlot plot = plots.get(i);
                     first.setDataset(i, plot.getDataset());
                     first.setRenderer(i, plot.getRenderer());
+                    for (final Marker marker : getMarkers(plot.getDomainMarkers(Layer.FOREGROUND), plot.getDomainMarkers(Layer.BACKGROUND))) {
+                        first.addDomainMarker(marker, ChartStyle.getLayer(marker));
+                    }
+                    for (final Marker marker : getMarkers(plot.getRangeMarkers(Layer.FOREGROUND), plot.getRangeMarkers(Layer.BACKGROUND))) {
+                        first.addRangeMarker(charts.get(i).sharedRangeAxis() ? 0 : i, marker, ChartStyle.getLayer(marker));
+                    }
                     if (!charts.get(i).sharedRangeAxis()) {
                         first.setRangeAxis(i, plot.getRangeAxis());
                         first.setRangeAxisLocation(i, AxisLocation.BOTTOM_OR_RIGHT);
@@ -163,6 +173,9 @@ final class CombinedChartFactory {
                     final CategoryPlot plot = plots.get(i);
                     first.setDataset(i, plot.getDataset());
                     first.setRenderer(i, plot.getRenderer());
+                    for (final Marker marker : getMarkers(plot.getRangeMarkers(Layer.FOREGROUND), plot.getRangeMarkers(Layer.BACKGROUND))) {
+                        first.addRangeMarker(charts.get(i).sharedRangeAxis() ? 0 : i, marker, ChartStyle.getLayer(marker));
+                    }
                     if (!charts.get(i).sharedRangeAxis()) {
                         first.setRangeAxis(i, plot.getRangeAxis());
                         first.setRangeAxisLocation(i, AxisLocation.BOTTOM_OR_RIGHT);
@@ -173,6 +186,16 @@ final class CombinedChartFactory {
                 return first;
             }
         }
+    }
+
+    private static List<Marker> getMarkers(final Collection<?> foreground, final Collection<?> background) {
+        final List<Marker> markers = new ArrayList<>();
+        for (final Collection<?> collection : Arrays.asList(background, foreground)) {
+            if (collection != null) {
+                collection.forEach(marker -> markers.add((Marker) marker));
+            }
+        }
+        return markers;
     }
 
     /**

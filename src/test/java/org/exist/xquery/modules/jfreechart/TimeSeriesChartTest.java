@@ -15,6 +15,7 @@ import org.junit.Test;
 import java.awt.Color;
 import java.time.Instant;
 import java.util.Date;
+import java.util.Map;
 import java.util.TimeZone;
 
 import static org.junit.Assert.assertEquals;
@@ -68,7 +69,7 @@ public class TimeSeriesChartTest {
 
     @Test
     public void defaultConfiguration() throws Exception {
-        final XYPlot plot = createChart("").getXYPlot();
+        final XYPlot plot = createChart(Map.of()).getXYPlot();
         final DateAxis axis = (DateAxis) plot.getDomainAxis();
 
         assertEquals("UTC", axis.getTimeZone().getID());
@@ -80,11 +81,8 @@ public class TimeSeriesChartTest {
 
     @Test
     public void timeAxisConfiguration() throws Exception {
-        final XYPlot plot = createChart("""
-                <timeAxisLabel>When</timeAxisLabel><timeAxisColor>red</timeAxisColor>
-                <valueAxisLabel>What</valueAxisLabel><valueAxisColor>blue</valueAxisColor>
-                <timeZone>Europe/Amsterdam</timeZone><dateFormat>yyyy-MM-dd HH:mm</dateFormat>
-                <domainLowerMargin>0.1</domainLowerMargin><domainUpperMargin>0.2</domainUpperMargin>""").getXYPlot();
+        final XYPlot plot = createChart(Map.of("timeAxisLabel", "When", "timeAxisColor", "red", "valueAxisLabel", "What", "valueAxisColor", "blue",
+                "timeZone", "Europe/Amsterdam", "dateFormat", "yyyy-MM-dd HH:mm", "domainLowerMargin", 0.1, "domainUpperMargin", 0.2)).getXYPlot();
         final DateAxis axis = (DateAxis) plot.getDomainAxis();
 
         assertEquals("When", axis.getLabel());
@@ -99,13 +97,13 @@ public class TimeSeriesChartTest {
 
     @Test
     public void invalidConfiguration() {
-        assertThrows(XPathException.class, () -> createChart("<timeZone>Europe/Nowhere</timeZone>"));
-        assertThrows(XPathException.class, () -> createChart("<dateFormat>foo</dateFormat>"));
+        assertThrows(XPathException.class, () -> createChart(Map.of("timeZone", "Europe/Nowhere")));
+        assertThrows(XPathException.class, () -> createChart(Map.of("dateFormat", "foo")));
     }
 
-    private static JFreeChart createChart(final String options) throws Exception {
+    private static JFreeChart createChart(final Map<String, ?> options) throws Exception {
         final Configuration config = new Configuration();
-        config.parse(NodeReader.getElement(InMemoryNodes.parse("<configuration>" + options + "</configuration>")));
+        config.parse(options);
         return JFreeChartFactory.createJFreeChart("TimeSeriesChart", config,
                 NodeReader.open(null, InMemoryNodes.example("timeseriesdata.xml")));
     }

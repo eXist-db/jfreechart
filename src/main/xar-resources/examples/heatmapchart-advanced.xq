@@ -13,22 +13,22 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>HeatMapChart</title>
-        <orientation>Vertical</orientation>
-        <domainAxisLabel>Hour</domainAxisLabel>
-        <rangeAxisLabel>Day</rangeAxisLabel>
-        <valueAxisLabel>Visitors</valueAxisLabel>
-        <legend>true</legend>
-        <domainAutoRangeIncludesZero>false</domainAutoRangeIncludesZero>
-        <rangeAutoRangeIncludesZero>false</rangeAutoRangeIncludesZero>
-        <domainIntegerTickUnits>true</domainIntegerTickUnits>
-        <rangeIntegerTickUnits>true</rangeIntegerTickUnits>
-        <seriesColors>white,orange,red</seriesColors>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "HeatMapChart",
+        "orientation": "Vertical",
+        "domainAxisLabel": "Hour",
+        "rangeAxisLabel": "Day",
+        "valueAxisLabel": "Visitors",
+        "legend": true(),
+        "domainAutoRangeIncludesZero": false(),
+        "rangeAutoRangeIncludesZero": false(),
+        "domainIntegerTickUnits": true(),
+        "rangeIntegerTickUnits": true(),
+        "seriesColors": ("white", "orange", "red")
+    }
 
 return
     jfreechart:stream-render("HeatMapChart", $config, doc("heatmapdata.xml"))

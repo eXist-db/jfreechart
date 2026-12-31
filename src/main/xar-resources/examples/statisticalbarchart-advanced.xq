@@ -11,18 +11,18 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>StatisticalBarChart</title>
-        <orientation>Vertical</orientation>
-        <categoryAxisLabel>Period</categoryAxisLabel>
-        <valueAxisLabel>Growth</valueAxisLabel>
-        <legend>true</legend>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <seriesColors>orange,lightblue</seriesColors>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "StatisticalBarChart",
+        "orientation": "Vertical",
+        "categoryAxisLabel": "Period",
+        "valueAxisLabel": "Growth",
+        "legend": true(),
+        "rangeGridlinesVisible": true(),
+        "seriesColors": ("orange", "lightblue")
+    }
 
 return
     jfreechart:stream-render("StatisticalBarChart", $config, doc("statisticaldata.xml"))

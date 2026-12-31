@@ -14,7 +14,6 @@ import java.awt.Paint;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.StringTokenizer;
 
 /**
  * A DrawingSupplier for (Multiple)PiePlots which prepends any supplied colors
@@ -32,7 +31,7 @@ public class PiePlotDrawingSupplier extends DefaultDrawingSupplier {
         paints = DefaultDrawingSupplier.DEFAULT_PAINT_SEQUENCE;
     }
 
-    PiePlotDrawingSupplier(final String sectionColors) {
+    PiePlotDrawingSupplier(final List<String> sectionColors) {
         final List<Paint> list = new ArrayList<>();
         list.addAll(getPaintList(sectionColors));
         list.addAll(Arrays.asList(DefaultDrawingSupplier.DEFAULT_PAINT_SEQUENCE));
@@ -47,12 +46,9 @@ public class PiePlotDrawingSupplier extends DefaultDrawingSupplier {
         return paint;
     }
 
-    public List<Paint> getPaintList(final String colors) {
+    public List<Paint> getPaintList(final List<String> colors) {
         final List<Paint> paints = new ArrayList<>();
-        final StringTokenizer st = new StringTokenizer(colors, ",");
-        while (st.hasMoreTokens()) {
-            final String colorName = st.nextToken().trim();
-
+        for (final String colorName : colors) {
             try {
                 final Color color = Colour.getColor(colorName);
                 paints.add(color);

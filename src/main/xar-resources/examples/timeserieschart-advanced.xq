@@ -14,24 +14,24 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>TimeSeriesChart</title>
-        <timeAxisLabel>Time in Amsterdam</timeAxisLabel>
-        <timeAxisColor>blue</timeAxisColor>
-        <timeZone>Europe/Amsterdam</timeZone>
-        <dateFormat>d-M HH:mm</dateFormat>
-        <valueAxisLabel>Temperature</valueAxisLabel>
-        <valueAxisColor>blue</valueAxisColor>
-        <legend>true</legend>
-        <lineWidth>2</lineWidth>
-        <seriesColors>red,blue</seriesColors>
-        <domainGridlinesVisible>true</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <rangeAutoRangeIncludesZero>false</rangeAutoRangeIncludesZero>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "TimeSeriesChart",
+        "timeAxisLabel": "Time in Amsterdam",
+        "timeAxisColor": "blue",
+        "timeZone": "Europe/Amsterdam",
+        "dateFormat": "d-M HH:mm",
+        "valueAxisLabel": "Temperature",
+        "valueAxisColor": "blue",
+        "legend": true(),
+        "lineWidth": 2,
+        "seriesColors": ("red", "blue"),
+        "domainGridlinesVisible": true(),
+        "rangeGridlinesVisible": true(),
+        "rangeAutoRangeIncludesZero": false()
+    }
 
 return
     jfreechart:stream-render("TimeSeriesChart", $config, doc("timeseriesdata.xml"))

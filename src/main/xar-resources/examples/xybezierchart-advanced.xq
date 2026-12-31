@@ -11,21 +11,21 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>XYBezierChart</title>
-        <orientation>Vertical</orientation>
-        <domainAxisLabel>X</domainAxisLabel>
-        <rangeAxisLabel>Y</rangeAxisLabel>
-        <legend>true</legend>
-        <domainAutoRangeIncludesZero>false</domainAutoRangeIncludesZero>
-        <domainGridlinesVisible>true</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <seriesColors>red,blue</seriesColors>
-        <lineWidth>2</lineWidth>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "XYBezierChart",
+        "orientation": "Vertical",
+        "domainAxisLabel": "X",
+        "rangeAxisLabel": "Y",
+        "legend": true(),
+        "domainAutoRangeIncludesZero": false(),
+        "domainGridlinesVisible": true(),
+        "rangeGridlinesVisible": true(),
+        "seriesColors": ("red", "blue"),
+        "lineWidth": 2
+    }
 
 return
     jfreechart:stream-render("XYBezierChart", $config, doc("splinedata.xml"))

@@ -11,19 +11,19 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>CategoryScatterPlot</title>
-        <orientation>Vertical</orientation>
-        <categoryAxisLabel>Season</categoryAxisLabel>
-        <valueAxisLabel>Score</valueAxisLabel>
-        <legend>true</legend>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <rangeAutoRangeIncludesZero>false</rangeAutoRangeIncludesZero>
-        <seriesColors>orange,green</seriesColors>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "CategoryScatterPlot",
+        "orientation": "Vertical",
+        "categoryAxisLabel": "Season",
+        "valueAxisLabel": "Score",
+        "legend": true(),
+        "rangeGridlinesVisible": true(),
+        "rangeAutoRangeIncludesZero": false(),
+        "seriesColors": ("orange", "green")
+    }
 
 return
     jfreechart:stream-render("CategoryScatterPlot", $config, doc("boxandwhiskerdata.xml"))

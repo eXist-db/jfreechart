@@ -12,15 +12,15 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>WaferMapChart</title>
-        <legend>true</legend>
-        <outlineVisible>false</outlineVisible>
-        <seriesColors>red,orange,gold,yellowgreen,green</seriesColors>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "WaferMapChart",
+        "legend": true(),
+        "outlineVisible": false(),
+        "seriesColors": ("red", "orange", "gold", "yellowgreen", "green")
+    }
 
 return
     jfreechart:stream-render("WaferMapChart", $config, doc("waferdata.xml"))

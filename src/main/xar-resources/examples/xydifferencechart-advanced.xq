@@ -13,22 +13,22 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>XYDifferenceChart</title>
-        <domainAxisLabel>Month</domainAxisLabel>
-        <rangeAxisLabel>Amount</rangeAxisLabel>
-        <orientation>Vertical</orientation>
-        <legend>true</legend>
-        <domainAutoRangeIncludesZero>false</domainAutoRangeIncludesZero>
-        <domainGridlinesVisible>true</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <rangeAutoRangeIncludesZero>false</rangeAutoRangeIncludesZero>
-        <seriesColors>green,red</seriesColors>
-        <lineWidth>2</lineWidth>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "XYDifferenceChart",
+        "domainAxisLabel": "Month",
+        "rangeAxisLabel": "Amount",
+        "orientation": "Vertical",
+        "legend": true(),
+        "domainAutoRangeIncludesZero": false(),
+        "domainGridlinesVisible": true(),
+        "rangeGridlinesVisible": true(),
+        "rangeAutoRangeIncludesZero": false(),
+        "seriesColors": ("green", "red"),
+        "lineWidth": 2
+    }
 
 return
     jfreechart:stream-render("XYDifferenceChart", $config, doc("differencedata.xml"))

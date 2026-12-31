@@ -4,17 +4,23 @@
  */
 package org.exist.xquery.modules.jfreechart;
 
+import org.exist.xquery.XPathException;
 import org.exist.xquery.modules.jfreechart.render.PNGrenderer;
 import org.exist.xquery.modules.jfreechart.render.RendererFactory;
 import org.exist.xquery.modules.jfreechart.render.SVGZrenderer;
 import org.exist.xquery.value.FunctionParameterSequenceType;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.plot.PiePlot;
 import org.jfree.chart.plot.SpiderWebPlot;
 import org.jfree.chart.plot.XYPlot;
 import org.junit.Test;
 
 import java.awt.Color;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -34,7 +40,7 @@ public class ConfigurationTest {
     @Test
     public void unknownChartType() {
         final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> createChart("PieChrt", "piedata.xml", ""));
+                () -> createChart("PieChrt", "piedata.xml", Map.of()));
         assertTrue(ex.getMessage(), ex.getMessage().startsWith("Unknown chart type 'PieChrt'. Supported chart types: "));
     }
 
@@ -50,31 +56,31 @@ public class ConfigurationTest {
 
     @Test
     public void titleColor() throws Exception {
-        assertNull(createChart("BarChart", "categorydata.xml", "<titleColor>red</titleColor>").getTitle());
+        assertNull(createChart("BarChart", "categorydata.xml", Map.of("titleColor", "red")).getTitle());
         assertEquals(Color.RED, createChart("BarChart", "categorydata.xml",
-                "<title>t</title><titleColor>red</titleColor>").getTitle().getPaint());
+                Map.of("title", "t", "titleColor", "red")).getTitle().getPaint());
     }
 
     @Test
     public void spiderWebChartBounds() throws Exception {
         final JFreeChart chart = createChart("SpiderWebChart", "categorydata.xml",
-                "<rangeLowerBound>1</rangeLowerBound><rangeUpperBound>90</rangeUpperBound>");
+                Map.of("rangeLowerBound", 1, "rangeUpperBound", 90));
         assertEquals(90, ((SpiderWebPlot) chart.getPlot()).getMaxValue(), 0);
-        createChart("SpiderWebChart", "categorydata.xml", "<rangeLowerBound>1</rangeLowerBound>");
+        createChart("SpiderWebChart", "categorydata.xml", Map.of("rangeLowerBound", 1));
     }
 
     @Test
     public void barChartWithNumbers() throws Exception {
-        final XYPlot plot = createChart("XYBarChart", "xydata.xml", "").getXYPlot();
+        final XYPlot plot = createChart("XYBarChart", "xydata.xml", Map.of()).getXYPlot();
         assertTrue(plot.getDomainAxis() instanceof NumberAxis);
     }
 
     @Test
     public void gridlinesAreVisibleOnTheBackground() throws Exception {
         for (final String[] type : new String[][]{{"XYLineChart", "xydata.xml"}, {"BarChart", "categorydata.xml"}}) {
-            assertEquals(Color.LIGHT_GRAY, gridlineColor(createChart(type[0], type[1], "")));
+            assertEquals(Color.LIGHT_GRAY, gridlineColor(createChart(type[0], type[1], Map.of())));
             assertEquals(Color.WHITE, gridlineColor(createChart(type[0], type[1],
-                    "<plotBackgroundColor>gray</plotBackgroundColor>")));
+                    Map.of("plotBackgroundColor", "gray"))));
         }
     }
 
@@ -91,7 +97,7 @@ public class ConfigurationTest {
 
         for (final String name : names) {
             try {
-                createChart("BarChart", "categorydata.xml", "<" + name + ">1</" + name + ">");
+                createChart("BarChart", "categorydata.xml", Map.of(name, 1));
             } catch (final Exception ex) {
                 // the value may be wrong, but the name must be known
                 assertFalse(name, ex.getMessage().contains("Unexpected key"));
@@ -99,13 +105,79 @@ public class ConfigurationTest {
         }
     }
 
+    @Test
+    public void typesOfValues() throws Exception {
+        final Configuration config = new Configuration();
+        config.parse(Map.of("width", 700, "height", "2.0E2", "legend", true, "tooltips", "yes", "foregroundAlpha", 0.5,
+                "title", List.of("t"), "seriesColors", "red, blue", "rangeAxisLabel", List.of(), "domainAxisLabel", ""));
+        assertEquals(700, config.getImageWidth());
+        assertEquals(200, config.getImageHeight());
+        assertTrue(config.isGenerateLegend());
+        assertTrue(config.isGenerateTooltips());
+        assertEquals(0.5f, config.getForegroundAlpha(), 0);
+        assertEquals("t", config.getTitle());
+        assertEquals(List.of("red", "blue"), config.getSeriesColors());
+        // the same as options that are not present
+        assertNull(config.getRangeAxisLabel());
+        assertNull(config.getDomainAxisLabel());
+    }
+
+    @Test
+    public void invalidOptions() {
+        for (final Map<String, ?> options : List.of(
+                Map.of("widht", 700), Map.of("width", "wide"), Map.of("width", 1.5), Map.of("legend", "maybe"),
+                Map.of("width", List.of(1, 2)), Map.of("title", Map.of("a", "b")), Map.of("type", "BarChart"),
+                Map.of("titleColor", "nocolor"), Map.of("charts", "BarChart"))) {
+            assertThrows(options.toString(), XPathException.class, () -> new Configuration().parse(options));
+        }
+    }
+
+    @Test
+    public void sectionColors() throws Exception {
+        for (final Map<String, ?> options : List.of(
+                Map.of("sectionColors", Map.of("a", "red", "b", "blue")),
+                Map.of("sectionColors", "a, red, b, blue"),
+                Map.of("sectionColors", List.of("a", "red", "b", "blue")),
+                Map.of("sectionColors", "a; red; b; blue", "sectionColorsDelimiter", ";"))) {
+            final PiePlot<?> plot = (PiePlot<?>) createChart("PieChart", "piedata.xml", options).getPlot();
+            assertEquals(options.toString(), Color.RED, plot.getSectionPaint("a"));
+            assertEquals(options.toString(), Color.BLUE, plot.getSectionPaint("b"));
+        }
+
+        for (final Object colors : List.of("red,blue", List.of("red", "blue"))) {
+            assertEquals(Color.RED, createChart("MultiplePieChart", "salesdata.xml", Map.of("sectionColors", colors))
+                    .getPlot().getDrawingSupplier().getNextPaint());
+        }
+        assertThrows(IllegalArgumentException.class, () -> createChart("MultiplePieChart", "salesdata.xml",
+                Map.of("sectionColors", Map.of("North", "red"))));
+    }
+
+    @Test
+    public void allOptionsAreDocumented() throws Exception {
+        final String description = ((FunctionParameterSequenceType) JFreeCharting.signatures[0].getArgumentTypes()[1]).getDescription();
+        final String readme = Files.readString(Path.of("README.md"));
+        final String code = Files.readString(Path.of("src/main/java/org/exist/xquery/modules/jfreechart/Configuration.java"));
+        final Matcher matcher = Pattern.compile("case \"([a-zA-Z]+)\":").matcher(code);
+        int count = 0;
+        while (matcher.find()) {
+            final String name = matcher.group(1);
+            // options of the maps of a combined chart
+            if (!Set.of("type", "weight", "sharedRangeAxis").contains(name)) {
+                assertTrue(name, Pattern.compile("\\b" + name + "\\b").matcher(description).find());
+                assertTrue(name, readme.contains("`" + name + "`"));
+                count++;
+            }
+        }
+        assertTrue(count > 100);
+    }
+
     private static Object gridlineColor(final JFreeChart chart) {
         return chart.getPlot() instanceof final XYPlot plot ? plot.getRangeGridlinePaint() : chart.getCategoryPlot().getRangeGridlinePaint();
     }
 
-    private static JFreeChart createChart(final String chartType, final String data, final String options) throws Exception {
+    private static JFreeChart createChart(final String chartType, final String data, final Map<String, ?> options) throws Exception {
         final Configuration config = new Configuration();
-        config.parse(NodeReader.getElement(InMemoryNodes.parse("<configuration>" + options + "</configuration>")));
+        config.parse(options);
         return JFreeChartFactory.createJFreeChart(chartType, config, NodeReader.open(null, InMemoryNodes.example(data)));
     }
 }

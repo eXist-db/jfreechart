@@ -78,7 +78,6 @@ import org.jfree.data.xy.XYZDataset;
 
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.lang.reflect.Constructor;
 import java.text.DateFormat;
@@ -88,7 +87,6 @@ import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.StringTokenizer;
 
 /**
  * Wrapper for JFreeChart's ChartFactory.
@@ -150,6 +148,11 @@ public class JFreeChartFactory {
         if (CombinedChartFactory.CHART_TYPES.contains(chartType)) {
             final JFreeChart combinedChart = CombinedChartFactory.createChart(chartType, conf, reader);
             setCommonParameters(combinedChart, conf);
+            // the plots have their own configuration
+            if (combinedChart.getPlot() instanceof PiePlot) {
+                ChartStyle.applyToPlot(combinedChart.getPlot(), conf);
+            }
+            ChartStyle.applyToChart(combinedChart, conf);
             return combinedChart;
         }
 
@@ -193,19 +196,19 @@ public class JFreeChartFactory {
             case "ClusteredXYBarChart":
                 LOGGER.debug("Reading XYDataset for bars");
                 final XYSeriesCollection barDataset = (XYSeriesCollection) DatasetBuilder.readXYDataset(reader);
-                barDataset.setIntervalWidth(IntervalFactory.getBarWidth(barDataset));
+                barDataset.setIntervalWidth(IntervalFactory.getBarWidth(barDataset, conf.getBarWidth()));
                 xyDataset = barDataset;
                 break;
             case "TimeSeriesBarChart":
                 LOGGER.debug("Reading XYDataset with dates for bars");
                 final XYSeriesCollection timeDataset = (XYSeriesCollection) DatasetBuilder.readTimeSeriesDataset(reader, conf.getTimeZone());
-                timeDataset.setIntervalWidth(IntervalFactory.getBarWidth(timeDataset));
+                timeDataset.setIntervalWidth(IntervalFactory.getBarWidth(timeDataset, conf.getBarWidth()));
                 xyDataset = timeDataset;
                 break;
             case "StackedXYBarChart":
                 LOGGER.debug("Reading XYDataset for stacked bars");
                 final DefaultTableXYDataset tableDataset = DatasetBuilder.readTableXYDataset(reader);
-                tableDataset.setIntervalWidth(IntervalFactory.getBarWidth(tableDataset));
+                tableDataset.setIntervalWidth(IntervalFactory.getBarWidth(tableDataset, conf.getBarWidth()));
                 xyDataset = tableDataset;
                 break;
             case "VectorPlot":
@@ -441,9 +444,12 @@ public class JFreeChartFactory {
                 setPlotAndNumberAxisParameters(chart, conf);
                 break;
             case "XYBarChart":
+                if (conf.getBarWidth() != null) {
+                    // the default width is 1
+                    ((XYSeriesCollection) xyDataset).setIntervalWidth(IntervalFactory.getBarWidth(xyDataset, conf.getBarWidth()));
+                }
                 chart = ChartFactory.createXYBarChart(
                         conf.getTitle(), conf.getDomainAxisLabel(), false,
-                        //conf.getRangeAxisLabel(), new XYBarDataset(XYDataset, conf.getBarWidth()),
                         conf.getRangeAxisLabel(), (IntervalXYDataset) xyDataset,
                         conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
 
@@ -625,7 +631,7 @@ public class JFreeChartFactory {
             case "XYIntervalBarChart":
                 chart = ChartFactory.createXYBarChart(
                         conf.getTitle(), conf.getDomainAxisLabel(), false,
-                        conf.getRangeAxisLabel(), IntervalFactory.addWidth((IntervalXYDataset) xyDataset),
+                        conf.getRangeAxisLabel(), IntervalFactory.addWidth((IntervalXYDataset) xyDataset, conf.getBarWidth()),
                         conf.getOrientation(), conf.isGenerateLegend(), conf.isGenerateTooltips(), conf.isGenerateUrls());
                 ((XYBarRenderer) chart.getXYPlot().getRenderer()).setUseYInterval(true);
                 // calculate the range again, with the intervals
@@ -831,6 +837,8 @@ public class JFreeChartFactory {
         }
 
         setCommonParameters(chart, conf);
+        ChartStyle.applyToPlot(chart.getPlot(), conf);
+        ChartStyle.applyToChart(chart, conf);
 
         return chart;
     }
@@ -860,7 +868,7 @@ public class JFreeChartFactory {
         return numberAxis;
     }
 
-    private static void copyAxisStyle(final ValueAxis axis, final ValueAxis numberAxis) {
+    static void copyAxisStyle(final ValueAxis axis, final ValueAxis numberAxis) {
         numberAxis.setLabel(axis.getLabel());
         numberAxis.setLabelFont(axis.getLabelFont());
         numberAxis.setLabelPaint(axis.getLabelPaint());
@@ -968,6 +976,7 @@ public class JFreeChartFactory {
     }
 
     private static void setPlotAndNumberAxisParameters(final JFreeChart chart, final Configuration config) {
+        ChartStyle.setLogarithmicAxes(chart.getPlot(), config);
         setRenderer(chart, config);
         if (chart.getPlot() instanceof final CategoryPlot categoryPlot) {
             if (config.getForegroundAlpha() != null) {
@@ -982,8 +991,21 @@ public class JFreeChartFactory {
             categoryPlot.setOutlineVisible(config.isOutlineVisible());
             categoryPlot.setOutlinePaint(config.getOutlineColor()); //null
 
+            if (config.getDomainLowerMargin() != null) {
+                categoryPlot.getDomainAxis().setLowerMargin(config.getDomainLowerMargin());
+            }
+            if (config.getDomainUpperMargin() != null) {
+                categoryPlot.getDomainAxis().setUpperMargin(config.getDomainUpperMargin());
+            }
+
             // the GanttChart has a time axis
             if (categoryPlot.getRangeAxis() instanceof final NumberAxis rangeAxis) {
+                if (config.getRangeLowerMargin() != null) {
+                    rangeAxis.setLowerMargin(config.getRangeLowerMargin());
+                }
+                if (config.getRangeUpperMargin() != null) {
+                    rangeAxis.setUpperMargin(config.getRangeUpperMargin());
+                }
                 rangeAxis.setAutoRangeIncludesZero(config.isRangeAutoRangeIncludesZero());
                 if (config.isRangeIntegerTickUnits()) {
                     rangeAxis.setStandardTickUnits(NumberAxis.createIntegerTickUnits());
@@ -1107,6 +1129,9 @@ public class JFreeChartFactory {
      * The gridlines of JFreeChart are white, which is not visible on the default white background.
      */
     private static Color getGridlineColor(final Configuration config) {
+        if (config.getGridlineColor() != null) {
+            return config.getGridlineColor();
+        }
         final Color background = config.getPlotBackgroundColor();
         return background == null || Color.WHITE.equals(background) ? Color.LIGHT_GRAY : Color.WHITE;
     }
@@ -1163,13 +1188,6 @@ public class JFreeChartFactory {
                     xyPlot.setRenderer(xyPlotRenderer);
                 }
 
-            }
-
-            if (config.getLineWidth() != null) {
-                final int seriesCount = xyPlot.getDataset().getSeriesCount();
-                for (int i = 0; i < seriesCount; i++) {
-                    xyPlot.getRenderer().setSeriesStroke(i, new BasicStroke(config.getLineWidth(), BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
-                }
             }
         }
     }
@@ -1238,7 +1256,7 @@ public class JFreeChartFactory {
     }
 
     private static void setSeriesColors(final JFreeChart chart, final Configuration config) {
-        final String seriesColors = config.getSeriesColors();
+        final List<String> seriesColors = config.getSeriesColors();
 
         if (chart.getPlot() instanceof SpiderWebPlot) {
             setSeriesColors(chart.getPlot(), seriesColors);
@@ -1256,44 +1274,33 @@ public class JFreeChartFactory {
      */
     static List<Color> getSeriesColors(final Configuration config) {
         final List<Color> colors = new ArrayList<>();
-        if (config.getSeriesColors() != null) {
-            for (final String colorName : config.getSeriesColors().split(",")) {
-                try {
-                    colors.add(Colour.getColor(colorName.trim()));
-                } catch (final XPathException e) {
-                    LOGGER.warn("Invalid colour name or hex value specified for SeriesColors: " + colorName + ", it will be ignored.");
-                }
+        for (final String colorName : config.getSeriesColors()) {
+            try {
+                colors.add(Colour.getColor(colorName));
+            } catch (final XPathException e) {
+                LOGGER.warn("Invalid colour name or hex value specified for SeriesColors: " + colorName + ", it will be ignored.");
             }
         }
         return colors;
     }
 
-    private static void setSeriesColors(final Object renderer, final String seriesColors) {
-        if (seriesColors != null) {
-            final StringTokenizer st = new StringTokenizer(seriesColors, ",");
+    private static void setSeriesColors(final Object renderer, final List<String> seriesColors) {
+        for (int i = 0; i < seriesColors.size(); i++) {
+            try {
+                final Color color = Colour.getColor(seriesColors.get(i));
 
-            int i = 0;
-            while (st.hasMoreTokens()) {
-                final String colorName = st.nextToken().trim();
-
-                try {
-                    final Color color = Colour.getColor(colorName);
-
-                    if (renderer instanceof SpiderWebPlot) {
-                        ((SpiderWebPlot) renderer).setSeriesPaint(i, color);
-                    } else if (renderer instanceof XYItemRenderer) {
-                        ((XYItemRenderer) renderer).setSeriesPaint(i, color);
-                    } else if (renderer instanceof AbstractRenderer) {
-                        ((AbstractRenderer) renderer).setSeriesPaint(i, color);
-                    } else {
-                        ((CategoryItemRenderer) renderer).setSeriesPaint(i, color);
-                    }
-
-                } catch (final XPathException e) {
-                    LOGGER.warn("Invalid colour name or hex value specified for SeriesColors: " + colorName + ", default colour will be used instead.");
+                if (renderer instanceof SpiderWebPlot) {
+                    ((SpiderWebPlot) renderer).setSeriesPaint(i, color);
+                } else if (renderer instanceof XYItemRenderer) {
+                    ((XYItemRenderer) renderer).setSeriesPaint(i, color);
+                } else if (renderer instanceof AbstractRenderer) {
+                    ((AbstractRenderer) renderer).setSeriesPaint(i, color);
+                } else {
+                    ((CategoryItemRenderer) renderer).setSeriesPaint(i, color);
                 }
 
-                i++;
+            } catch (final XPathException e) {
+                LOGGER.warn("Invalid colour name or hex value specified for SeriesColors: " + seriesColors.get(i) + ", default colour will be used instead.");
             }
         }
     }
@@ -1339,36 +1346,34 @@ public class JFreeChartFactory {
     }
 
     private static void setSectionColors(final JFreeChart chart, final Configuration config) {
-        final String sectionColors = config.getSectionColors();
-        final String sectionColorsDelimiter = config.getSectionColorsDelimiter();
+        final List<String> sectionColors = config.getSectionColors();
 
-        if (sectionColors != null) {
-            if (chart.getPlot() instanceof MultiplePiePlot) {
-                chart.getPlot().setDrawingSupplier(new PiePlotDrawingSupplier(sectionColors));
-
-            } else {
-                final PiePlot plot = (PiePlot) chart.getPlot();
-
-                final StringTokenizer st = new StringTokenizer(sectionColors, sectionColorsDelimiter);
-                while (st.hasMoreTokens()) {
-                    final String sectionName = st.nextToken().trim();
-                    String colorName = "";
-
-                    if (st.hasMoreTokens()) {
-                        colorName = st.nextToken().trim();
-                    }
-
-                    try {
-                        final Color color = Colour.getColor(colorName);
-                        plot.setSectionPaint(sectionName, color);
-                    } catch (final XPathException e) {
-                        LOGGER.warn(MessageFormat.format("Invalid colour name or hex value specified for "
-                                + "SectionColors: {0}, default colour will be used instead. "
-                                + "Section Name: {1}", colorName, sectionName));
-                    }
-
-                }
+        if (chart.getPlot() instanceof MultiplePiePlot) {
+            if (!config.getSectionColorsByName().isEmpty()) {
+                throw new IllegalArgumentException("The sectionColors of a MultiplePieChart must be a list of colors, without names.");
             }
+            if (!sectionColors.isEmpty()) {
+                chart.getPlot().setDrawingSupplier(new PiePlotDrawingSupplier(sectionColors));
+            }
+
+        } else {
+            final PiePlot plot = (PiePlot) chart.getPlot();
+            config.getSectionColorsByName().forEach((name, color) -> setSectionColor(plot, name, color));
+
+            // a list has a name and a color for each section
+            for (int i = 0; i < sectionColors.size(); i += 2) {
+                setSectionColor(plot, sectionColors.get(i), i + 1 < sectionColors.size() ? sectionColors.get(i + 1) : "");
+            }
+        }
+    }
+
+    private static void setSectionColor(final PiePlot plot, final String sectionName, final String colorName) {
+        try {
+            plot.setSectionPaint(sectionName, Colour.getColor(colorName));
+        } catch (final XPathException e) {
+            LOGGER.warn(MessageFormat.format("Invalid colour name or hex value specified for "
+                    + "SectionColors: {0}, default colour will be used instead. "
+                    + "Section Name: {1}", colorName, sectionName));
         }
     }
 

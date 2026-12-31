@@ -11,20 +11,20 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>SamplingXYLineChart</title>
-        <orientation>Vertical</orientation>
-        <domainAxisLabel>Hour</domainAxisLabel>
-        <rangeAxisLabel>Load</rangeAxisLabel>
-        <legend>true</legend>
-        <domainAutoRangeIncludesZero>false</domainAutoRangeIncludesZero>
-        <domainGridlinesVisible>true</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <seriesColors>blue</seriesColors>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "SamplingXYLineChart",
+        "orientation": "Vertical",
+        "domainAxisLabel": "Hour",
+        "rangeAxisLabel": "Load",
+        "legend": true(),
+        "domainAutoRangeIncludesZero": false(),
+        "domainGridlinesVisible": true(),
+        "rangeGridlinesVisible": true(),
+        "seriesColors": "blue"
+    }
 
 return
     jfreechart:stream-render("SamplingXYLineChart", $config, doc("cyclicdata.xml"))

@@ -13,6 +13,7 @@ import org.exist.xquery.ErrorCodes;
 import org.exist.xquery.FunctionSignature;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.XQueryContext;
+import org.exist.xquery.functions.map.AbstractMapType;
 import org.exist.xquery.functions.response.StrictResponseFunction;
 import org.exist.xquery.modules.jfreechart.render.Renderer;
 import org.exist.xquery.modules.jfreechart.render.RendererFactory;
@@ -55,26 +56,30 @@ public class JFreeCharting extends StrictResponseFunction {
     private static final String chartText = "The type of chart to render.  Supported chart types: " + JFreeChartFactory.CHART_TYPES;
     private static final String dataText = "The dataset for the chart type, supplied as JFreechart XML.";
     // see wiki? /ljo
-    private static final String parametersText = "The configuration for the chart.  The " +
-            "configuration should be supplied as follows: <configuration>" +
-            "<param1>Value1</param1><param2>Value2</param2></configuration>.  " +
-            "Combined charts need a <chart type=\"\"> element with these parameters for each of the datasets, with the optional " +
-            "attributes weight (relative size) and sharedRangeAxis (true or false, for the OverlayChart).  " +
-            "Supported parameters: width height title categoryAxisLabel timeAxisLabel " +
-            "timeZone dateFormat valueAxisLabel domainAxisLabel rangeAxisLabel pieSectionLabel pieSectionNumberFormat pieSectionPercentFormat orientation " +
-            "titleColor chartBackgroundColor plotBackgroundColor rangeLowerBound rangeUpperBound categoryItemLabelGeneratorClass seriesColors sectionColors sectionColorsDelimiter " +
-            "categoryAxisColor valueAxisColor timeAxisColor " +
-            "tableOrder legend tooltips urls " +
-            "domainLowerMargin domainUpperMargin foregroundAlpha dotHeight dotWidth " +
-            "histogramBins domainCyclePeriod useDomainSymbolAxis useDomainNumberAxis domainGridbandsVisible useRangeSymbolAxis rangeGridbandsVisible lineWidth " +
-            "imageType (svgz, svg, png or jpg; default svgz) outlineColor pieShadowColor categoryLabelPositions " +
-            "categoryItemLabelGeneratorParameter categoryItemLabelGeneratorNumberFormat " +
-            "rangeLowerMargin rangeUpperMargin domainLowerBound domainUpperBound " +
-            "outlineVisible pieSectionOutlinesVisible domainGridlinesVisible rangeGridlinesVisible " +
-            "onlyShape rangeAutoRangeIncludesZero domainAutoRangeIncludesZero " +
-            "rangeZeroBaselineVisible domainZeroBaselineVisible rangeIntegerTickUnits domainIntegerTickUnits ";
-
-    // barWidth useYInterval (no effect with current datasets) /ljo
+    private static final String parametersText = "The configuration for the chart, for example: " +
+            "map { \"title\": \"Sales\", \"width\": 700, \"legend\": true(), \"seriesColors\": (\"orange\", \"blue\") }.  " +
+            "The sectionColors of a pie are a map with the name and the color of each section.  " +
+            "Combined charts need \"charts\": a sequence with a map for each of the datasets.  These maps have the type of the chart, " +
+            "optionally a weight (relative size) and sharedRangeAxis (true() or false(), for the OverlayChart), and the parameters of the chart.  " +
+            "Markers are a map with a value, or a from and a to, and optionally a label and a color.  " +
+            "Supported parameters: " +
+            "imageType (svgz, svg, png or jpg; default svgz) width height title subtitle fontFamily titleFontSize labelFontSize " +
+            "tickLabelFontSize legendFontSize itemLabelFontSize titleColor textColor orientation legend legendPosition " +
+            "chartBackgroundColor plotBackgroundColor padding borderVisible borderColor outlineVisible outlineColor foregroundAlpha " +
+            "tooltips urls categoryAxisLabel valueAxisLabel timeAxisLabel domainAxisLabel rangeAxisLabel categoryAxisColor " +
+            "timeAxisColor valueAxisColor domainAxisColor rangeAxisColor domainAxisVisible rangeAxisVisible domainInverted " +
+            "rangeInverted domainLogarithmic rangeLogarithmic domainLowerBound domainUpperBound rangeLowerBound rangeUpperBound " +
+            "timeLowerBound timeUpperBound domainLowerMargin domainUpperMargin rangeLowerMargin rangeUpperMargin " +
+            "domainAutoRangeIncludesZero rangeAutoRangeIncludesZero domainTickUnit rangeTickUnit domainIntegerTickUnits " +
+            "rangeIntegerTickUnits domainNumberFormat rangeNumberFormat dateFormat timeZone domainVerticalTickLabels " +
+            "categoryLabelPositions domainGridlinesVisible rangeGridlinesVisible gridlineColor domainZeroBaselineVisible " +
+            "rangeZeroBaselineVisible domainMarkers rangeMarkers useDomainNumberAxis useDomainSymbolAxis useRangeSymbolAxis " +
+            "domainGridbandsVisible rangeGridbandsVisible domainCyclePeriod seriesColors lineWidth lineStyles linesVisible " +
+            "shapesVisible onlyShape itemLabelsVisible itemLabelFormat itemLabelNumberFormat categoryItemLabelGeneratorClass " +
+            "categoryItemLabelGeneratorParameter categoryItemLabelGeneratorNumberFormat barWidth barMargin categoryMargin " +
+            "maximumBarWidth barOutlinesVisible stackedAsPercentages useYInterval dotWidth dotHeight histogramBins sectionColors " +
+            "sectionColorsDelimiter pieLabelsVisible pieSectionLabel pieSectionNumberFormat pieSectionPercentFormat " +
+            "pieExplodedSections pieStartAngle pieSectionOutlinesVisible pieShadowColor ringSectionDepth tableOrder ";
 
     public static final FunctionSignature[] signatures = {
 
@@ -83,7 +88,7 @@ public class JFreeCharting extends StrictResponseFunction {
                     function1Txt,
                     new SequenceType[]{
                             new FunctionParameterSequenceType("chart-type", Type.STRING, Cardinality.EXACTLY_ONE, chartText),
-                            new FunctionParameterSequenceType("configuration", Type.NODE, Cardinality.EXACTLY_ONE, parametersText),
+                            new FunctionParameterSequenceType("configuration", Type.MAP_ITEM, Cardinality.EXACTLY_ONE, parametersText),
                             new FunctionParameterSequenceType("data", Type.NODE, Cardinality.EXACTLY_ONE,
                                     dataText)
                     },
@@ -95,7 +100,7 @@ public class JFreeCharting extends StrictResponseFunction {
                     function2Txt,
                     new SequenceType[]{
                             new FunctionParameterSequenceType("chart-type", Type.STRING, Cardinality.EXACTLY_ONE, chartText),
-                            new FunctionParameterSequenceType("configuration", Type.NODE, Cardinality.EXACTLY_ONE, parametersText),
+                            new FunctionParameterSequenceType("configuration", Type.MAP_ITEM, Cardinality.EXACTLY_ONE, parametersText),
                             new FunctionParameterSequenceType("data", Type.NODE, Cardinality.EXACTLY_ONE,
                                     dataText)
                     },
@@ -124,7 +129,7 @@ public class JFreeCharting extends StrictResponseFunction {
             final JFreeChart chart;
             try {
                 // Get configuration
-                config.parse(NodeReader.getElement((NodeValue) args[1].itemAt(0)));
+                config.parse(MapReader.read((AbstractMapType) args[1].itemAt(0)));
                 renderer = RendererFactory.getRenderer(config.getImageType());
 
                 // Get chart

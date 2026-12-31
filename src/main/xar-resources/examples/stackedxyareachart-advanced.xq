@@ -12,20 +12,20 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>StackedXYAreaChart</title>
-        <domainAxisLabel>Hour</domainAxisLabel>
-        <rangeAxisLabel>Power</rangeAxisLabel>
-        <orientation>Vertical</orientation>
-        <legend>true</legend>
-        <domainAutoRangeIncludesZero>false</domainAutoRangeIncludesZero>
-        <domainGridlinesVisible>true</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <seriesColors>orange,blue,gray</seriesColors>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "StackedXYAreaChart",
+        "domainAxisLabel": "Hour",
+        "rangeAxisLabel": "Power",
+        "orientation": "Vertical",
+        "legend": true(),
+        "domainAutoRangeIncludesZero": false(),
+        "domainGridlinesVisible": true(),
+        "rangeGridlinesVisible": true(),
+        "seriesColors": ("orange", "blue", "gray")
+    }
 
 return
     jfreechart:stream-render("StackedXYAreaChart", $config, doc("stackedxydata.xml"))

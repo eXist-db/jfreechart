@@ -764,6 +764,16 @@ final class DatasetBuilder {
     }
 
     /**
+     * Convert a xs:dateTime or xs:date to the number of milliseconds since 1970-01-01T00:00:00Z.
+     *
+     * @param timeZone Time zone for a value that does not have one.
+     * @return NULL when the text is not a date.
+     */
+    static Long parseDate(final String text, final TimeZone timeZone) {
+        return new Dates(timeZone).parse(text);
+    }
+
+    /**
      * Converts xs:dateTime and xs:date values.
      */
     private static final class Dates {
@@ -783,6 +793,14 @@ final class DatasetBuilder {
          */
         private long toMillis(final Map<String, String> item, final String name) {
             final String text = required(item, name);
+            final Long millis = parse(text);
+            if (millis == null) {
+                throw new IllegalArgumentException("Value '" + text + "' of <" + name + "> is not a xs:dateTime or xs:date.");
+            }
+            return millis;
+        }
+
+        private Long parse(final String text) {
             try {
                 final XMLGregorianCalendar calendar = factory.newXMLGregorianCalendar(text.strip());
                 final QName type = calendar.getXMLSchemaType();
@@ -791,9 +809,9 @@ final class DatasetBuilder {
                     return calendar.toGregorianCalendar(hasTimeZone ? null : timeZone, null, null).getTimeInMillis();
                 }
             } catch (final IllegalArgumentException | IllegalStateException ex) {
-                // reported below
+                // no date
             }
-            throw new IllegalArgumentException("Value '" + text + "' of <" + name + "> is not a xs:dateTime or xs:date.");
+            return null;
         }
     }
 

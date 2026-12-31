@@ -12,18 +12,18 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>GroupedStackedBarChart</title>
-        <orientation>Vertical</orientation>
-        <categoryAxisLabel>Quarter</categoryAxisLabel>
-        <valueAxisLabel>Sales</valueAxisLabel>
-        <legend>true</legend>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <seriesColors>orange,blue,gold,lightblue</seriesColors>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "GroupedStackedBarChart",
+        "orientation": "Vertical",
+        "categoryAxisLabel": "Quarter",
+        "valueAxisLabel": "Sales",
+        "legend": true(),
+        "rangeGridlinesVisible": true(),
+        "seriesColors": ("orange", "blue", "gold", "lightblue")
+    }
 
 return
     jfreechart:stream-render("GroupedStackedBarChart", $config, doc("groupeddata.xml"))

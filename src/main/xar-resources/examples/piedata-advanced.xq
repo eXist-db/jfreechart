@@ -8,17 +8,16 @@
 import module namespace  jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
-let $config := 
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <orientation>Horizontal</orientation>
-        <height>500</height>
-        <width>700</width>
-        <title>PieChart</title>
-        <pieSectionLabel>{{0}} - {{1}} ({{2}})</pieSectionLabel>
-        <sectionColors>Java; orange; C++; green; PHP; blue; Python; black</sectionColors>
-        <sectionColorsDelimiter>;</sectionColorsDelimiter>
-    </configuration>
+let $config :=
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "orientation": "Horizontal",
+        "height": 500,
+        "width": 700,
+        "title": "PieChart",
+        "pieSectionLabel": "{0} - {1} ({2})",
+        "sectionColors": map { "Java": "orange", "C++": "green", "PHP": "blue", "Python": "black" }
+    }
 
 return
     jfreechart:stream-render( "PieChart", $config, doc( 'piedata-advanced.xml' ) )

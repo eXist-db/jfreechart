@@ -11,16 +11,16 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>ThermometerChart</title>
-        <rangeLowerBound>-20</rangeLowerBound>
-        <rangeUpperBound>100</rangeUpperBound>
-        <valueAxisLabel>Degrees</valueAxisLabel>
-        <outlineVisible>false</outlineVisible>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "ThermometerChart",
+        "rangeLowerBound": -20,
+        "rangeUpperBound": 100,
+        "valueAxisLabel": "Degrees",
+        "outlineVisible": false()
+    }
 
 return
     jfreechart:stream-render("ThermometerChart", $config, doc("valuedata.xml"))

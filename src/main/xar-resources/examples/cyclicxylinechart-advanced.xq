@@ -12,21 +12,21 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>CyclicXYLineChart</title>
-        <orientation>Vertical</orientation>
-        <domainAxisLabel>Hour</domainAxisLabel>
-        <rangeAxisLabel>Load</rangeAxisLabel>
-        <legend>true</legend>
-        <domainAutoRangeIncludesZero>false</domainAutoRangeIncludesZero>
-        <domainGridlinesVisible>true</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <domainCyclePeriod>24</domainCyclePeriod>
-        <seriesColors>blue</seriesColors>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "CyclicXYLineChart",
+        "orientation": "Vertical",
+        "domainAxisLabel": "Hour",
+        "rangeAxisLabel": "Load",
+        "legend": true(),
+        "domainAutoRangeIncludesZero": false(),
+        "domainGridlinesVisible": true(),
+        "rangeGridlinesVisible": true(),
+        "domainCyclePeriod": 24,
+        "seriesColors": "blue"
+    }
 
 return
     jfreechart:stream-render("CyclicXYLineChart", $config, doc("cyclicdata.xml"))

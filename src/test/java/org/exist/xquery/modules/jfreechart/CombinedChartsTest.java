@@ -25,6 +25,7 @@ import org.junit.Test;
 
 import java.awt.Color;
 import java.util.List;
+import java.util.Map;
 import java.util.TimeZone;
 
 import static org.junit.Assert.assertEquals;
@@ -47,10 +48,8 @@ public class CombinedChartsTest {
 
     @Test
     public void combinedDomain() throws Exception {
-        final JFreeChart chart = createChart("CombinedDomainChart", """
-                <title>t</title><legend>true</legend>
-                <chart type="XYLineChart" weight="3"><rangeAxisLabel>first</rangeAxisLabel></chart>
-                <chart type="ScatterPlot"/>""", TWO_XY);
+        final JFreeChart chart = createChart("CombinedDomainChart",
+                Map.of("title", "t", "legend", true, "charts", List.of(Map.of("type", "XYLineChart", "weight", 3, "rangeAxisLabel", "first"), Map.of("type", "ScatterPlot"))), TWO_XY);
         final CombinedDomainXYPlot plot = (CombinedDomainXYPlot) chart.getPlot();
         final XYPlot first = plot.getSubplots().get(0);
 
@@ -65,34 +64,39 @@ public class CombinedChartsTest {
         assertEquals(2, plot.getLegendItems().getItemCount());
         render(chart);
 
-        final JFreeChart categories = createChart("CombinedDomainChart", "<chart type='BarChart'/><chart type='LineChart'/>", TWO_CATEGORY);
+        final JFreeChart categories = createChart("CombinedDomainChart",
+                Map.of("charts", List.of(Map.of("type", "BarChart"), Map.of("type", "LineChart"))), TWO_CATEGORY);
         assertEquals(2, ((CombinedDomainCategoryPlot) categories.getPlot()).getSubplots().size());
         render(categories);
     }
 
     @Test
     public void combinedRange() throws Exception {
-        final JFreeChart chart = createChart("CombinedRangeChart", "<chart type='XYLineChart'/><chart type='ScatterPlot' weight='2'/>", TWO_XY);
+        final JFreeChart chart = createChart("CombinedRangeChart",
+                Map.of("charts", List.of(Map.of("type", "XYLineChart"), Map.of("type", "ScatterPlot", "weight", 2))), TWO_XY);
         final CombinedRangeXYPlot plot = (CombinedRangeXYPlot) chart.getPlot();
         assertTrue(plot.getRangeAxis().getRange().contains(10));
         assertTrue(plot.getRangeAxis().getRange().contains(400));
         render(chart);
 
-        final JFreeChart categories = createChart("CombinedRangeChart", "<chart type='BarChart'/><chart type='LineChart'/>", TWO_CATEGORY);
+        final JFreeChart categories = createChart("CombinedRangeChart",
+                Map.of("charts", List.of(Map.of("type", "BarChart"), Map.of("type", "LineChart"))), TWO_CATEGORY);
         assertTrue(((CombinedRangeCategoryPlot) categories.getPlot()).getRangeAxis().getRange().contains(300));
         render(categories);
     }
 
     @Test
     public void overlayWithOwnAxes() throws Exception {
-        final XYPlot xy = createChart("OverlayChart", "<chart type='XYLineChart'/><chart type='ScatterPlot'/>", TWO_XY).getXYPlot();
+        final XYPlot xy = createChart("OverlayChart",
+                Map.of("charts", List.of(Map.of("type", "XYLineChart"), Map.of("type", "ScatterPlot"))), TWO_XY).getXYPlot();
         assertEquals(2, xy.getDatasetCount());
         assertNotSame(xy.getRangeAxisForDataset(0), xy.getRangeAxisForDataset(1));
         assertTrue(xy.getRangeAxis(0).getUpperBound() < 30);
         assertTrue(xy.getRangeAxis(1).getUpperBound() >= 400);
         assertTrue(xy.getDomainAxis().getRange().contains(6));
 
-        final CategoryPlot category = createChart("OverlayChart", "<chart type='BarChart'/><chart type='LineChart'/>", TWO_CATEGORY).getCategoryPlot();
+        final CategoryPlot category = createChart("OverlayChart",
+                Map.of("charts", List.of(Map.of("type", "BarChart"), Map.of("type", "LineChart"))), TWO_CATEGORY).getCategoryPlot();
         assertTrue(category.getRenderer(1) instanceof LineAndShapeRenderer);
         assertTrue(category.getRangeAxis(0).getUpperBound() < 30);
         assertTrue(category.getRangeAxis(1).getUpperBound() >= 300);
@@ -100,42 +104,49 @@ public class CombinedChartsTest {
 
     @Test
     public void overlayWithSharedAxis() throws Exception {
-        final JFreeChart chart = createChart("OverlayChart", "<chart type='XYLineChart'/><chart type='ScatterPlot' sharedRangeAxis='true'/>", TWO_XY);
+        final JFreeChart chart = createChart("OverlayChart",
+                Map.of("charts", List.of(Map.of("type", "XYLineChart"), Map.of("type", "ScatterPlot", "sharedRangeAxis", true))), TWO_XY);
         final XYPlot xy = chart.getXYPlot();
         assertEquals(1, xy.getRangeAxisCount());
         assertSame(xy.getRangeAxisForDataset(0), xy.getRangeAxisForDataset(1));
         assertTrue(xy.getRangeAxis().getRange().contains(400));
         render(chart);
 
-        final JFreeChart categories = createChart("OverlayChart", "<chart type='BarChart'/><chart type='LevelChart' sharedRangeAxis='true'/>", TWO_CATEGORY);
+        final JFreeChart categories = createChart("OverlayChart",
+                Map.of("charts", List.of(Map.of("type", "BarChart"), Map.of("type", "LevelChart", "sharedRangeAxis", true))), TWO_CATEGORY);
         assertTrue(categories.getCategoryPlot().getRangeAxis().getRange().contains(300));
         render(categories);
     }
 
     @Test
     public void invalidCombinations() {
-        final String two = "<chart type='XYLineChart'/><chart type='XYLineChart'/>";
-        assertInvalid("The configuration of a OverlayChart needs a <chart> for each of the datasets.", "OverlayChart", "", TWO_XY);
+        final Map<String, ?> two = Map.of("charts", List.of(Map.of("type", "XYLineChart"), Map.of("type", "XYLineChart")));
+        assertInvalid("The configuration of a OverlayChart needs \"charts\", with a map for each of the datasets.", "OverlayChart", Map.of(), TWO_XY);
         assertInvalid("There are less datasets in <CombinedDataset> than the 2 that are needed.", "OverlayChart", two, combine(XY.formatted("a", 1, 1, 2, 2)));
-        assertInvalid("There are more datasets in <CombinedDataset> than the 1 that are needed.", "OverlayChart", "<chart type='XYLineChart'/>", TWO_XY);
-        assertInvalid("Expected <PieDataset> in the chart data, but found <XYDataset>.", "OverlayChart", "<chart type='PieChart'/>", TWO_XY);
-        assertInvalid("A OverlayChart cannot be a part of another chart.", "CombinedDomainChart", "<chart type='OverlayChart'/>", TWO_XY);
+        assertInvalid("There are more datasets in <CombinedDataset> than the 1 that are needed.", "OverlayChart",
+                Map.of("charts", List.of(Map.of("type", "XYLineChart"))), TWO_XY);
+        assertInvalid("Expected <PieDataset> in the chart data, but found <XYDataset>.", "OverlayChart",
+                Map.of("charts", List.of(Map.of("type", "PieChart"))), TWO_XY);
+        assertInvalid("A OverlayChart cannot be a part of another chart.", "CombinedDomainChart",
+                Map.of("charts", List.of(Map.of("type", "OverlayChart"))), TWO_XY);
         assertInvalid("These chart types cannot be combined: XYLineChart, BarChart.", "CombinedDomainChart",
-                "<chart type='XYLineChart'/><chart type='BarChart'/>", combine(XY.formatted("a", 1, 1, 2, 2), CATEGORY.formatted("b", 1)));
+                Map.of("charts", List.of(Map.of("type", "XYLineChart"),
+                        Map.of("type", "BarChart"))), combine(XY.formatted("a", 1, 1, 2, 2), CATEGORY.formatted("b", 1)));
         assertInvalid("Charts with dates cannot share an axis with charts that have numbers.", "CombinedDomainChart",
-                "<chart type='XYLineChart'/><chart type='TimeSeriesChart'/>",
+                Map.of("charts", List.of(Map.of("type", "XYLineChart"), Map.of("type", "TimeSeriesChart"))),
                 combine(XY.formatted("a", 1, 1, 2, 2), XY.formatted("b", "2026-12-01", 1, "2026-12-02", 2)));
 
-        for (final String options : List.of("<chart/>", "<chart type='XYLineChart' weight='0'/>", "<chart type='XYLineChart' weight='x'/>",
-                "<chart type='XYLineChart'><unknown>1</unknown></chart>")) {
-            assertThrows(options, XPathException.class, () -> createChart("OverlayChart", options, TWO_XY));
+        for (final Map<String, ?> options : List.of(Map.of("charts", List.of(Map.of())),
+                Map.of("charts", List.of(Map.of("type", "XYLineChart", "weight", 0))), Map.of("charts", List.of(Map.of("type", "XYLineChart", "weight", "x"))),
+                Map.of("charts", List.of(Map.of("type", "XYLineChart", "unknown", 1))))) {
+            assertThrows(options.toString(), XPathException.class, () -> createChart("OverlayChart", options, TWO_XY));
         }
     }
 
     @Test
     public void pieComparison() throws Exception {
         final String item = "<Item><Key>%s</Key><Value>%s</Value></Item>";
-        final PiePlot<?> plot = (PiePlot<?>) createChart("PieComparisonChart", "", combine(
+        final PiePlot<?> plot = (PiePlot<?>) createChart("PieComparisonChart", Map.of(), combine(
                 "<PieDataset>" + item.formatted("up", 15) + item.formatted("down", 5) + item.formatted("same", 7) + item.formatted("added", 1) + "</PieDataset>",
                 "<PieDataset>" + item.formatted("up", 10) + item.formatted("down", 10) + item.formatted("same", 7) + item.formatted("removed", 1) + "</PieDataset>"))
                 .getPlot();
@@ -161,18 +172,18 @@ public class CombinedChartsTest {
         assertEquals(List.of("x", "y"), dataset.createGroupMap().getGroups());
         assertEquals("x", dataset.createGroupMap().getGroup("c"));
 
-        final CategoryPlot plot = createChart("GroupedStackedBarChart", "", data).getCategoryPlot();
+        final CategoryPlot plot = createChart("GroupedStackedBarChart", Map.of(), data).getCategoryPlot();
         assertTrue(plot.getDomainAxis() instanceof SubCategoryAxis);
         // the highest stack is 30, all values together are 55
         assertTrue(plot.getRangeAxis().getRange().contains(30));
         assertTrue(plot.getRangeAxis().getUpperBound() < 55);
-        assertInvalid("Attribute 'group' is missing on <Series>.", "GroupedStackedBarChart", "", "<CategoryDataset><Series name='s'/></CategoryDataset>");
+        assertInvalid("Attribute 'group' is missing on <Series>.", "GroupedStackedBarChart", Map.of(), "<CategoryDataset><Series name='s'/></CategoryDataset>");
     }
 
     @Test
     public void vectors() throws Exception {
         final String data = "<VectorDataset><Series name='s'><Item><X>1</X><Y>2</Y><DeltaX>3</DeltaX><DeltaY>-4</DeltaY></Item></Series></VectorDataset>";
-        final XYPlot plot = createChart("VectorPlot", "", data).getXYPlot();
+        final XYPlot plot = createChart("VectorPlot", Map.of(), data).getXYPlot();
         assertEquals(3, ((VectorXYDataset) plot.getDataset()).getVectorXValue(0, 0), 0);
         assertEquals(-4, ((VectorXYDataset) plot.getDataset()).getVectorYValue(0, 0), 0);
         assertTrue(plot.getDomainAxis().getRange().contains(4));
@@ -192,19 +203,19 @@ public class CombinedChartsTest {
         assertEquals(5.0, dataset.getMedianValue(0, 1));
 
         final String item = "<Item><X>2026-12-02</X><Value>5</Value></Item>";
-        assertInvalid("Value '2026-12-02' of <X> is used more than once.", "XYBoxAndWhiskerChart", "",
+        assertInvalid("Value '2026-12-02' of <X> is used more than once.", "XYBoxAndWhiskerChart", Map.of(),
                 "<BoxAndWhiskerXYDataset><Series name='s'>" + item + item + "</Series></BoxAndWhiskerXYDataset>");
-        assertInvalid("Only one <Series> is supported in <BoxAndWhiskerXYDataset>.", "XYBoxAndWhiskerChart", "",
+        assertInvalid("Only one <Series> is supported in <BoxAndWhiskerXYDataset>.", "XYBoxAndWhiskerChart", Map.of(),
                 "<BoxAndWhiskerXYDataset><Series name='s'/><Series name='t'/></BoxAndWhiskerXYDataset>");
     }
 
     @Test
     public void widthOfBars() throws Exception {
         for (final String chartType : List.of("ClusteredXYBarChart", "StackedXYBarChart")) {
-            final IntervalXYDataset dataset = (IntervalXYDataset) createChart(chartType, "", XY.formatted("s", 10, 1, 20, 2)).getXYPlot().getDataset();
+            final IntervalXYDataset dataset = (IntervalXYDataset) createChart(chartType, Map.of(), XY.formatted("s", 10, 1, 20, 2)).getXYPlot().getDataset();
             assertEquals(chartType, 8, dataset.getEndXValue(0, 0) - dataset.getStartXValue(0, 0), 1e-9);
         }
-        final XYPlot plot = createChart("TimeSeriesBarChart", "", XY.formatted("s", "2026-12-01", 1, "2026-12-02", 2)).getXYPlot();
+        final XYPlot plot = createChart("TimeSeriesBarChart", Map.of(), XY.formatted("s", "2026-12-01", 1, "2026-12-02", 2)).getXYPlot();
         final IntervalXYDataset dataset = (IntervalXYDataset) plot.getDataset();
         assertTrue(plot.getDomainAxis() instanceof DateAxis);
         assertEquals(0.8 * 24 * 60 * 60 * 1000, dataset.getEndXValue(0, 0) - dataset.getStartXValue(0, 0), 1);
@@ -212,7 +223,7 @@ public class CombinedChartsTest {
 
     @Test
     public void rangeOfIntervalBarsHasTheIntervals() throws Exception {
-        final Range range = createChart("XYIntervalBarChart", "", """
+        final Range range = createChart("XYIntervalBarChart", Map.of(), """
                 <YIntervalDataset><Series name="s">
                     <Item><X>1</X><Y>5</Y><YLow>-3</YLow><YHigh>90</YHigh></Item>
                 </Series></YIntervalDataset>""").getXYPlot().getRangeAxis().getRange();
@@ -222,12 +233,12 @@ public class CombinedChartsTest {
     @Test
     public void cyclicAxis() throws Exception {
         final String data = XY.formatted("s", 0, 1, 30, 2);
-        final JFreeChart chart = createChart("CyclicXYLineChart", "<domainCyclePeriod>24</domainCyclePeriod>", data);
+        final JFreeChart chart = createChart("CyclicXYLineChart", Map.of("domainCyclePeriod", 24), data);
         assertEquals(24, chart.getXYPlot().getDomainAxis().getRange().getLength(), 1e-9);
         render(chart);
 
-        assertInvalid("The CyclicXYLineChart needs a domainCyclePeriod in the configuration.", "CyclicXYLineChart", "", data);
-        assertThrows(XPathException.class, () -> createChart("CyclicXYLineChart", "<domainCyclePeriod>0</domainCyclePeriod>", data));
+        assertInvalid("The CyclicXYLineChart needs a domainCyclePeriod in the configuration.", "CyclicXYLineChart", Map.of(), data);
+        assertThrows(XPathException.class, () -> createChart("CyclicXYLineChart", Map.of("domainCyclePeriod", 0), data));
     }
 
     @Test
@@ -260,19 +271,19 @@ public class CombinedChartsTest {
 
     private static void renderOrFail(final String chartType, final String data) throws Exception {
         try {
-            render(createChart(chartType, "<legend>true</legend>", data));
+            render(createChart(chartType, Map.of("legend", true), data));
         } catch (final RuntimeException ex) {
             throw new AssertionError(chartType + " with " + data, ex);
         }
     }
 
-    private static void assertInvalid(final String message, final String chartType, final String options, final String data) {
+    private static void assertInvalid(final String message, final String chartType, final Map<String, ?> options, final String data) {
         assertEquals(message, assertThrows(message, IllegalArgumentException.class, () -> createChart(chartType, options, data)).getMessage());
     }
 
-    private static JFreeChart createChart(final String chartType, final String options, final String data) throws Exception {
+    private static JFreeChart createChart(final String chartType, final Map<String, ?> options, final String data) throws Exception {
         final Configuration config = new Configuration();
-        config.parse(NodeReader.getElement(InMemoryNodes.parse("<configuration>" + options + "</configuration>")));
+        config.parse(options);
         return JFreeChartFactory.createJFreeChart(chartType, config, NodeReader.open(null, InMemoryNodes.parse(data)));
     }
 

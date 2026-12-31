@@ -13,26 +13,30 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>OverlayChart</title>
-        <legend>true</legend>
-        <chart type="BarChart">
-            <orientation>Vertical</orientation>
-            <categoryAxisLabel>Month</categoryAxisLabel>
-            <valueAxisLabel>Rainfall</valueAxisLabel>
-            <seriesColors>lightblue</seriesColors>
-            <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        </chart>
-        <chart type="LineChart">
-            <orientation>Vertical</orientation>
-            <valueAxisLabel>Temperature</valueAxisLabel>
-            <valueAxisColor>red</valueAxisColor>
-            <seriesColors>red</seriesColors>
-        </chart>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "OverlayChart",
+        "legend": true(),
+        "charts": (
+            map {
+                "type": "BarChart",
+                "orientation": "Vertical",
+                "categoryAxisLabel": "Month",
+                "valueAxisLabel": "Rainfall",
+                "seriesColors": "lightblue",
+                "rangeGridlinesVisible": true()
+            },
+            map {
+                "type": "LineChart",
+                "orientation": "Vertical",
+                "valueAxisLabel": "Temperature",
+                "valueAxisColor": "red",
+                "seriesColors": "red"
+            }
+        )
+    }
 
 return
     jfreechart:stream-render("OverlayChart", $config, doc("climatedata.xml"))

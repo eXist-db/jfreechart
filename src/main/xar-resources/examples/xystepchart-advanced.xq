@@ -11,21 +11,21 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>XYStepChart</title>
-        <domainAxisLabel>Hour</domainAxisLabel>
-        <rangeAxisLabel>Connections</rangeAxisLabel>
-        <orientation>Vertical</orientation>
-        <legend>true</legend>
-        <domainAutoRangeIncludesZero>false</domainAutoRangeIncludesZero>
-        <domainGridlinesVisible>true</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <seriesColors>blue</seriesColors>
-        <lineWidth>2</lineWidth>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "XYStepChart",
+        "domainAxisLabel": "Hour",
+        "rangeAxisLabel": "Connections",
+        "orientation": "Vertical",
+        "legend": true(),
+        "domainAutoRangeIncludesZero": false(),
+        "domainGridlinesVisible": true(),
+        "rangeGridlinesVisible": true(),
+        "seriesColors": "blue",
+        "lineWidth": 2
+    }
 
 return
     jfreechart:stream-render("XYStepChart", $config, doc("stepdata.xml"))

@@ -4,22 +4,28 @@
  */
 package org.exist.xquery.modules.jfreechart;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.exist.xquery.XPathException;
 import org.jfree.chart.axis.CategoryLabelPositions;
 import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.ui.RectangleEdge;
 import org.jfree.chart.util.TableOrder;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Stroke;
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.text.MessageFormat;
 import java.text.SimpleDateFormat;
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.StringTokenizer;
 import java.util.TimeZone;
 
 /**
@@ -33,7 +39,6 @@ public class Configuration {
 
     // Image type
     public static final String DEFAULT_IMAGE_TYPE = "svgz";
-    private static final Logger LOGGER = LogManager.getLogger(Configuration.class);
     // Default dimension of image
     private int imageHeight = 300;
     private int imageWidth = 400;
@@ -41,7 +46,7 @@ public class Configuration {
     private int dotHeight = 1;
     private int dotWidth = 1;
     // for XYBarRenderer
-    private Double barWidth = 0.9;
+    private Double barWidth;
     // for CyclicXYLineChart
     private Double domainCyclePeriod;
     // for combined charts
@@ -87,10 +92,10 @@ public class Configuration {
     private Color outlineColor = Color.gray;
     private Color pieShadowColor = new Color(151, 151, 151, 128);
 
-    private String seriesColors;
+    private List<String> seriesColors = List.of();
 
-    private String sectionColors;
-    private String sectionColorsDelimiter = ",";
+    private List<String> sectionColors = List.of();
+    private final Map<String, String> sectionColorsByName = new LinkedHashMap<>();
 
     // Range
     private Double rangeLowerBound;
@@ -135,8 +140,247 @@ public class Configuration {
     private boolean useRangeSymbolAxis = false;
     private Float lineWidth;
 
+    // Texts
+    private String subtitle;
+    private String fontFamily;
+    private Float titleFontSize;
+    private Float labelFontSize;
+    private Float tickLabelFontSize;
+    private Float legendFontSize;
+    private Float itemLabelFontSize;
+    private Color textColor;
+
+    // Chart
+    private RectangleEdge legendPosition;
+    private Integer padding;
+    private Boolean borderVisible;
+    private Color borderColor;
+    private Color gridlineColor;
+
+    // Axes; null is the default of JFreeChart
+    private Color domainAxisColor;
+    private Color rangeAxisColor;
+    private Boolean domainAxisVisible;
+    private Boolean rangeAxisVisible;
+    private Boolean domainInverted;
+    private Boolean rangeInverted;
+    private Boolean domainLogarithmic;
+    private Boolean rangeLogarithmic;
+    private Double domainTickUnit;
+    private Double rangeTickUnit;
+    private String domainNumberFormat;
+    private String rangeNumberFormat;
+    private Boolean domainVerticalTickLabels;
+    private String timeLowerBound;
+    private String timeUpperBound;
+
+    // Lines, shapes, labels and bars
+    private Boolean linesVisible;
+    private Boolean shapesVisible;
+    private Boolean itemLabelsVisible;
+    private String itemLabelFormat = "{2}";
+    private String itemLabelNumberFormat = "0.##";
+    private Double barMargin;
+    private Double categoryMargin;
+    private Double maximumBarWidth;
+    private Boolean barOutlinesVisible;
+    private Boolean stackedAsPercentages;
+
+    // Pies
+    private Double pieStartAngle;
+    private Boolean pieLabelsVisible;
+    private Double ringSectionDepth;
+    private final Map<String, Double> pieExplodedSections = new LinkedHashMap<>();
+
+    // Styles of the lines of the series
+    private final List<LineStyle> lineStyles = new ArrayList<>();
+
+    // Lines and areas for special values
+    private final List<Marker> domainMarkers = new ArrayList<>();
+    private final List<Marker> rangeMarkers = new ArrayList<>();
+
     // =========================
     // Getters
+    public String getSubtitle() {
+        return subtitle;
+    }
+
+    public String getFontFamily() {
+        return fontFamily;
+    }
+
+    public Float getTitleFontSize() {
+        return titleFontSize;
+    }
+
+    public Float getLabelFontSize() {
+        return labelFontSize;
+    }
+
+    public Float getTickLabelFontSize() {
+        return tickLabelFontSize;
+    }
+
+    public Float getLegendFontSize() {
+        return legendFontSize;
+    }
+
+    public Float getItemLabelFontSize() {
+        return itemLabelFontSize;
+    }
+
+    public Color getTextColor() {
+        return textColor;
+    }
+
+    public RectangleEdge getLegendPosition() {
+        return legendPosition;
+    }
+
+    public Integer getPadding() {
+        return padding;
+    }
+
+    public Boolean getBorderVisible() {
+        return borderVisible;
+    }
+
+    public Color getBorderColor() {
+        return borderColor;
+    }
+
+    public Color getGridlineColor() {
+        return gridlineColor;
+    }
+
+    public Color getDomainAxisColor() {
+        return domainAxisColor;
+    }
+
+    public Color getRangeAxisColor() {
+        return rangeAxisColor;
+    }
+
+    public Boolean getDomainAxisVisible() {
+        return domainAxisVisible;
+    }
+
+    public Boolean getRangeAxisVisible() {
+        return rangeAxisVisible;
+    }
+
+    public Boolean getDomainInverted() {
+        return domainInverted;
+    }
+
+    public Boolean getRangeInverted() {
+        return rangeInverted;
+    }
+
+    public Boolean getDomainLogarithmic() {
+        return domainLogarithmic;
+    }
+
+    public Boolean getRangeLogarithmic() {
+        return rangeLogarithmic;
+    }
+
+    public Double getDomainTickUnit() {
+        return domainTickUnit;
+    }
+
+    public Double getRangeTickUnit() {
+        return rangeTickUnit;
+    }
+
+    public String getDomainNumberFormat() {
+        return domainNumberFormat;
+    }
+
+    public String getRangeNumberFormat() {
+        return rangeNumberFormat;
+    }
+
+    public Boolean getDomainVerticalTickLabels() {
+        return domainVerticalTickLabels;
+    }
+
+    public String getTimeLowerBound() {
+        return timeLowerBound;
+    }
+
+    public String getTimeUpperBound() {
+        return timeUpperBound;
+    }
+
+    public Boolean getLinesVisible() {
+        return linesVisible;
+    }
+
+    public Boolean getShapesVisible() {
+        return shapesVisible;
+    }
+
+    public Boolean getItemLabelsVisible() {
+        return itemLabelsVisible;
+    }
+
+    public String getItemLabelFormat() {
+        return itemLabelFormat;
+    }
+
+    public String getItemLabelNumberFormat() {
+        return itemLabelNumberFormat;
+    }
+
+    public Double getBarMargin() {
+        return barMargin;
+    }
+
+    public Double getCategoryMargin() {
+        return categoryMargin;
+    }
+
+    public Double getMaximumBarWidth() {
+        return maximumBarWidth;
+    }
+
+    public Boolean getBarOutlinesVisible() {
+        return barOutlinesVisible;
+    }
+
+    public Boolean getStackedAsPercentages() {
+        return stackedAsPercentages;
+    }
+
+    public Double getPieStartAngle() {
+        return pieStartAngle;
+    }
+
+    public Boolean getPieLabelsVisible() {
+        return pieLabelsVisible;
+    }
+
+    public Double getRingSectionDepth() {
+        return ringSectionDepth;
+    }
+
+    public Map<String, Double> getPieExplodedSections() {
+        return pieExplodedSections;
+    }
+
+    public List<LineStyle> getLineStyles() {
+        return lineStyles;
+    }
+
+    public List<Marker> getDomainMarkers() {
+        return domainMarkers;
+    }
+
+    public List<Marker> getRangeMarkers() {
+        return rangeMarkers;
+    }
+
     public String getImageType() {
         return imageType;
     }
@@ -405,493 +649,771 @@ public class Configuration {
         return categoryLabelPositions;
     }
 
-    public String getSeriesColors() {
+    public List<String> getSeriesColors() {
         return seriesColors;
     }
 
-    public String getSectionColors() {
+    public List<String> getSectionColors() {
         return sectionColors;
     }
 
-    public String getSectionColorsDelimiter() {
-        return sectionColorsDelimiter;
+    public Map<String, String> getSectionColorsByName() {
+        return sectionColorsByName;
     }
 
     /**
-     * Read configuration from node and initialize configuration.
+     * Read all options.
      *
-     * @param configuration Chart configuration options.
-     * @throws XPathException Thrown when an element cannot be read.
+     * @param options Options by name. A value is a text, number, boolean, map (of a chart, or with colors) or a
+     *                collection of these. An empty collection or text is the same as an option that is not present.
+     * @throws XPathException An option is unknown, or has a wrong value.
      */
-    public void parse(final Node configuration) throws XPathException {
+    public void parse(final Map<String, ?> options) throws XPathException {
+        for (final Map.Entry<String, ?> option : options.entrySet()) {
+            final String name = option.getKey();
+            final List<?> values = option.getValue() instanceof final Collection<?> collection
+                    ? List.copyOf(collection)
+                    : List.of(option.getValue());
 
-        parse(configuration, "configuration");
+            switch (name) {
+                case "charts":
+                    for (final Object chart : values) {
+                        parseChart(chart);
+                    }
+                    break;
+
+                case "domainMarkers":
+                    addMarkers(domainMarkers, name, values);
+                    break;
+
+                case "rangeMarkers":
+                    addMarkers(rangeMarkers, name, values);
+                    break;
+
+                case "lineStyles":
+                    for (final String style : parseList(name, values, ",")) {
+                        lineStyles.add(parseLineStyle(name, style));
+                    }
+                    break;
+
+                case "pieExplodedSections":
+                    for (final Object value : values) {
+                        if (!(value instanceof final Map<?, ?> sections)) {
+                            throw new XPathException(MessageFormat.format("\"{0}\" must be a map", name));
+                        }
+                        for (final Map.Entry<?, ?> section : sections.entrySet()) {
+                            pieExplodedSections.put(String.valueOf(section.getKey()),
+                                    parseInRange(name, getSingleValue(name, section.getValue()), 0, 1));
+                        }
+                    }
+                    break;
+
+                case "seriesColors":
+                    seriesColors = parseList(name, values, ",");
+                    break;
+
+                case "sectionColors":
+                    if (values.size() == 1 && values.get(0) instanceof final Map<?, ?> colors) {
+                        for (final Map.Entry<?, ?> color : colors.entrySet()) {
+                            sectionColorsByName.put(String.valueOf(color.getKey()), getSingleValue(name, color.getValue()));
+                        }
+                    } else {
+                        final Object delimiter = options.get("sectionColorsDelimiter");
+                        sectionColors = parseList(name, values, delimiter == null ? "," : getSingleValue("sectionColorsDelimiter", delimiter));
+                    }
+                    break;
+
+                case "sectionColorsDelimiter":
+                    // see sectionColors
+                    break;
+
+                default:
+                    final String value = values.isEmpty() ? "" : getSingleValue(name, values);
+                    if (!value.isEmpty()) {
+                        parseOption(name, value);
+                    }
+            }
+        }
     }
 
     /**
      * Read the configuration of one of the charts of a combined chart.
      */
-    private void parseChart(final Element element) throws XPathException {
-        final String type = element.getAttribute("type");
-        if (type.isEmpty()) {
-            throw new XPathException("Attribute \"type\" is missing on \"chart\"");
+    private void parseChart(final Object value) throws XPathException {
+        if (!(value instanceof final Map<?, ?> chart)) {
+            throw new XPathException("Each of the \"charts\" must be a map");
         }
 
+        String type = "";
         int weight = 1;
-        if (!element.getAttribute("weight").isEmpty()) {
-            final Integer value = parseInteger(element.getAttribute("weight"));
-            if (value == null || value < 1) {
-                throw new XPathException("Wrong value for \"weight\"");
+        boolean sharedRangeAxis = false;
+        final Map<String, Object> options = new LinkedHashMap<>();
+        for (final Map.Entry<?, ?> option : chart.entrySet()) {
+            final String name = String.valueOf(option.getKey());
+            if (option.getValue() instanceof final Collection<?> values && values.isEmpty()) {
+                continue;
             }
-            weight = value;
+            switch (name) {
+                case "type":
+                    type = getSingleValue(name, option.getValue());
+                    break;
+                case "weight":
+                    final int number = parseInteger(name, getSingleValue(name, option.getValue()));
+                    if (number < 1) {
+                        throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", name));
+                    }
+                    weight = number;
+                    break;
+                case "sharedRangeAxis":
+                    sharedRangeAxis = parseBoolean(name, getSingleValue(name, option.getValue()));
+                    break;
+                default:
+                    options.put(name, option.getValue());
+            }
+        }
+        if (type.isEmpty()) {
+            throw new XPathException("The \"type\" is missing for one of the \"charts\"");
         }
 
         final Configuration configuration = new Configuration();
-        configuration.parse(element, "chart");
-        charts.add(new Chart(type, weight, "true".equals(element.getAttribute("sharedRangeAxis")), configuration));
+        configuration.parse(options);
+        charts.add(new Chart(type, weight, sharedRangeAxis, configuration));
     }
 
-    private void parse(final Node configuration, final String elementName) throws XPathException {
-
-        if (configuration.getNodeType() == Node.ELEMENT_NODE && elementName.equals(configuration.getLocalName())) {
-
-            //Get the First Child
-            Node child = configuration.getFirstChild();
-            while (child != null) {
-
-                //Parse each of the child nodes
-                if (child.getNodeType() == Node.ELEMENT_NODE && "chart".equals(child.getLocalName())) {
-                    parseChart((Element) child);
-
-                } else if (child.getNodeType() == Node.ELEMENT_NODE && child.hasChildNodes()) {
-
-                    final String localName = child.getLocalName();
-                    final String value = getValue(child);
-
-                    // Verify that value is found
-                    if (value == null) {
-                        throw new XPathException(MessageFormat.format("Value for \"{0}\" cannot be parsed", localName));
-                    }
-
-                    switch (localName) {
-                        case "title":
-                            title = value;
-                            break;
-                        case "categoryAxisLabel":
-                            categoryAxisLabel = value;
-                            break;
-                        case "categoryAxisColor":
-                            categoryAxisColor = Colour.getColor(value);
-                            break;
-                        case "valueAxisLabel":
-                            valueAxisLabel = value;
-                            break;
-                        case "valueAxisColor":
-                            valueAxisColor = Colour.getColor(value);
-                            break;
-                        case "timeAxisLabel":
-                            timeAxisLabel = value;
-                            break;
-                        case "timeAxisColor":
-                            timeAxisColor = Colour.getColor(value);
-                            break;
-                        case "domainCyclePeriod":
-                            domainCyclePeriod = parseDouble(value);
-                            verifyValue(localName, domainCyclePeriod);
-                            if (!(domainCyclePeriod > 0)) {
-                                throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
-                            }
-                            break;
-                        case "histogramBins":
-                            final Integer bins = parseInteger(value);
-                            verifyValue(localName, bins);
-                            if (bins < 1) {
-                                throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
-                            }
-                            histogramBins = bins;
-                            break;
-                        case "timeZone":
-                            try {
-                                timeZone = TimeZone.getTimeZone(ZoneId.of(value));
-                            } catch (final DateTimeException ex) {
-                                throw new XPathException(MessageFormat.format("Wrong value for \"{0}\": {1}", localName, ex.getMessage()));
-                            }
-                            break;
-                        case "dateFormat":
-                            try {
-                                new SimpleDateFormat(value);
-                            } catch (final IllegalArgumentException ex) {
-                                throw new XPathException(MessageFormat.format("Wrong value for \"{0}\": {1}", localName, ex.getMessage()));
-                            }
-                            dateFormat = value;
-                            break;
-                        case "domainAxisLabel":
-                            domainAxisLabel = value;
-                            break;
-                        case "rangeAxisLabel":
-                            rangeAxisLabel = value;
-                            break;
-                        case "pieSectionLabel":
-                            pieSectionLabel = value;
-                            break;
-                        case "pieSectionNumberFormat":
-                            pieSectionNumberFormat = value;
-                            break;
-                        case "pieSectionPercentFormat":
-                            pieSectionPercentFormat = value;
-                            break;
-                        case "orientation":
-                            if ("HORIZONTAL".equalsIgnoreCase(value)) {
-                                orientation = PlotOrientation.HORIZONTAL;
-
-                            } else if ("VERTICAL".equalsIgnoreCase(value)) {
-                                orientation = PlotOrientation.VERTICAL;
-
-                            } else {
-                                throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
-                            }
-                            verifyValue(localName, orientation);
-                            break;
-                        case "tableOrder":
-                            if ("COLUMN".equalsIgnoreCase(value)) {
-                                order = TableOrder.BY_COLUMN;
-
-                            } else if ("ROW".equalsIgnoreCase(value)) {
-                                order = TableOrder.BY_ROW;
-
-                            } else {
-                                throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
-                            }
-                            verifyValue(localName, order);
-                            break;
-
-                        case "legend":
-                            generateLegend = parseBoolean(value);
-                            verifyValue(localName, generateLegend);
-                            break;
-
-                        case "tooltips":
-                            generateTooltips = parseBoolean(value);
-                            verifyValue(localName, generateTooltips);
-                            break;
-
-                        case "urls":
-                            generateUrls = parseBoolean(value);
-                            verifyValue(localName, generateUrls);
-                            break;
-
-                        case "onlyShape":
-                            onlyShape = parseBoolean(value);
-                            verifyValue(localName, onlyShape);
-                            break;
-
-                        case "rangeAutoRangeIncludesZero":
-                            rangeAutoRangeIncludesZero = parseBoolean(value);
-                            verifyValue(localName, rangeAutoRangeIncludesZero);
-                            break;
-
-                        case "domainAutoRangeIncludesZero":
-                            domainAutoRangeIncludesZero = parseBoolean(value);
-                            verifyValue(localName, domainAutoRangeIncludesZero);
-                            break;
-
-                        case "rangeIntegerTickUnits":
-                            rangeIntegerTickUnits = parseBoolean(value);
-                            verifyValue(localName, rangeIntegerTickUnits);
-                            break;
-
-                        case "domainIntegerTickUnits":
-                            domainIntegerTickUnits = parseBoolean(value);
-                            verifyValue(localName, domainIntegerTickUnits);
-                            break;
-
-                        case "rangeGridlinesVisible":
-                            rangeGridlinesVisible = parseBoolean(value);
-                            verifyValue(localName, rangeGridlinesVisible);
-                            break;
-
-                        case "domainGridlinesVisible":
-                            domainGridlinesVisible = parseBoolean(value);
-                            verifyValue(localName, domainGridlinesVisible);
-                            break;
-
-                        case "rangeGridbandsVisible":
-                            rangeGridbandsVisible = parseBoolean(value);
-                            verifyValue(localName, rangeGridbandsVisible);
-                            break;
-
-                        case "domainGridbandsVisible":
-                            domainGridbandsVisible = parseBoolean(value);
-                            verifyValue(localName, domainGridbandsVisible);
-                            break;
-
-                        case "rangeZeroBaselineVisible":
-                            rangeZeroBaselineVisible = parseBoolean(value);
-                            verifyValue(localName, rangeZeroBaselineVisible);
-                            break;
-
-                        case "domainZeroBaselineVisible":
-                            domainZeroBaselineVisible = parseBoolean(value);
-                            verifyValue(localName, domainZeroBaselineVisible);
-                            break;
-
-                        case "outlineVisible":
-                            outlineVisible = parseBoolean(value);
-                            verifyValue(localName, outlineVisible);
-                            break;
-
-                        case "pieSectionOutlinesVisible":
-                            pieSectionOutlinesVisible = parseBoolean(value);
-                            verifyValue(localName, pieSectionOutlinesVisible);
-                            break;
-
-                        case "useYInterval":
-                            useYInterval = parseBoolean(value);
-                            verifyValue(localName, useYInterval);
-                            break;
-
-                        case "useDomainSymbolAxis":
-                            useDomainSymbolAxis = parseBoolean(value);
-                            verifyValue(localName, useDomainSymbolAxis);
-                            break;
-
-                        case "useDomainNumberAxis":
-                            useDomainNumberAxis = parseBoolean(value);
-                            verifyValue(localName, useDomainNumberAxis);
-                            break;
-
-                        case "useRangeSymbolAxis":
-                            useRangeSymbolAxis = parseBoolean(value);
-                            verifyValue(localName, useRangeSymbolAxis);
-                            break;
-
-                        case "width":
-                            imageWidth = parseInteger(value);
-                            verifyValue(localName, imageWidth);
-                            break;
-
-                        case "height":
-                            imageHeight = parseInteger(value);
-                            verifyValue(localName, imageHeight);
-                            break;
-
-                        case "dotWidth":
-                            dotWidth = parseInteger(value);
-                            verifyValue(localName, dotWidth);
-                            break;
-
-                        case "dotHeight":
-                            dotHeight = parseInteger(value);
-                            verifyValue(localName, dotHeight);
-                            break;
-
-                        case "barWidth":
-                            barWidth = parseDouble(value);
-                            verifyValue(localName, barWidth);
-                            break;
-
-                        case "titleColor":
-                            titleColor = Colour.getColor(value);
-                            break;
-
-                        case "chartBackgroundColor":
-                            chartBackgroundColor = Colour.getColor(value);
-                            break;
-
-                        case "plotBackgroundColor":
-                            plotBackgroundColor = Colour.getColor(value);
-                            break;
-
-                        case "outlineColor":
-                            outlineColor = Colour.getColor(value);
-                            break;
-
-                        case "pieShadowColor":
-                            pieShadowColor = Colour.getColor(value);
-                            break;
-
-                        case "seriesColors":
-                            seriesColors = value; // DW: to verify
-                            break;
-
-                        case "sectionColors":
-                            sectionColors = value; // DW: to verify
-                            break;
-
-                        case "sectionColorsDelimiter":
-                            sectionColorsDelimiter = value; // DW: to verify
-                            break;
-
-                        case "rangeLowerBound":
-                            rangeLowerBound = parseDouble(value);
-                            verifyValue(localName, rangeLowerBound);
-                            break;
-
-                        case "rangeUpperBound":
-                            rangeUpperBound = parseDouble(value);
-                            verifyValue(localName, rangeUpperBound);
-                            break;
-
-                        case "rangeLowerMargin":
-                            rangeLowerMargin = parseDouble(value);
-                            verifyValue(localName, rangeLowerMargin);
-                            break;
-
-                        case "rangeUpperMargin":
-                            rangeUpperMargin = parseDouble(value);
-                            verifyValue(localName, rangeUpperMargin);
-                            break;
-
-                        case "domainLowerBound":
-                            domainLowerBound = parseDouble(value);
-                            verifyValue(localName, domainLowerBound);
-                            break;
-
-                        case "domainUpperBound":
-                            domainUpperBound = parseDouble(value);
-                            verifyValue(localName, domainUpperBound);
-                            break;
-
-                        case "domainLowerMargin":
-                            domainLowerMargin = parseDouble(value);
-                            verifyValue(localName, domainLowerMargin);
-                            break;
-
-                        case "domainUpperMargin":
-                            domainUpperMargin = parseDouble(value);
-                            verifyValue(localName, domainUpperMargin);
-                            break;
-
-                        case "foregroundAlpha":
-                            foregroundAlpha = parseFloat(value);
-                            verifyValue(localName, foregroundAlpha);
-                            break;
-
-                        case "lineWidth":
-                            lineWidth = parseFloat(value);
-                            verifyValue(localName, lineWidth);
-                            break;
-
-                        case "categoryItemLabelGeneratorClass":
-                            categoryItemLabelGeneratorClass = value;
-                            break;
-
-                        case "categoryItemLabelGeneratorParameter":
-                            categoryItemLabelGeneratorParameter = value;
-                            break;
-                        case "categoryItemLabelGeneratorNumberFormat":
-                            categoryItemLabelGeneratorNumberFormat = value;
-                            break;
-
-                        case "categoryLabelPositions":
-                            if ("UP_45".equalsIgnoreCase(value)) {
-                                categoryLabelPositions = CategoryLabelPositions.UP_45;
-                            } else if ("UP_90".equalsIgnoreCase(value)) {
-                                categoryLabelPositions = CategoryLabelPositions.UP_90;
-                            } else if ("DOWN_45".equalsIgnoreCase(value)) {
-                                categoryLabelPositions = CategoryLabelPositions.DOWN_45;
-
-                            } else if ("DOWN_90".equalsIgnoreCase(value)) {
-                                categoryLabelPositions = CategoryLabelPositions.DOWN_90;
-
-                            } else {
-                                throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
-                            }
-                            verifyValue(localName, categoryLabelPositions);
-                            break;
-
-                        case "imageType":
-                            imageType = value;
-                            break;
-
-                        default:
-                            throw new XPathException("Unexpected key/value: " + localName + "/" + value);
-                    }
-
-                }
-
-                //next node
-                child = child.getNextSibling();
+    /**
+     * Read markers: a line for a value, or an area when there are two values.
+     */
+    private static void addMarkers(final List<Marker> markers, final String name, final List<?> values) throws XPathException {
+        for (final Object value : values) {
+            if (!(value instanceof final Map<?, ?> options)) {
+                // only a value
+                markers.add(new Marker(getSingleValue(name, value), null, null, null));
+                continue;
             }
 
+            String from = null;
+            String to = null;
+            String label = null;
+            Color color = null;
+            for (final Map.Entry<?, ?> option : options.entrySet()) {
+                final String key = String.valueOf(option.getKey());
+                final String text = getSingleValue(name, option.getValue());
+                if (text.isEmpty()) {
+                    continue;
+                }
+                switch (key) {
+                    case "value", "from" -> {
+                        if (from != null) {
+                            throw new XPathException(MessageFormat.format("\"{0}\" cannot have a \"value\" and a \"from\"", name));
+                        }
+                        from = text;
+                    }
+                    case "to" -> to = text;
+                    case "label" -> label = text;
+                    case "color" -> color = Colour.getColor(text);
+                    default -> throw new XPathException(MessageFormat.format("Unexpected key \"{0}\" in \"{1}\"", key, name));
+                }
+            }
+            if (from == null || (to == null) == options.containsKey("from")) {
+                throw new XPathException(MessageFormat.format("Each of the \"{0}\" needs a \"value\", or a \"from\" and a \"to\"", name));
+            }
+            markers.add(new Marker(from, to, label, color));
         }
     }
 
     /**
-     * Parse text and return boolean. Accepted values Yes No True False,
-     * otherwise NULL is returned.
+     * Get a list of texts, a single text can have multiple values that are separated by a delimiter.
      */
-    private Boolean parseBoolean(final String value) {
+    private static List<String> parseList(final String name, final List<?> values, final String delimiter) throws XPathException {
+        final List<String> result = new ArrayList<>();
+        if (values.size() == 1) {
+            final StringTokenizer tokenizer = new StringTokenizer(getSingleValue(name, values), delimiter);
+            while (tokenizer.hasMoreTokens()) {
+                result.add(tokenizer.nextToken().trim());
+            }
+        } else {
+            for (final Object value : values) {
+                result.add(getSingleValue(name, value).trim());
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Get the text of an option that has one value.
+     */
+    private static String getSingleValue(final String name, final Object value) throws XPathException {
+        if (value instanceof final Collection<?> values && values.isEmpty()) {
+            return "";
+        }
+        final Object single = value instanceof final Collection<?> values && values.size() == 1 ? values.iterator().next() : value;
+        if (single instanceof Collection || single instanceof Map) {
+            throw new XPathException(MessageFormat.format("\"{0}\" must have a single value", name));
+        }
+        return String.valueOf(single);
+    }
+
+    private void parseOption(final String localName, final String value) throws XPathException {
+        switch (localName) {
+            case "title":
+                title = value;
+                break;
+            case "categoryAxisLabel":
+                categoryAxisLabel = value;
+                break;
+            case "categoryAxisColor":
+                categoryAxisColor = Colour.getColor(value);
+                break;
+            case "valueAxisLabel":
+                valueAxisLabel = value;
+                break;
+            case "valueAxisColor":
+                valueAxisColor = Colour.getColor(value);
+                break;
+            case "timeAxisLabel":
+                timeAxisLabel = value;
+                break;
+            case "timeAxisColor":
+                timeAxisColor = Colour.getColor(value);
+                break;
+            case "domainCyclePeriod":
+                domainCyclePeriod = parseDouble(localName, value);
+                if (!(domainCyclePeriod > 0)) {
+                    throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
+                }
+                break;
+            case "histogramBins":
+                final int bins = parseInteger(localName, value);
+                if (bins < 1) {
+                    throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
+                }
+                histogramBins = bins;
+                break;
+            case "timeZone":
+                try {
+                    timeZone = TimeZone.getTimeZone(ZoneId.of(value));
+                } catch (final DateTimeException ex) {
+                    throw new XPathException(MessageFormat.format("Wrong value for \"{0}\": {1}", localName, ex.getMessage()));
+                }
+                break;
+            case "dateFormat":
+                try {
+                    new SimpleDateFormat(value);
+                } catch (final IllegalArgumentException ex) {
+                    throw new XPathException(MessageFormat.format("Wrong value for \"{0}\": {1}", localName, ex.getMessage()));
+                }
+                dateFormat = value;
+                break;
+            case "domainAxisLabel":
+                domainAxisLabel = value;
+                break;
+            case "rangeAxisLabel":
+                rangeAxisLabel = value;
+                break;
+            case "pieSectionLabel":
+                pieSectionLabel = value;
+                break;
+            case "pieSectionNumberFormat":
+                pieSectionNumberFormat = value;
+                break;
+            case "pieSectionPercentFormat":
+                pieSectionPercentFormat = value;
+                break;
+            case "orientation":
+                if ("HORIZONTAL".equalsIgnoreCase(value)) {
+                    orientation = PlotOrientation.HORIZONTAL;
+
+                } else if ("VERTICAL".equalsIgnoreCase(value)) {
+                    orientation = PlotOrientation.VERTICAL;
+
+                } else {
+                    throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
+                }
+                break;
+            case "tableOrder":
+                if ("COLUMN".equalsIgnoreCase(value)) {
+                    order = TableOrder.BY_COLUMN;
+
+                } else if ("ROW".equalsIgnoreCase(value)) {
+                    order = TableOrder.BY_ROW;
+
+                } else {
+                    throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
+                }
+                break;
+
+            case "legend":
+                generateLegend = parseBoolean(localName, value);
+                break;
+
+            case "tooltips":
+                generateTooltips = parseBoolean(localName, value);
+                break;
+
+            case "urls":
+                generateUrls = parseBoolean(localName, value);
+                break;
+
+            case "onlyShape":
+                onlyShape = parseBoolean(localName, value);
+                break;
+
+            case "rangeAutoRangeIncludesZero":
+                rangeAutoRangeIncludesZero = parseBoolean(localName, value);
+                break;
+
+            case "domainAutoRangeIncludesZero":
+                domainAutoRangeIncludesZero = parseBoolean(localName, value);
+                break;
+
+            case "rangeIntegerTickUnits":
+                rangeIntegerTickUnits = parseBoolean(localName, value);
+                break;
+
+            case "domainIntegerTickUnits":
+                domainIntegerTickUnits = parseBoolean(localName, value);
+                break;
+
+            case "rangeGridlinesVisible":
+                rangeGridlinesVisible = parseBoolean(localName, value);
+                break;
+
+            case "domainGridlinesVisible":
+                domainGridlinesVisible = parseBoolean(localName, value);
+                break;
+
+            case "rangeGridbandsVisible":
+                rangeGridbandsVisible = parseBoolean(localName, value);
+                break;
+
+            case "domainGridbandsVisible":
+                domainGridbandsVisible = parseBoolean(localName, value);
+                break;
+
+            case "rangeZeroBaselineVisible":
+                rangeZeroBaselineVisible = parseBoolean(localName, value);
+                break;
+
+            case "domainZeroBaselineVisible":
+                domainZeroBaselineVisible = parseBoolean(localName, value);
+                break;
+
+            case "outlineVisible":
+                outlineVisible = parseBoolean(localName, value);
+                break;
+
+            case "pieSectionOutlinesVisible":
+                pieSectionOutlinesVisible = parseBoolean(localName, value);
+                break;
+
+            case "useYInterval":
+                useYInterval = parseBoolean(localName, value);
+                break;
+
+            case "useDomainSymbolAxis":
+                useDomainSymbolAxis = parseBoolean(localName, value);
+                break;
+
+            case "useDomainNumberAxis":
+                useDomainNumberAxis = parseBoolean(localName, value);
+                break;
+
+            case "useRangeSymbolAxis":
+                useRangeSymbolAxis = parseBoolean(localName, value);
+                break;
+
+            case "width":
+                imageWidth = parseInteger(localName, value);
+                break;
+
+            case "height":
+                imageHeight = parseInteger(localName, value);
+                break;
+
+            case "dotWidth":
+                dotWidth = parseInteger(localName, value);
+                break;
+
+            case "dotHeight":
+                dotHeight = parseInteger(localName, value);
+                break;
+
+            case "barWidth":
+                barWidth = parseInRange(localName, value, 0.01, 1);
+                break;
+
+            case "titleColor":
+                titleColor = Colour.getColor(value);
+                break;
+
+            case "chartBackgroundColor":
+                chartBackgroundColor = Colour.getColor(value);
+                break;
+
+            case "plotBackgroundColor":
+                plotBackgroundColor = Colour.getColor(value);
+                break;
+
+            case "outlineColor":
+                outlineColor = Colour.getColor(value);
+                break;
+
+            case "pieShadowColor":
+                pieShadowColor = Colour.getColor(value);
+                break;
+
+            case "rangeLowerBound":
+                rangeLowerBound = parseDouble(localName, value);
+                break;
+
+            case "rangeUpperBound":
+                rangeUpperBound = parseDouble(localName, value);
+                break;
+
+            case "rangeLowerMargin":
+                rangeLowerMargin = parseDouble(localName, value);
+                break;
+
+            case "rangeUpperMargin":
+                rangeUpperMargin = parseDouble(localName, value);
+                break;
+
+            case "domainLowerBound":
+                domainLowerBound = parseDouble(localName, value);
+                break;
+
+            case "domainUpperBound":
+                domainUpperBound = parseDouble(localName, value);
+                break;
+
+            case "domainLowerMargin":
+                domainLowerMargin = parseDouble(localName, value);
+                break;
+
+            case "domainUpperMargin":
+                domainUpperMargin = parseDouble(localName, value);
+                break;
+
+            case "foregroundAlpha":
+                foregroundAlpha = parseFloat(localName, value);
+                break;
+
+            case "lineWidth":
+                lineWidth = parseFloat(localName, value);
+                break;
+
+            case "categoryItemLabelGeneratorClass":
+                categoryItemLabelGeneratorClass = value;
+                break;
+
+            case "categoryItemLabelGeneratorParameter":
+                categoryItemLabelGeneratorParameter = value;
+                break;
+            case "categoryItemLabelGeneratorNumberFormat":
+                categoryItemLabelGeneratorNumberFormat = value;
+                break;
+
+            case "categoryLabelPositions":
+                if ("UP_45".equalsIgnoreCase(value)) {
+                    categoryLabelPositions = CategoryLabelPositions.UP_45;
+                } else if ("UP_90".equalsIgnoreCase(value)) {
+                    categoryLabelPositions = CategoryLabelPositions.UP_90;
+                } else if ("DOWN_45".equalsIgnoreCase(value)) {
+                    categoryLabelPositions = CategoryLabelPositions.DOWN_45;
+
+                } else if ("DOWN_90".equalsIgnoreCase(value)) {
+                    categoryLabelPositions = CategoryLabelPositions.DOWN_90;
+
+                } else {
+                    throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", localName));
+                }
+                break;
+
+            case "imageType":
+                imageType = value;
+                break;
+
+            case "subtitle":
+                subtitle = value;
+                break;
+
+            case "fontFamily":
+                fontFamily = value;
+                break;
+
+            case "titleFontSize":
+                titleFontSize = (float) parseInRange(localName, value, 1, 200);
+                break;
+
+            case "labelFontSize":
+                labelFontSize = (float) parseInRange(localName, value, 1, 200);
+                break;
+
+            case "tickLabelFontSize":
+                tickLabelFontSize = (float) parseInRange(localName, value, 1, 200);
+                break;
+
+            case "legendFontSize":
+                legendFontSize = (float) parseInRange(localName, value, 1, 200);
+                break;
+
+            case "itemLabelFontSize":
+                itemLabelFontSize = (float) parseInRange(localName, value, 1, 200);
+                break;
+
+            case "textColor":
+                textColor = Colour.getColor(value);
+                break;
+
+            case "legendPosition":
+                legendPosition = parsePosition(localName, value);
+                break;
+
+            case "padding":
+                padding = (int) parseInRange(localName, String.valueOf(parseInteger(localName, value)), 0, 1000);
+                break;
+
+            case "borderVisible":
+                borderVisible = parseBoolean(localName, value);
+                break;
+
+            case "borderColor":
+                borderColor = Colour.getColor(value);
+                break;
+
+            case "gridlineColor":
+                gridlineColor = Colour.getColor(value);
+                break;
+
+            case "domainAxisColor":
+                domainAxisColor = Colour.getColor(value);
+                break;
+
+            case "rangeAxisColor":
+                rangeAxisColor = Colour.getColor(value);
+                break;
+
+            case "domainAxisVisible":
+                domainAxisVisible = parseBoolean(localName, value);
+                break;
+
+            case "rangeAxisVisible":
+                rangeAxisVisible = parseBoolean(localName, value);
+                break;
+
+            case "domainInverted":
+                domainInverted = parseBoolean(localName, value);
+                break;
+
+            case "rangeInverted":
+                rangeInverted = parseBoolean(localName, value);
+                break;
+
+            case "domainLogarithmic":
+                domainLogarithmic = parseBoolean(localName, value);
+                break;
+
+            case "rangeLogarithmic":
+                rangeLogarithmic = parseBoolean(localName, value);
+                break;
+
+            case "domainTickUnit":
+                domainTickUnit = parseInRange(localName, value, Double.MIN_VALUE, Double.MAX_VALUE);
+                break;
+
+            case "rangeTickUnit":
+                rangeTickUnit = parseInRange(localName, value, Double.MIN_VALUE, Double.MAX_VALUE);
+                break;
+
+            case "domainNumberFormat":
+                domainNumberFormat = parseFormat(localName, value);
+                break;
+
+            case "rangeNumberFormat":
+                rangeNumberFormat = parseFormat(localName, value);
+                break;
+
+            case "domainVerticalTickLabels":
+                domainVerticalTickLabels = parseBoolean(localName, value);
+                break;
+
+            case "timeLowerBound":
+                timeLowerBound = value;
+                break;
+
+            case "timeUpperBound":
+                timeUpperBound = value;
+                break;
+
+            case "linesVisible":
+                linesVisible = parseBoolean(localName, value);
+                break;
+
+            case "shapesVisible":
+                shapesVisible = parseBoolean(localName, value);
+                break;
+
+            case "itemLabelsVisible":
+                itemLabelsVisible = parseBoolean(localName, value);
+                break;
+
+            case "itemLabelFormat":
+                itemLabelFormat = value;
+                break;
+
+            case "itemLabelNumberFormat":
+                itemLabelNumberFormat = parseFormat(localName, value);
+                break;
+
+            case "barMargin":
+                barMargin = parseInRange(localName, value, 0, 1);
+                break;
+
+            case "categoryMargin":
+                categoryMargin = parseInRange(localName, value, 0, 1);
+                break;
+
+            case "maximumBarWidth":
+                maximumBarWidth = parseInRange(localName, value, 0, 1);
+                break;
+
+            case "barOutlinesVisible":
+                barOutlinesVisible = parseBoolean(localName, value);
+                break;
+
+            case "stackedAsPercentages":
+                stackedAsPercentages = parseBoolean(localName, value);
+                break;
+
+            case "pieStartAngle":
+                pieStartAngle = parseDouble(localName, value);
+                break;
+
+            case "pieLabelsVisible":
+                pieLabelsVisible = parseBoolean(localName, value);
+                break;
+
+            case "ringSectionDepth":
+                ringSectionDepth = parseInRange(localName, value, 0, 1);
+                break;
+
+            default:
+                throw new XPathException("Unexpected key/value: " + localName + "/" + value);
+        }
+    }
+
+    /**
+     * Parse text and return boolean. Accepted values are Yes No True False.
+     */
+    private static boolean parseBoolean(final String name, final String value) throws XPathException {
         if ("true".equalsIgnoreCase(value) || "yes".equalsIgnoreCase(value)) {
             return true;
         } else if ("false".equalsIgnoreCase(value) || "no".equalsIgnoreCase(value)) {
             return false;
         }
-        return null;
+        throw cannotConvert(name);
+    }
+
+    private static int parseInteger(final String name, final String value) throws XPathException {
+        try {
+            // also for numbers like 700.0 and 7.0E2
+            return new BigDecimal(value).intValueExact();
+        } catch (final ArithmeticException | NumberFormatException ex) {
+            throw cannotConvert(name);
+        }
+    }
+
+    private static double parseDouble(final String name, final String value) throws XPathException {
+        try {
+            return Double.parseDouble(value);
+        } catch (final NumberFormatException ex) {
+            throw cannotConvert(name);
+        }
+    }
+
+    private static float parseFloat(final String name, final String value) throws XPathException {
+        try {
+            return Float.parseFloat(value);
+        } catch (final NumberFormatException ex) {
+            throw cannotConvert(name);
+        }
+    }
+
+    private static XPathException cannotConvert(final String name) {
+        return new XPathException(MessageFormat.format("Unable to convert value of \"{0}\"", name));
+    }
+
+    private static double parseInRange(final String name, final String value, final double minimum, final double maximum) throws XPathException {
+        final double number = parseDouble(name, value);
+        if (!(number >= minimum && number <= maximum)) {
+            throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", name));
+        }
+        return number;
     }
 
     /**
-     * Parse text and return Integer. NULL is returned when value cannot be
-     * converted.
+     * Verify the pattern of a number format.
      */
-    private Integer parseInteger(final String value) {
-
+    private static String parseFormat(final String name, final String value) throws XPathException {
         try {
-            return Integer.valueOf(value);
+            new DecimalFormat(value);
+            return value;
+        } catch (final IllegalArgumentException ex) {
+            throw new XPathException(MessageFormat.format("Wrong value for \"{0}\": {1}", name, ex.getMessage()));
+        }
+    }
 
-        } catch (final NumberFormatException ex) {
-            LOGGER.debug(ex.getMessage());
-            return null;
+    private static RectangleEdge parsePosition(final String name, final String value) throws XPathException {
+        return switch (value.toLowerCase(Locale.ROOT)) {
+            case "top" -> RectangleEdge.TOP;
+            case "bottom" -> RectangleEdge.BOTTOM;
+            case "left" -> RectangleEdge.LEFT;
+            case "right" -> RectangleEdge.RIGHT;
+            default -> throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", name));
+        };
+    }
+
+    private static LineStyle parseLineStyle(final String name, final String value) throws XPathException {
+        for (final LineStyle style : LineStyle.values()) {
+            if (style.name().equalsIgnoreCase(value)) {
+                return style;
+            }
+        }
+        throw new XPathException(MessageFormat.format("Wrong value for \"{0}\"", name));
+    }
+
+    /**
+     * Style of a line, with the lengths of the dashes and spaces for a line width of 1.
+     */
+    enum LineStyle {
+        SOLID, DASHED(6, 4), DOTTED(1, 2);
+
+        private final float[] lengths;
+
+        LineStyle(final float... lengths) {
+            this.lengths = lengths;
+        }
+
+        Stroke createStroke(final float width) {
+            if (lengths.length == 0) {
+                return new BasicStroke(width, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER);
+            }
+            final float[] dash = new float[lengths.length];
+            for (int i = 0; i < dash.length; i++) {
+                dash[i] = lengths[i] * Math.max(1, width);
+            }
+            return new BasicStroke(width, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, dash, 0);
         }
     }
 
     /**
-     * Parse text and return Double. NULL is returned when value cannot be
-     * converted.
-     */
-    private Double parseDouble(final String value) {
-
-        try {
-            return Double.valueOf(value);
-
-        } catch (final NumberFormatException ex) {
-            LOGGER.debug(ex.getMessage());
-            return null;
-        }
-    }
-
-    /**
-     * Parse text and return Float. NULL is returned when value cannot be
-     * converted.
-     */
-    private Float parseFloat(final String value) {
-
-        try {
-            return Float.valueOf(value);
-
-        } catch (final NumberFormatException ex) {
-            LOGGER.debug(ex.getMessage());
-            return null;
-        }
-    }
-
-    /**
-     * Helper method for getting the value of the (first) node.
-     */
-    private String getValue(final Node child) {
-        return child.getFirstChild().getNodeValue();
-    }
-
-    /**
-     * Verify that an value could be converted
+     * Marks a value, or the values between two values, on an axis.
      *
-     * @param localName      Name of configuration element
-     * @param convertedValue Object representing converted value
-     * @throws XPathException Conversion was not OK.
+     * @param from  A number or date
+     * @param to    A number or date, null for one value
+     * @param label Text, can be null
+     * @param color Color, null for the default
      */
-    private void verifyValue(final String localName, final Object convertedValue) throws XPathException {
-        if (convertedValue == null) {
-            throw new XPathException(MessageFormat.format("Unable to convert value of \"{0}\"", localName));
-        }
+    record Marker(String from, String to, String label, Color color) {
     }
 }

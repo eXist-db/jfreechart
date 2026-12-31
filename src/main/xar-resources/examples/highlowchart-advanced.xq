@@ -11,20 +11,20 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>HighLowChart</title>
-        <timeAxisLabel>Date</timeAxisLabel>
-        <valueAxisLabel>Price</valueAxisLabel>
-        <dateFormat>d-M</dateFormat>
-        <rangeAutoRangeIncludesZero>false</rangeAutoRangeIncludesZero>
-        <lineWidth>2</lineWidth>
-        <seriesColors>blue</seriesColors>
-        <domainGridlinesVisible>true</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "HighLowChart",
+        "timeAxisLabel": "Date",
+        "valueAxisLabel": "Price",
+        "dateFormat": "d-M",
+        "rangeAutoRangeIncludesZero": false(),
+        "lineWidth": 2,
+        "seriesColors": "blue",
+        "domainGridlinesVisible": true(),
+        "rangeGridlinesVisible": true()
+    }
 
 return
     jfreechart:stream-render("HighLowChart", $config, doc("ohlcdata.xml"))

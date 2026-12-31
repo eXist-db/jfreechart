@@ -12,18 +12,18 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>TimeSeriesBarChart</title>
-        <timeAxisLabel>Date</timeAxisLabel>
-        <valueAxisLabel>Orders</valueAxisLabel>
-        <dateFormat>d-M</dateFormat>
-        <legend>true</legend>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <seriesColors>blue</seriesColors>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "TimeSeriesBarChart",
+        "timeAxisLabel": "Date",
+        "valueAxisLabel": "Orders",
+        "dateFormat": "d-M",
+        "legend": true(),
+        "rangeGridlinesVisible": true(),
+        "seriesColors": "blue"
+    }
 
 return
     jfreechart:stream-render("TimeSeriesBarChart", $config, doc("dailydata.xml"))

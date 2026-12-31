@@ -11,17 +11,17 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>IntervalBarChart</title>
-        <orientation>Vertical</orientation>
-        <categoryAxisLabel>Month</categoryAxisLabel>
-        <valueAxisLabel>Temperature</valueAxisLabel>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <seriesColors>orange</seriesColors>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "IntervalBarChart",
+        "orientation": "Vertical",
+        "categoryAxisLabel": "Month",
+        "valueAxisLabel": "Temperature",
+        "rangeGridlinesVisible": true(),
+        "seriesColors": "orange"
+    }
 
 return
     jfreechart:stream-render("IntervalBarChart", $config, doc("intervaldata.xml"))

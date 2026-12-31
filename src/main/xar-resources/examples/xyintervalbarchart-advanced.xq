@@ -12,18 +12,18 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>XYIntervalBarChart</title>
-        <orientation>Vertical</orientation>
-        <domainAxisLabel>Day</domainAxisLabel>
-        <rangeAxisLabel>Measurement</rangeAxisLabel>
-        <domainAutoRangeIncludesZero>false</domainAutoRangeIncludesZero>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <seriesColors>blue</seriesColors>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "XYIntervalBarChart",
+        "orientation": "Vertical",
+        "domainAxisLabel": "Day",
+        "rangeAxisLabel": "Measurement",
+        "domainAutoRangeIncludesZero": false(),
+        "rangeGridlinesVisible": true(),
+        "seriesColors": "blue"
+    }
 
 return
     jfreechart:stream-render("XYIntervalBarChart", $config, doc("yintervaldata.xml"))

@@ -13,27 +13,32 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>CombinedDomainChart</title>
-        <legend>false</legend>
-        <chart type="CandlestickChart" weight="3">
-            <timeAxisLabel>Date</timeAxisLabel>
-            <valueAxisLabel>Price</valueAxisLabel>
-            <dateFormat>d-M</dateFormat>
-            <rangeAutoRangeIncludesZero>false</rangeAutoRangeIncludesZero>
-            <domainGridlinesVisible>true</domainGridlinesVisible>
-            <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        </chart>
-        <chart type="TimeSeriesBarChart">
-            <valueAxisLabel>Volume</valueAxisLabel>
-            <seriesColors>gray</seriesColors>
-            <domainGridlinesVisible>true</domainGridlinesVisible>
-            <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        </chart>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "CombinedDomainChart",
+        "legend": false(),
+        "charts": (
+            map {
+                "type": "CandlestickChart",
+                "weight": 3,
+                "timeAxisLabel": "Date",
+                "valueAxisLabel": "Price",
+                "dateFormat": "d-M",
+                "rangeAutoRangeIncludesZero": false(),
+                "domainGridlinesVisible": true(),
+                "rangeGridlinesVisible": true()
+            },
+            map {
+                "type": "TimeSeriesBarChart",
+                "valueAxisLabel": "Volume",
+                "seriesColors": "gray",
+                "domainGridlinesVisible": true(),
+                "rangeGridlinesVisible": true()
+            }
+        )
+    }
 
 return
     jfreechart:stream-render("CombinedDomainChart", $config, doc("pricevolumedata.xml"))

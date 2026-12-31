@@ -12,22 +12,22 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>Histogram</title>
-        <domainAxisLabel>Milliseconds</domainAxisLabel>
-        <rangeAxisLabel>Requests</rangeAxisLabel>
-        <orientation>Vertical</orientation>
-        <legend>true</legend>
-        <domainAutoRangeIncludesZero>false</domainAutoRangeIncludesZero>
-        <histogramBins>20</histogramBins>
-        <foregroundAlpha>0.6</foregroundAlpha>
-        <seriesColors>blue,red</seriesColors>
-        <domainGridlinesVisible>true</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "Histogram",
+        "domainAxisLabel": "Milliseconds",
+        "rangeAxisLabel": "Requests",
+        "orientation": "Vertical",
+        "legend": true(),
+        "domainAutoRangeIncludesZero": false(),
+        "histogramBins": 20,
+        "foregroundAlpha": 0.6,
+        "seriesColors": ("blue", "red"),
+        "domainGridlinesVisible": true(),
+        "rangeGridlinesVisible": true()
+    }
 
 return
     jfreechart:stream-render("Histogram", $config, doc("histogramdata.xml"))

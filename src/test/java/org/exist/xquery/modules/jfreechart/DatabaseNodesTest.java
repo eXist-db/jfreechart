@@ -13,6 +13,7 @@ import org.exist.xquery.CompiledXQuery;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.XQuery;
 import org.exist.xquery.XQueryContext;
+import org.exist.xquery.functions.map.AbstractMapType;
 import org.exist.xquery.value.BinaryValue;
 import org.exist.xquery.value.NodeValue;
 import org.exist.xquery.value.Sequence;
@@ -33,6 +34,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.TimeZone;
 import java.util.stream.Stream;
@@ -54,6 +56,10 @@ public class DatabaseNodesTest {
             <Series name="b"><Item><X>3</X><Y>30</Y></Item></Series>""";
 
     private static final String OTHER = "<XYDataset><Series name='other'/></XYDataset>";
+
+    private static final String PIE_CHART = """
+            import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
+            jfreechart:render("PieChart", %s, doc("/db/piedata.xml"))""";
 
     @ClassRule
     public static final ExistEmbeddedServer SERVER = new ExistEmbeddedServer(true, true);
@@ -156,22 +162,39 @@ public class DatabaseNodesTest {
     }
 
     @Test
-    public void configurationNodes() throws Exception {
-        query("""
-                xmldb:store("/db", "config.xml", <configuration><!-- c --><width>640</width><height>200</height></configuration>)""",
-                (broker, result) -> null);
-
+    public void configurationMaps() throws Exception {
         for (final String config : List.of(
-                "doc('/db/config.xml')",
-                "doc('/db/config.xml')/configuration",
-                "document { doc('/db/config.xml')/configuration }",
-                "document { <configuration><width>640</width><height>200</height></configuration> }",
-                "<configuration>{doc('/db/config.xml')//width, <height>200</height>}</configuration>")) {
-            final byte[] image = query("""
-                    import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
-                    jfreechart:render("PieChart", %s, doc("/db/piedata.xml"))""".formatted(config), DatabaseNodesTest::readBinary);
-            assertSvgz(config, 640, 200, image);
+                "map { 'width': 640, 'height': 200 }",
+                "map { 'width': '640', 'height': 200.0, 'title': (), 'legend': true() }",
+                "map { 'width': xs:double(640), 'height': <h>200</h>, 'seriesColors': ('red', 'blue') }",
+                "parse-json('{\"width\": 640, \"height\": 200, \"legend\": false, \"title\": null, \"seriesColors\": [\"red\", \"blue\"]}')",
+                // the old XML structure
+                "map:merge(<configuration><width>640</width><height>200</height></configuration>/* ! map:entry(local-name(.), string(.)))")) {
+            assertSvgz(config, 640, 200, query(PIE_CHART.formatted(config), DatabaseNodesTest::readBinary));
         }
+    }
+
+    @Test
+    public void valuesOfConfigurationMap() throws Exception {
+        assertEquals(Map.of("text", List.of("a"), "number", List.of("1.5"), "boolean", List.of("true"), "empty", List.of(),
+                        "sequence", List.of("a", "2"), "array", List.of("a", "b", "c"), "map", List.of(Map.of("k", List.of("v")))),
+                query("""
+                        map { "text": "a", "number": 1.5, "boolean": true(), "empty": (), "sequence": ("a", 2),
+                              "array": ["a", ("b", "c")], "map": map { "k": "v" } }""",
+                        (broker, result) -> MapReader.read((AbstractMapType) result.itemAt(0))));
+    }
+
+    @Test
+    public void invalidConfigurations() {
+        // the type of the parameter
+        for (final String config : List.of("<configuration><width>640</width></configuration>", "'width'", "()", "(map {}, map {})")) {
+            final XPathException ex = assertThrows(config, XPathException.class,
+                    () -> query(PIE_CHART.formatted(config), DatabaseNodesTest::readBinary));
+            assertTrue(ex.getMessage(), ex.getMessage().contains("XPTY0004"));
+        }
+        final XPathException ex = assertThrows(XPathException.class,
+                () -> query(PIE_CHART.formatted("map { 'widht': 640 }"), DatabaseNodesTest::readBinary));
+        assertTrue(ex.getMessage(), ex.getMessage().contains("widht"));
     }
 
     @Test
@@ -181,7 +204,7 @@ public class DatabaseNodesTest {
 
         final XPathException imageType = assertThrows(XPathException.class, () -> query("""
                 import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
-                jfreechart:render("PieChart", <configuration><imageType>gif</imageType></configuration>, doc("/db/piedata.xml"))""",
+                jfreechart:render("PieChart", map { "imageType": "gif" }, doc("/db/piedata.xml"))""",
                 DatabaseNodesTest::readBinary));
         assertTrue(imageType.getMessage(), imageType.getMessage().contains("Unknown image type 'gif'."));
     }
@@ -213,8 +236,8 @@ public class DatabaseNodesTest {
             final String asPng = example.replace("request:get-parameter(\"imageType\", \"svgz\")", "\"png\"");
             assertNotEquals(file, example, asPng);
             final BufferedImage image = ImageIO.read(new ByteArrayInputStream(query(asPng, DatabaseNodesTest::readBinary)));
-            assertTrue(file, example.contains("<width>" + image.getWidth() + "</width>"));
-            assertTrue(file, example.contains("<height>" + image.getHeight() + "</height>"));
+            assertTrue(file, example.contains("\"width\": " + image.getWidth()));
+            assertTrue(file, example.contains("\"height\": " + image.getHeight()));
             assertSvgz(file, image.getWidth(), image.getHeight(), query(example, DatabaseNodesTest::readBinary));
         }
     }
@@ -244,7 +267,7 @@ public class DatabaseNodesTest {
     private static byte[] render(final String chartType, final String data) throws Exception {
         return query("""
                 import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
-                jfreechart:render("%s", <configuration><imageType>png</imageType></configuration>, %s)""".formatted(chartType, data),
+                jfreechart:render("%s", map { "imageType": "png" }, %s)""".formatted(chartType, data),
                 DatabaseNodesTest::readBinary);
     }
 

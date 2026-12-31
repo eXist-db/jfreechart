@@ -11,18 +11,18 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>VectorPlot</title>
-        <orientation>Vertical</orientation>
-        <domainAxisLabel>X</domainAxisLabel>
-        <rangeAxisLabel>Y</rangeAxisLabel>
-        <seriesColors>blue</seriesColors>
-        <domainGridlinesVisible>true</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "VectorPlot",
+        "orientation": "Vertical",
+        "domainAxisLabel": "X",
+        "rangeAxisLabel": "Y",
+        "seriesColors": "blue",
+        "domainGridlinesVisible": true(),
+        "rangeGridlinesVisible": true()
+    }
 
 return
     jfreechart:stream-render("VectorPlot", $config, doc("vectordata.xml"))

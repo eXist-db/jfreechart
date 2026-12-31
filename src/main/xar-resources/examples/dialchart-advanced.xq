@@ -11,14 +11,14 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>DialChart</title>
-        <valueAxisLabel>km/h</valueAxisLabel>
-        <rangeUpperBound>120</rangeUpperBound>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "DialChart",
+        "valueAxisLabel": "km/h",
+        "rangeUpperBound": 120
+    }
 
 return
     jfreechart:stream-render("DialChart", $config, doc("valuedata.xml"))

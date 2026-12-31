@@ -108,7 +108,7 @@ for file in "$examples"/*.xq; do
     fi
 
     # the page reserves space for images of this size
-    if [[ "$name" == *-advanced.xq ]] && ! { grep -q '<width>700</width>' "$file" && grep -q '<height>500</height>' "$file"; }; then
+    if [[ "$name" == *-advanced.xq ]] && ! { grep -q '"width": 700' "$file" && grep -q '"height": 500' "$file"; }; then
         fail "$name is not 700 x 500"
     fi
 

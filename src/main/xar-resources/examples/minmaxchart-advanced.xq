@@ -11,19 +11,19 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>MinMaxChart</title>
-        <orientation>Vertical</orientation>
-        <categoryAxisLabel>Quarter</categoryAxisLabel>
-        <valueAxisLabel>Sales</valueAxisLabel>
-        <legend>true</legend>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <seriesColors>orange,blue,green</seriesColors>
-        <rangeAutoRangeIncludesZero>false</rangeAutoRangeIncludesZero>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "MinMaxChart",
+        "orientation": "Vertical",
+        "categoryAxisLabel": "Quarter",
+        "valueAxisLabel": "Sales",
+        "legend": true(),
+        "rangeGridlinesVisible": true(),
+        "seriesColors": ("orange", "blue", "green"),
+        "rangeAutoRangeIncludesZero": false()
+    }
 
 return
     jfreechart:stream-render("MinMaxChart", $config, doc("salesdata.xml"))

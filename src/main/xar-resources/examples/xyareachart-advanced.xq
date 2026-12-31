@@ -11,28 +11,28 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <orientation>Vertical</orientation>
-        <height>500</height>
-        <width>700</width>
-        <title>XYAreaChart</title>
-        <!--rangeLowerBound>0</rangeLowerBound>
-        <rangeUpperBound>10</rangeUpperBound-->
-        <!--domainLowerBound>0</domainLowerBound>
-        <domainUpperBound>10</domainUpperBound-->
-        <rangeAxisLabel>Y</rangeAxisLabel>
-        <domainAxisLabel>X</domainAxisLabel>
-        <legend>true</legend>
-        <rangeIntegerTickUnits>true</rangeIntegerTickUnits>
-        <domainIntegerTickUnits>true</domainIntegerTickUnits>
-        <domainGridlinesVisible>false</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <domainZeroBaselineVisible>false</domainZeroBaselineVisible>
-        <rangeZeroBaselineVisible>true</rangeZeroBaselineVisible>
-        <domainAutoRangeIncludesZero>false</domainAutoRangeIncludesZero>
-        <rangeAutoRangeIncludesZero>true</rangeAutoRangeIncludesZero>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "orientation": "Vertical",
+        "height": 500,
+        "width": 700,
+        "title": "XYAreaChart",
+        (: "rangeLowerBound": 0, :)
+        (: "rangeUpperBound": 10, :)
+        (: "domainLowerBound": 0, :)
+        (: "domainUpperBound": 10, :)
+        "rangeAxisLabel": "Y",
+        "domainAxisLabel": "X",
+        "legend": true(),
+        "rangeIntegerTickUnits": true(),
+        "domainIntegerTickUnits": true(),
+        "domainGridlinesVisible": false(),
+        "rangeGridlinesVisible": true(),
+        "domainZeroBaselineVisible": false(),
+        "rangeZeroBaselineVisible": true(),
+        "domainAutoRangeIncludesZero": false(),
+        "rangeAutoRangeIncludesZero": true()
+    }
 
 return
     jfreechart:stream-render( "XYAreaChart", $config, doc("xydata-xyareachart.xml"))

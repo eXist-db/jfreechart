@@ -13,21 +13,21 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>ColorScatterPlot</title>
-        <orientation>Vertical</orientation>
-        <domainAxisLabel>Longitude</domainAxisLabel>
-        <rangeAxisLabel>Latitude</rangeAxisLabel>
-        <valueAxisLabel>Temperature</valueAxisLabel>
-        <legend>true</legend>
-        <rangeAutoRangeIncludesZero>false</rangeAutoRangeIncludesZero>
-        <seriesColors>blue,gold,red</seriesColors>
-        <domainGridlinesVisible>true</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "ColorScatterPlot",
+        "orientation": "Vertical",
+        "domainAxisLabel": "Longitude",
+        "rangeAxisLabel": "Latitude",
+        "valueAxisLabel": "Temperature",
+        "legend": true(),
+        "rangeAutoRangeIncludesZero": false(),
+        "seriesColors": ("blue", "gold", "red"),
+        "domainGridlinesVisible": true(),
+        "rangeGridlinesVisible": true()
+    }
 
 return
     jfreechart:stream-render("ColorScatterPlot", $config, doc("colorscatterdata.xml"))

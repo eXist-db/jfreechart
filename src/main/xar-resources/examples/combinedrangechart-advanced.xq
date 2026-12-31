@@ -13,26 +13,31 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <height>500</height>
-        <width>700</width>
-        <title>CombinedRangeChart</title>
-        <legend>true</legend>
-        <chart type="BarChart" weight="2">
-            <orientation>Vertical</orientation>
-            <categoryAxisLabel>Quarter</categoryAxisLabel>
-            <valueAxisLabel>Sales</valueAxisLabel>
-            <seriesColors>orange,blue</seriesColors>
-            <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        </chart>
-        <chart type="LineChart">
-            <orientation>Vertical</orientation>
-            <categoryAxisLabel>Year</categoryAxisLabel>
-            <seriesColors>red</seriesColors>
-            <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        </chart>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "height": 500,
+        "width": 700,
+        "title": "CombinedRangeChart",
+        "legend": true(),
+        "charts": (
+            map {
+                "type": "BarChart",
+                "weight": 2,
+                "orientation": "Vertical",
+                "categoryAxisLabel": "Quarter",
+                "valueAxisLabel": "Sales",
+                "seriesColors": ("orange", "blue"),
+                "rangeGridlinesVisible": true()
+            },
+            map {
+                "type": "LineChart",
+                "orientation": "Vertical",
+                "categoryAxisLabel": "Year",
+                "seriesColors": "red",
+                "rangeGridlinesVisible": true()
+            }
+        )
+    }
 
 return
     jfreechart:stream-render("CombinedRangeChart", $config, doc("combinedrangedata.xml"))

@@ -11,35 +11,35 @@ import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
 import module namespace request = "http://exist-db.org/xquery/request";
 
 let $config :=
-    <configuration>
-        <imageType>{request:get-parameter("imageType", "svgz")}</imageType>
-        <orientation>Vertical</orientation>
-        <height>500</height>
-        <width>700</width>
-        <title>ScatterPlot</title>
-        <!--rangeLowerBound>0</rangeLowerBound-->
-        <!--rangeUpperBound>3</rangeUpperBound-->
-        <!--domainLowerBound>0</domainLowerBound-->
-        <!--domainUpperBound>4</domainUpperBound-->
-        <rangeAxisLabel>Y</rangeAxisLabel>
-        <domainAxisLabel>X</domainAxisLabel>
-        <legend>true</legend>
-        <foregroundAlpha>0.50f</foregroundAlpha>
-        <rangeLowerMargin>0.55</rangeLowerMargin>
-        <rangeUpperMargin>0.55</rangeUpperMargin>
-        <domainLowerMargin>0.3</domainLowerMargin>
-        <domainUpperMargin>0.3</domainUpperMargin>
-        <rangeIntegerTickUnits>true</rangeIntegerTickUnits>
-        <domainIntegerTickUnits>true</domainIntegerTickUnits>
-        <domainGridlinesVisible>true</domainGridlinesVisible>
-        <rangeGridlinesVisible>true</rangeGridlinesVisible>
-        <domainZeroBaselineVisible>true</domainZeroBaselineVisible>
-        <rangeZeroBaselineVisible>true</rangeZeroBaselineVisible>
-        <domainAutoRangeIncludesZero>false</domainAutoRangeIncludesZero>
-        <rangeAutoRangeIncludesZero>false</rangeAutoRangeIncludesZero>
-        <dotHeight>25</dotHeight>
-        <dotWidth>20</dotWidth>
-    </configuration>
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "orientation": "Vertical",
+        "height": 500,
+        "width": 700,
+        "title": "ScatterPlot",
+        (: "rangeLowerBound": 0, :)
+        (: "rangeUpperBound": 3, :)
+        (: "domainLowerBound": 0, :)
+        (: "domainUpperBound": 4, :)
+        "rangeAxisLabel": "Y",
+        "domainAxisLabel": "X",
+        "legend": true(),
+        "foregroundAlpha": 0.50,
+        "rangeLowerMargin": 0.55,
+        "rangeUpperMargin": 0.55,
+        "domainLowerMargin": 0.3,
+        "domainUpperMargin": 0.3,
+        "rangeIntegerTickUnits": true(),
+        "domainIntegerTickUnits": true(),
+        "domainGridlinesVisible": true(),
+        "rangeGridlinesVisible": true(),
+        "domainZeroBaselineVisible": true(),
+        "rangeZeroBaselineVisible": true(),
+        "domainAutoRangeIncludesZero": false(),
+        "rangeAutoRangeIncludesZero": false(),
+        "dotHeight": 25,
+        "dotWidth": 20
+    }
 
 return
     jfreechart:stream-render( "ScatterPlot", $config, doc("xydata.xml"))

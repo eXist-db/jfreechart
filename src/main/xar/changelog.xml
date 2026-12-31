@@ -50,11 +50,16 @@
                 domainCyclePeriod.</li>
             <li>Added charts that combine several datasets: CombinedDomainChart, CombinedRangeChart, OverlayChart and
                 PieComparisonChart.</li>
+            <li>Added configuration options for fonts, subtitle, legend position, border, axes (logarithmic, inverted, number
+                formats, tick units, time range), markers, line styles, shapes, item labels, bars, percentages and pies. The
+                README has a list of all options.</li>
+            <li>The barWidth has an effect. The lineWidth and the margins are also used for charts with categories.</li>
             <li>Chart data is read directly from the nodes, without serializing and parsing it. XIncludes in the data
                 are no longer expanded; use util:expand() for this.</li>
             <li>Fixed: the last item of each series in an XYDataset or XYZDataset was added twice.</li>
             <li>Invalid chart data, chart types and image types are now always reported as an error.</li>
-            <li>The configuration can be a document, and can contain nodes from the database.</li>
+            <li>The configuration is a map instead of an XML structure, for example map { "title": "Sales", "width": 700,
+                "legend": true() }. Existing queries must be changed; the README shows how to convert existing XML.</li>
             <li>BarChart3D, LineChart3D and StackedBarChart3D are rendered as the chart without 3D.</li>
             <li>XYBarChart has numbers instead of dates on the domain axis.</li>
             <li>Gridlines are visible on a white background.</li>
