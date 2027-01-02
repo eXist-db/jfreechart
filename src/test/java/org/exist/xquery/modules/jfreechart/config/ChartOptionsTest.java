@@ -217,7 +217,7 @@ public class ChartOptionsTest {
         // these are not available for users, so these are not in options.xml
         final Map<String, Map<String, Set<String>>> testOnly = new ConcurrentHashMap<>();
         JFreeChartFactory.TEST_CHART_TYPES.parallelStream().forEach(type ->
-                findOptions(type, type.equals("PieChart3D") ? "piedata.xml" : "salesdata.xml", testOnly));
+                findOptions(type, "PieChart3D".equals(type) ? "piedata.xml" : "salesdata.xml", testOnly));
         assertEquals(JFreeChartFactory.TEST_CHART_TYPES, testOnly.get("title").get(""));
 
         final StringBuilder expected = new StringBuilder();
@@ -229,7 +229,7 @@ public class ChartOptionsTest {
                 types.forEach((value, names) -> expected.append("        <charts").append(value.isEmpty() ? "" : " default=\"" + value + "\"")
                         .append('>').append(String.join(" ", names)).append("</charts>\n"));
                 expected.append(types.isEmpty() ? "" : "    </option>\n");
-            } else if (!line.startsWith("        <charts") && !line.equals("    </option>")) {
+            } else if (!line.startsWith("        <charts") && !"    </option>".equals(line)) {
                 expected.append(line).append('\n');
             }
         }

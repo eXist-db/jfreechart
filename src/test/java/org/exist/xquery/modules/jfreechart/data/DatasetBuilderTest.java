@@ -32,7 +32,7 @@ public class DatasetBuilderTest {
     @Test
     public void pieDatasetEqualsJFreeChartReader() throws Exception {
         for (final String file : List.of("piedata.xml", "piedata-advanced.xml", "piedata-ringchart.xml")) {
-            try (InputStream is = Files.newInputStream(InMemoryNodes.EXAMPLES.resolve(file))) {
+            try (final InputStream is = Files.newInputStream(InMemoryNodes.EXAMPLES.resolve(file))) {
                 assertEquals(file, DatasetReader.readPieDatasetFromXML(is), DatasetBuilder.readPieDataset(example(file)));
             }
         }
@@ -41,7 +41,7 @@ public class DatasetBuilderTest {
     @Test
     public void categoryDatasetEqualsJFreeChartReader() throws Exception {
         for (final String file : List.of("categorydata.xml", "categorydata-advanced.xml")) {
-            try (InputStream is = Files.newInputStream(InMemoryNodes.EXAMPLES.resolve(file))) {
+            try (final InputStream is = Files.newInputStream(InMemoryNodes.EXAMPLES.resolve(file))) {
                 assertEquals(file, DatasetReader.readCategoryDatasetFromXML(is), DatasetBuilder.readCategoryDataset(example(file)));
             }
         }

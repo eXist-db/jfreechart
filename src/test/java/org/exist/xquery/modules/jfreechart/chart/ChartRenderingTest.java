@@ -128,7 +128,7 @@ public class ChartRenderingTest {
 
     @Test
     public void svgz() throws Exception {
-        try (InputStream is = new GZIPInputStream(new ByteArrayInputStream(render("svgz")))) {
+        try (final InputStream is = new GZIPInputStream(new ByteArrayInputStream(render("svgz")))) {
             assertSvg(is.readAllBytes());
         }
     }

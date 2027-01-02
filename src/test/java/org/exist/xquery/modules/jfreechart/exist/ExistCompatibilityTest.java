@@ -40,7 +40,7 @@ public class ExistCompatibilityTest {
      */
     @Test
     public void differencesAreOnlyUsedInOneClass() throws Exception {
-        try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
+        try (final Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
             final List<Path> sources = files.filter(file -> file.toString().endsWith(".java")
                     && !file.endsWith("ExistCompatibility.java")).toList();
             assertFalse(sources.isEmpty());

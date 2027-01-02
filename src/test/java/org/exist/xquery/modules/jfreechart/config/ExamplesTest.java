@@ -48,7 +48,7 @@ public class ExamplesTest {
     @Test
     public void allExamplesAreListedOnce() throws Exception {
         final List<String> queries = readExamples().stream().map(example -> example.getAttribute("query")).toList();
-        try (Stream<Path> files = Files.list(InMemoryNodes.EXAMPLES)) {
+        try (final Stream<Path> files = Files.list(InMemoryNodes.EXAMPLES)) {
             final Set<String> expected = files.map(file -> file.getFileName().toString())
                     .filter(name -> name.endsWith("-advanced.xq")).collect(Collectors.toCollection(TreeSet::new));
             assertEquals(expected, new TreeSet<>(queries));

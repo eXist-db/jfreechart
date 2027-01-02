@@ -288,7 +288,7 @@ public class DatabaseNodesTest {
 
     /** Compressed SVG is the default image type. */
     private static void assertSvgz(final String message, final int width, final int height, final byte[] image) throws IOException {
-        try (InputStream is = new GZIPInputStream(new ByteArrayInputStream(image))) {
+        try (final InputStream is = new GZIPInputStream(new ByteArrayInputStream(image))) {
             final String svg = new String(is.readAllBytes(), StandardCharsets.UTF_8);
             assertTrue(message, svg.contains("viewBox=\"0 0 " + width + " " + height + "\""));
             // Batik writes a line break before the last character
@@ -297,7 +297,7 @@ public class DatabaseNodesTest {
     }
 
     private static List<String> listExamples(final String extension) throws IOException {
-        try (Stream<Path> files = Files.list(InMemoryNodes.EXAMPLES)) {
+        try (final Stream<Path> files = Files.list(InMemoryNodes.EXAMPLES)) {
             return files.map(file -> file.getFileName().toString()).filter(name -> name.endsWith(extension)).sorted().toList();
         }
     }
@@ -354,7 +354,7 @@ public class DatabaseNodesTest {
     static <T> T query(final String query, final ResultReader<T> resultReader) throws Exception {
         final BrokerPool pool = SERVER.getBrokerPool();
         final XQuery xquery = pool.getXQueryService();
-        try (DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()))) {
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()))) {
             final XQueryContext context = new XQueryContext(pool);
             // the functions of the module need a HTTP response
             context.setHttpContext(new XQueryContext.HttpContext(stub(RequestWrapper.class), stub(ResponseWrapper.class), null));
