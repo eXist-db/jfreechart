@@ -39,7 +39,9 @@
 
     const animate = (image, reverse) => {
         // measure the image without the previous animation
-        image.getAnimations().forEach(animation => animation.cancel());
+        for (const animation of image.getAnimations()) {
+            animation.cancel();
+        }
         return image.animate([{transform: getStart(image)}, {transform: "none"}], {
             duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : DURATION,
             direction: reverse ? "reverse" : "normal",

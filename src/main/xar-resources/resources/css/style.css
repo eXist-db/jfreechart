@@ -95,9 +95,9 @@ main {
     overflow: visible;
 }
 
+/* as large as possible: all charts are 700 x 500 */
 .enlarged img {
     display: block;
-    /* as large as possible: all charts are 700 x 500 */
     width: min(94vw, 94vh * 7 / 5);
     height: auto;
     transform-origin: 0 0;
