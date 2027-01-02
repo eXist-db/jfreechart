@@ -53,7 +53,7 @@ public class SVGrenderer implements Renderer {
         // Batik only does this when it writes the text
         root.setAttributeNS(XMLConstants.XMLNS_ATTRIBUTE_NS_URI, "xmlns:xlink", XLINK_NAMESPACE);
         SVGCSSStyler.style(root);
-        SvgIds.addPrefix(root, config.getIdPrefix());
+        SvgIds.addPrefix(root, config.getSvgIdPrefix());
         return root;
     }
 

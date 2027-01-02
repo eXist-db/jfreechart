@@ -121,7 +121,7 @@ Prompts that start this work:
   documentation, `options.xml` or the example application.
 - Edit the name, type, limits and example of an `<option>` by hand, and keep the options sorted by name. An example is
   XQuery, and is only for an option without limits or fixed values; the test verifies these with `Configuration.java`.
-- `tooltips`, `urls` and `idPrefix` have no charts, because these have no effect on images.
+- `tooltips`, `urls` and `svgIdPrefix` have no charts, because these have no effect on images.
 
 ### Files
 

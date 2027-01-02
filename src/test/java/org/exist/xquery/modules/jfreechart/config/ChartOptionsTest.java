@@ -90,7 +90,7 @@ class ChartOptionsTest {
         final List<? extends Number> parts = List.of(0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1);
 
         probes.put("imageType", new Probe(none, List.of("png"), List.of("svgz")));
-        probes.put("idPrefix", new Probe(none, List.of("sales"), List.of("content")));
+        probes.put("svgIdPrefix", new Probe(none, List.of("myImage"), List.of("content")));
         probes.put("width", new Probe(none, List.of(444), List.of(400)));
         probes.put("height", new Probe(none, List.of(333), List.of(300)));
         probes.put("title", new Probe(none, List.of("Title"), List.of()));
@@ -374,6 +374,17 @@ class ChartOptionsTest {
     void types(final String name) throws Exception {
         final Element option = readOptions().stream().filter(element -> name.equals(element.getAttribute("name"))).findFirst().orElseThrow();
         final String type = option.getAttribute("type");
+
+        if ("svgIdPrefix".equals(name)) {
+            // the only option with fixed values that also accepts other ones
+            assertEquals(Configuration.SVG_ID_PREFIX_CONTENT + " " + Configuration.SVG_ID_PREFIX_RANDOM, option.getAttribute("values"));
+            for (final String value : option.getAttribute("values").split(" ")) {
+                assertValid(name, value);
+            }
+            assertValid(name, option.getAttribute("example").replace("\"", ""));
+            assertInvalid(name, "my image");
+            return;
+        }
 
         // DatabaseNodesTest verifies the examples
         assertEquals(!"boolean".equals(type) && !option.hasAttribute("values") && !option.hasAttribute("minimum") && !option.hasAttribute("above"),

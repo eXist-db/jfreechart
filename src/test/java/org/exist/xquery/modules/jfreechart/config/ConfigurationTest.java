@@ -133,31 +133,31 @@ class ConfigurationTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"content, content", "Content, content", "RANDOM, random", "sales, sales", "Sales_2027-Q1, Sales_2027-Q1", "contents, contents"})
-    void idPrefix(final String value, final String expected) throws Exception {
+    @CsvSource({"content, content", "Content, content", "RANDOM, random", "myImage, myImage", "Sales_2027-Q1, Sales_2027-Q1", "contents, contents"})
+    void svgIdPrefix(final String value, final String expected) throws Exception {
         final Configuration config = new Configuration();
-        config.parse(Map.of("idPrefix", value));
-        assertEquals(expected, config.getIdPrefix());
+        config.parse(Map.of("svgIdPrefix", value));
+        assertEquals(expected, config.getSvgIdPrefix());
     }
 
     @Test
-    void idPrefixWithoutValue() throws Exception {
+    void svgIdPrefixWithoutValue() throws Exception {
         final Configuration config = new Configuration();
-        assertEquals("content", config.getIdPrefix());
-        config.parse(Map.of("idPrefix", ""));
-        assertEquals("content", config.getIdPrefix());
-        config.parse(Map.of("idPrefix", List.of()));
-        assertEquals("content", config.getIdPrefix());
+        assertEquals("content", config.getSvgIdPrefix());
+        config.parse(Map.of("svgIdPrefix", ""));
+        assertEquals("content", config.getSvgIdPrefix());
+        config.parse(Map.of("svgIdPrefix", List.of()));
+        assertEquals("content", config.getSvgIdPrefix());
     }
 
-    private static final List<String> INVALID_ID_PREFIXES = List.of("1a", "-a", "_a", "a b", " ", "a.b", "a:b", "a#b", "a)", "a\"", "a'", "a<b",
+    private static final List<String> INVALID_SVG_ID_PREFIXES = List.of("1a", "-a", "_a", "a b", " ", "a.b", "a:b", "a#b", "a)", "a\"", "a'", "a<b",
             "a&b", "a;b", "a\n", "é", "a".repeat(51), "a) url(http://example.com/");
 
     @ParameterizedTest
-    @FieldSource("INVALID_ID_PREFIXES")
-    void invalidIdPrefix(final String value) {
-        final XPathException ex = assertThrows(XPathException.class, () -> new Configuration().parse(Map.of("idPrefix", value)));
-        assertTrue(ex.getMessage().contains("Wrong value for \"idPrefix\""), ex.getMessage());
+    @FieldSource("INVALID_SVG_ID_PREFIXES")
+    void invalidSvgIdPrefix(final String value) {
+        final XPathException ex = assertThrows(XPathException.class, () -> new Configuration().parse(Map.of("svgIdPrefix", value)));
+        assertTrue(ex.getMessage().contains("Wrong value for \"svgIdPrefix\""), ex.getMessage());
     }
 
     private static final List<Map<String, ?>> SECTION_COLORS = List.of(

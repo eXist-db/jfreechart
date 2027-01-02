@@ -43,11 +43,11 @@ public class Configuration {
     // Image type
     public static final String DEFAULT_IMAGE_TYPE = "svgz";
 
-    // Values of the idPrefix, all others are used as the prefix
-    public static final String ID_PREFIX_CONTENT = "content";
-    public static final String ID_PREFIX_RANDOM = "random";
+    // Values of the svgIdPrefix, all others are used as the prefix
+    public static final String SVG_ID_PREFIX_CONTENT = "content";
+    public static final String SVG_ID_PREFIX_RANDOM = "random";
     // Valid as an id in XML, and usable in CSS and a URL without escaping
-    private static final Pattern ID_PREFIX = Pattern.compile("[A-Za-z][A-Za-z0-9_-]{0,49}");
+    private static final Pattern SVG_ID_PREFIX = Pattern.compile("[A-Za-z][A-Za-z0-9_-]{0,49}");
 
     // The only values for the categoryItemLabelGeneratorClass. A class must never be loaded by a name from the configuration
     public static final String STANDARD_LABEL_GENERATOR = "StandardCategoryItemLabelGenerator";
@@ -76,7 +76,7 @@ public class Configuration {
     private @Nullable String title;
     private String imageType = DEFAULT_IMAGE_TYPE;
     // for the ids in an SVG document
-    private String idPrefix = ID_PREFIX_CONTENT;
+    private String svgIdPrefix = SVG_ID_PREFIX_CONTENT;
 
     // Labels
     private @Nullable String categoryAxisLabel;
@@ -409,10 +409,10 @@ public class Configuration {
     /**
      * Get the prefix for the ids in an SVG document, or how to create it.
      *
-     * @return {@link #ID_PREFIX_CONTENT}, {@link #ID_PREFIX_RANDOM}, or the prefix itself.
+     * @return {@link #SVG_ID_PREFIX_CONTENT}, {@link #SVG_ID_PREFIX_RANDOM}, or the prefix itself.
      */
-    public String getIdPrefix() {
-        return idPrefix;
+    public String getSvgIdPrefix() {
+        return svgIdPrefix;
     }
 
     public @Nullable String getTimeAxisLabel() {
@@ -1210,8 +1210,8 @@ public class Configuration {
                 imageType = value;
                 break;
 
-            case "idPrefix":
-                idPrefix = parseIdPrefix(localName, value);
+            case "svgIdPrefix":
+                svgIdPrefix = parseSvgIdPrefix(localName, value);
                 break;
 
             case "subtitle":
@@ -1383,13 +1383,13 @@ public class Configuration {
         }
     }
 
-    private static String parseIdPrefix(final String name, final String value) throws XPathException {
-        if (ID_PREFIX_CONTENT.equalsIgnoreCase(value) || ID_PREFIX_RANDOM.equalsIgnoreCase(value)) {
+    private static String parseSvgIdPrefix(final String name, final String value) throws XPathException {
+        if (SVG_ID_PREFIX_CONTENT.equalsIgnoreCase(value) || SVG_ID_PREFIX_RANDOM.equalsIgnoreCase(value)) {
             return value.toLowerCase(Locale.ROOT);
         }
-        if (!ID_PREFIX.matcher(value).matches()) {
-            throw new XPathException(MessageFormat.format("Wrong value for \"{0}\": use \"content\", \"random\", or a text of at most 50 "
-                    + "letters (a-z), digits, hyphens and underscores that starts with a letter", name));
+        if (!SVG_ID_PREFIX.matcher(value).matches()) {
+            throw new XPathException(MessageFormat.format("Wrong value for \"{0}\": use \"{1}\", \"{2}\", or a text like \"myImage\" of at most 50 "
+                    + "letters (a-z), digits, hyphens and underscores that starts with a letter", name, SVG_ID_PREFIX_CONTENT, SVG_ID_PREFIX_RANDOM));
         }
         return value;
     }

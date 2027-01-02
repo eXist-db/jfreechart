@@ -151,20 +151,20 @@ public class ChartRenderingTest {
         // without the document type, because a parser downloads its definition
         final String svg = new String(render("svg"), StandardCharsets.UTF_8).replaceFirst("<!DOCTYPE[^>]*>", "");
         final DocumentImpl parsed = (DocumentImpl) InMemoryNodes.parse(svg);
-        final List<String> nodes = createDocument("sales");
+        final List<String> nodes = createDocument("myImage");
         assertTrue(nodes.size() > 10);
-        assertEquals(describe(parsed), nodes.stream().map(node -> node.replace("sales-", "")).toList());
+        assertEquals(describe(parsed), nodes.stream().map(node -> node.replace("myImage-", "")).toList());
 
         // all ids have the prefix, and each reference has an id
         final Set<String> ids = find("\\{null}id=([^,\\]]*)", nodes);
         assertFalse(ids.isEmpty());
-        assertTrue(ids.stream().allMatch(id -> id.startsWith("sales-")), ids.toString());
+        assertTrue(ids.stream().allMatch(id -> id.startsWith("myImage-")), ids.toString());
         final Set<String> references = find("url\\(#([^)]*)\\)|href=#([^,\\]]*)", nodes);
         assertTrue(ids.containsAll(references), references.toString());
     }
 
     @Test
-    void idPrefixes() throws Exception {
+    void svgIdPrefixes() throws Exception {
         final List<String> content = createDocument("content");
         assertTrue(content.toString().matches("(?s).*id=chart-[0-9a-f]{8}-.*"));
         assertEquals(content, createDocument("content"));
@@ -173,9 +173,9 @@ public class ChartRenderingTest {
         assertNotEquals(random, createDocument("random"));
     }
 
-    private List<String> createDocument(final String idPrefix) throws Exception {
+    private List<String> createDocument(final String svgIdPrefix) throws Exception {
         final Configuration config = new Configuration();
-        config.parse(Map.of("idPrefix", idPrefix));
+        config.parse(Map.of("svgIdPrefix", svgIdPrefix));
         return describe(NodeWriter.toDocument(new XQueryContext(), SVGrenderer.createStyledSvg(createChart(config), config)));
     }
 

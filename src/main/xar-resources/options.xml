@@ -141,7 +141,6 @@
     <option name="histogramBins" type="integer" minimum="1" maximum="10000">
         <charts default="10">Histogram</charts>
     </option>
-    <option name="idPrefix" type="text" example='"sales"'/>
     <option name="imageType" type="text" values="svgz svg png jpg">
         <charts default="svgz">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
     </option>
@@ -306,6 +305,7 @@
     <option name="subtitle" type="text" example='"First quarter"'>
         <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
     </option>
+    <option name="svgIdPrefix" type="text" values="content random" example='"myImage"'/>
     <option name="tableOrder" type="text" values="Column Row">
         <charts default="Column">MultiplePieChart</charts>
     </option>

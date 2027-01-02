@@ -38,10 +38,10 @@ final class SvgIds {
      * Add the prefix to all ids, and to the references to these.
      *
      * @param root     The svg element.
-     * @param idPrefix The value of the option.
+     * @param svgIdPrefix The value of the option.
      */
-    static void addPrefix(final Element root, final String idPrefix) {
-        final String prefix = createPrefix(root, idPrefix) + "-";
+    static void addPrefix(final Element root, final String svgIdPrefix) {
+        final String prefix = createPrefix(root, svgIdPrefix) + "-";
 
         final Set<String> ids = new HashSet<>();
         forEachAttribute(root, attribute -> {
@@ -66,14 +66,14 @@ final class SvgIds {
         });
     }
 
-    private static String createPrefix(final Element root, final String idPrefix) {
-        switch (idPrefix) {
-            case Configuration.ID_PREFIX_CONTENT:
+    private static String createPrefix(final Element root, final String svgIdPrefix) {
+        switch (svgIdPrefix) {
+            case Configuration.SVG_ID_PREFIX_CONTENT:
                 return "chart-" + calculateHash(root);
-            case Configuration.ID_PREFIX_RANDOM:
+            case Configuration.SVG_ID_PREFIX_RANDOM:
                 return "chart-" + UUID.randomUUID().toString().substring(0, 8);
             default:
-                return idPrefix;
+                return svgIdPrefix;
         }
     }
 

@@ -236,7 +236,7 @@ class DatabaseNodesTest {
             // other data or options have other ids, the same data and options the same ids
             "let $ids := ($svg, jfreechart:convert('PieChart', map {}, doc('/db/piedata.xml')))//@id return count(distinct-values($ids)) = count($ids)",
             "deep-equal($svg, jfreechart:convert('PieChart', $config, doc('/db/piedata.xml')))",
-            "every $id in jfreechart:convert('PieChart', map { 'idPrefix': 'sales' }, doc('/db/piedata.xml'))//@id satisfies starts-with($id, 'sales-')",
+            "every $id in jfreechart:convert('PieChart', map { 'svgIdPrefix': 'myImage' }, doc('/db/piedata.xml'))//@id satisfies starts-with($id, 'myImage-')",
             // stored in the database, and read again
             "deep-equal(doc(xmldb:store('/db', 'chart.svg', $svg)), $svg)",
             "let $changed := <g xmlns='http://www.w3.org/2000/svg'>{$svg//svg:text}</g> return count($changed/*) = count($svg//svg:text)"})
@@ -266,7 +266,7 @@ class DatabaseNodesTest {
             "'Nonsense', map {}, doc('/db/piedata.xml') | Unknown chart type 'Nonsense'.",
             "'PieChart3D', map {}, doc('/db/piedata.xml') | 3D' is not available",
             "'PieChart', map { 'widht': 640 }, doc('/db/piedata.xml') | widht",
-            "'PieChart', map { 'idPrefix': '2027' }, doc('/db/piedata.xml') | Wrong value for \"idPrefix\"",
+            "'PieChart', map { 'svgIdPrefix': '2027' }, doc('/db/piedata.xml') | Wrong value for \"svgIdPrefix\"",
             "'PieChart', map {}, doc('/db/xydata.xml') | Expected <PieDataset> in the chart data, but found <XYDataset>.",
             "'PieChart', map {}, () | XPTY0004"}, quoteCharacter = '`')
     void errorsOfSvgDocument(final String arguments, final String message) {
