@@ -17,7 +17,20 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # to find the run of the release workflow
+      actions: read
     steps:
+      # a release can also be made by hand, with a XAR that is not tested
+      - name: Check that the release workflow succeeded
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow release.yml --event push --branch "$GITHUB_REF_NAME" \
+            --commit "$GITHUB_SHA" --status success --json databaseId --jq length)"
+          if [[ "$runs" -eq 0 ]]; then
+            echo "::error::The release workflow did not succeed for $GITHUB_REF_NAME, so this version is not tested"
+            exit 1
+          fi
       - name: Download the XAR of the release
         env:
           GH_TOKEN: ${{ github.token }}
