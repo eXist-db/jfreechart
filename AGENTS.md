@@ -134,7 +134,7 @@ Prompts that start this work:
 ### Add an option
 
 1. Read and validate it in `Configuration.java`, and apply it in the package `style`, or in `JFreeChartFactory.java`.
-2. Describe it in `JFreeCharting.java` and in `README.md`. `ConfigurationTest` fails when one of these is missing.
+2. Describe it in `README.md`. `ConfigurationTest` fails when it is missing.
 3. Add it to `options.xml`, and a probe to `ChartOptionsTest`: a value that changes the image, and the possible defaults.
    Then [update options.xml](#update-examplesxml-and-optionsxml).
 4. Add a test, and a line to the changelog.

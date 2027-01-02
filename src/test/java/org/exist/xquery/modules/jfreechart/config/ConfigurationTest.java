@@ -6,13 +6,11 @@ package org.exist.xquery.modules.jfreechart.config;
 
 import org.exist.xquery.XPathException;
 import org.exist.xquery.modules.jfreechart.InMemoryNodes;
-import org.exist.xquery.modules.jfreechart.JFreeCharting;
 import org.exist.xquery.modules.jfreechart.chart.JFreeChartFactory;
 import org.exist.xquery.modules.jfreechart.exist.NodeReader;
 import org.exist.xquery.modules.jfreechart.render.PNGrenderer;
 import org.exist.xquery.modules.jfreechart.render.RendererFactory;
 import org.exist.xquery.modules.jfreechart.render.SVGZrenderer;
-import org.exist.xquery.value.FunctionParameterSequenceType;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.NumberAxis;
 import org.jfree.chart.plot.PiePlot;
@@ -22,14 +20,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.FieldSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.awt.Color;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -89,25 +88,20 @@ class ConfigurationTest {
         assertEquals(Color.WHITE, gridlineColor(createChart(chartType, dataFile, Map.of("plotBackgroundColor", "gray"))));
     }
 
-    @Test
-    void documentedParametersExist() {
-        final String description = ((FunctionParameterSequenceType) JFreeCharting.FUNCTION_SIGNATURES[0].getArgumentTypes()[1]).getDescription();
-        final Set<String> names = new TreeSet<>();
-        final Matcher matcher = Pattern.compile("[a-z][A-Za-z]+").matcher(
-                description.substring(description.indexOf("Supported parameters:") + 21).replaceAll("\\(.*?\\)", ""));
-        while (matcher.find()) {
-            names.add(matcher.group());
+    @ParameterizedTest
+    @MethodSource("getOptionNames")
+    void optionsOfTheExampleApplicationExist(final String name) {
+        try {
+            createChart("BarChart", "categorydata.xml", Map.of(name, 1));
+        } catch (final Exception ex) {
+            // the value may be wrong, but the name must be known
+            assertFalse(ex.getMessage().contains("Unexpected key"), ex.getMessage());
         }
-        assertTrue(names.contains("tableOrder"));
+    }
 
-        for (final String name : names) {
-            try {
-                createChart("BarChart", "categorydata.xml", Map.of(name, 1));
-            } catch (final Exception ex) {
-                // the value may be wrong, but the name must be known
-                assertFalse(ex.getMessage().contains("Unexpected key"), name);
-            }
-        }
+    private static List<String> getOptionNames() throws IOException {
+        final String options = Files.readString(Path.of("src/main/xar-resources/options.xml"));
+        return Pattern.compile("<option name=\"(\\w+)\"").matcher(options).results().map(option -> option.group(1)).toList();
     }
 
     @Test
@@ -164,7 +158,6 @@ class ConfigurationTest {
 
     @Test
     void allOptionsAreDocumented() throws Exception {
-        final String description = ((FunctionParameterSequenceType) JFreeCharting.FUNCTION_SIGNATURES[0].getArgumentTypes()[1]).getDescription();
         final String readme = Files.readString(Path.of("README.md"));
         final String code = Files.readString(Path.of("src/main/java/org/exist/xquery/modules/jfreechart/config/Configuration.java"));
         final Matcher matcher = Pattern.compile("case \"([a-zA-Z]+)\":").matcher(code);
@@ -174,7 +167,6 @@ class ConfigurationTest {
             // keys of the maps of a combined chart and a marker, and the values of legendPosition
             if (!Set.of("type", "weight", "sharedRangeAxis", "value", "from", "to", "label", "color",
                     "top", "bottom", "left", "right").contains(name)) {
-                assertTrue(Pattern.compile("\\b" + name + "\\b").matcher(description).find(), name);
                 assertTrue(readme.contains("`" + name + "`"), name);
                 count++;
             }
