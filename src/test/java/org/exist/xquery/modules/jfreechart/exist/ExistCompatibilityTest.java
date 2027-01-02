@@ -26,13 +26,13 @@ class ExistCompatibilityTest {
 
     @Test
     void typesOfTheFunctions() {
-        final SequenceType[] parameters = JFreeCharting.signatures[0].getArgumentTypes();
+        final SequenceType[] parameters = JFreeCharting.FUNCTION_SIGNATURES[0].getArgumentTypes();
         assertEquals("xs:string", Type.getTypeName(parameters[0].getPrimaryType()));
         assertEquals("map(*)", Type.getTypeName(parameters[1].getPrimaryType()));
         assertEquals("node()", Type.getTypeName(parameters[2].getPrimaryType()));
         assertEquals("configuration", ((FunctionParameterSequenceType) parameters[1]).getAttributeName());
-        assertEquals("xs:base64Binary", Type.getTypeName(JFreeCharting.signatures[0].getReturnType().getPrimaryType()));
-        assertEquals("empty-sequence()", Type.getTypeName(JFreeCharting.signatures[1].getReturnType().getPrimaryType()));
+        assertEquals("xs:base64Binary", Type.getTypeName(JFreeCharting.FUNCTION_SIGNATURES[0].getReturnType().getPrimaryType()));
+        assertEquals("empty-sequence()", Type.getTypeName(JFreeCharting.FUNCTION_SIGNATURES[1].getReturnType().getPrimaryType()));
     }
 
     /**

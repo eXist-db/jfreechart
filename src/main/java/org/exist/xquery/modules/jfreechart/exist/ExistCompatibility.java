@@ -24,7 +24,6 @@ public final class ExistCompatibility {
     public static final int NODE = getType("NODE");
     public static final int BASE64_BINARY = getType("BASE64_BINARY");
     public static final int MAP = getType("MAP_ITEM", "MAP");
-    public static final int EMPTY_SEQUENCE = getType("EMPTY_SEQUENCE", "EMPTY");
 
     private ExistCompatibility() {
     }
