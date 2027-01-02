@@ -137,7 +137,7 @@ Prompts that start this work:
 2. Describe it in `README.md`. `ConfigurationTest` fails when it is missing.
 3. Add it to `options.xml`, and a probe to `ChartOptionsTest`: a value that changes the image, and the possible defaults.
    Then [update options.xml](#update-examplesxml-and-optionsxml).
-4. Add a test, and a line to the changelog.
+4. Add a test.
 
 ### Add a chart type
 
@@ -147,11 +147,13 @@ Prompts that start this work:
    lowercase letters and hyphens in the names.
 4. [Update examples.xml and options.xml](#update-examplesxml-and-optionsxml), and check the name of the example.
 5. Run `ExamplesTest`, that compares the list with the queries.
-6. Add tests, and a line to the changelog.
+6. Add tests.
 
 ## Before you finish
 
 - Run `./gradlew build`. After a change in the example application, also run `check-app.sh`, if possible with both
   versions of eXist-db.
-- Update `README.md` and the changelog when users notice the change.
+- Update `README.md` when users notice the change.
+- Keep the changelog simple: add a short line only for an important change that users can see, not for each new option or
+  chart type.
 - Say which checks you did not run.
