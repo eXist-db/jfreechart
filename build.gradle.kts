@@ -19,7 +19,7 @@ repositories {
 }
 
 // for running the tests with eXist-db 6
-val exist6TestRuntime: Configuration by configurations.creating {
+val exist6TestRuntime = configurations.create("exist6TestRuntime") {
     extendsFrom(configurations.implementation.get())
 }
 
@@ -113,7 +113,7 @@ tasks.withType<Test>().configureEach {
     inputs.files("src/main/xar-resources/examples.xml", "src/main/xar-resources/options.xml").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
-val testExist6 by tasks.registering(Test::class) {
+val testExist6 = tasks.register<Test>("testExist6") {
     description = "Runs the tests with eXist-db 6."
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     testClassesDirs = sourceSets.test.get().output.classesDirs
