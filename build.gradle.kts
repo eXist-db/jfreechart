@@ -44,12 +44,14 @@ dependencies {
     testImplementation(libs.commons.io)
     testImplementation(libs.batik.exist7.svggen)
     testImplementation(libs.batik.exist7.dom)
-    testImplementation(libs.junit)
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 
     exist6TestRuntime(libs.exist6.core)
     exist6TestRuntime(libs.batik.exist6.svggen)
     exist6TestRuntime(libs.batik.exist6.dom)
-    exist6TestRuntime(libs.junit)
+    exist6TestRuntime(libs.junit.jupiter)
+    exist6TestRuntime(libs.junit.platform.launcher)
 }
 
 xar {
@@ -105,6 +107,7 @@ tasks.jar {
 }
 
 tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
     // the tests render the example datasets, and verify the options that the page shows
     inputs.dir("src/main/xar-resources/examples").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files("src/main/xar-resources/examples.xml", "src/main/xar-resources/options.xml").withPathSensitivity(PathSensitivity.RELATIVE)

@@ -13,42 +13,42 @@ import org.jfree.data.general.PieDataset;
 import org.jfree.data.xml.DatasetReader;
 import org.jfree.data.xy.XYDataset;
 import org.jfree.data.xy.XYZDataset;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import javax.xml.stream.XMLStreamReader;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Tests the datasets that are built from chart data.
  */
-public class DatasetBuilderTest {
+class DatasetBuilderTest {
 
-    @Test
-    public void pieDatasetEqualsJFreeChartReader() throws Exception {
-        for (final String file : List.of("piedata.xml", "piedata-advanced.xml", "piedata-ringchart.xml")) {
-            try (final InputStream is = Files.newInputStream(InMemoryNodes.EXAMPLES.resolve(file))) {
-                assertEquals(file, DatasetReader.readPieDatasetFromXML(is), DatasetBuilder.readPieDataset(example(file)));
-            }
+    @ParameterizedTest
+    @ValueSource(strings = {"piedata.xml", "piedata-advanced.xml", "piedata-ringchart.xml"})
+    void pieDatasetEqualsJFreeChartReader(final String file) throws Exception {
+        try (final InputStream is = Files.newInputStream(InMemoryNodes.EXAMPLES.resolve(file))) {
+            assertEquals(DatasetReader.readPieDatasetFromXML(is), DatasetBuilder.readPieDataset(example(file)));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"categorydata.xml", "categorydata-advanced.xml"})
+    void categoryDatasetEqualsJFreeChartReader(final String file) throws Exception {
+        try (final InputStream is = Files.newInputStream(InMemoryNodes.EXAMPLES.resolve(file))) {
+            assertEquals(DatasetReader.readCategoryDatasetFromXML(is), DatasetBuilder.readCategoryDataset(example(file)));
         }
     }
 
     @Test
-    public void categoryDatasetEqualsJFreeChartReader() throws Exception {
-        for (final String file : List.of("categorydata.xml", "categorydata-advanced.xml")) {
-            try (final InputStream is = Files.newInputStream(InMemoryNodes.EXAMPLES.resolve(file))) {
-                assertEquals(file, DatasetReader.readCategoryDatasetFromXML(is), DatasetBuilder.readCategoryDataset(example(file)));
-            }
-        }
-    }
-
-    @Test
-    public void xyDataset() throws Exception {
+    void xyDataset() throws Exception {
         final XYDataset dataset = DatasetBuilder.readXYDataset(example("xydata.xml"));
 
         assertEquals(2, dataset.getSeriesCount());
@@ -59,19 +59,19 @@ public class DatasetBuilderTest {
     }
 
     @Test
-    public void xyzDataset() throws Exception {
+    void xyzDataset() throws Exception {
         final XYZDataset dataset = DatasetBuilder.readXYZDataset(example("xyzdata.xml"));
 
         assertEquals(2, dataset.getSeriesCount());
         assertEquals("series 1", dataset.getSeriesKey(0));
         assertXY(dataset, 0, new double[][]{{1, 1.5}, {2, 1.5}, {3, 1.5}});
         assertXY(dataset, 1, new double[][]{{1, 2}, {2, 2}, {3, 2}});
-        assertEquals(0.25, dataset.getZValue(0, 1), 0);
-        assertEquals(0.5, dataset.getZValue(1, 2), 0);
+        assertEquals(0.25, dataset.getZValue(0, 1));
+        assertEquals(0.5, dataset.getZValue(1, 2));
     }
 
     @Test
-    public void seriesOfDifferentLength() throws Exception {
+    void seriesOfDifferentLength() throws Exception {
         final XYZDataset dataset = DatasetBuilder.readXYZDataset(parse("""
                 <XYZDataset>
                     <Series name="a"><Item><X>1</X><Y>2</Y><Z>3</Z></Item></Series>
@@ -85,7 +85,7 @@ public class DatasetBuilderTest {
     }
 
     @Test
-    public void textIsReadCompletely() throws Exception {
+    void textIsReadCompletely() throws Exception {
         final PieDataset<String> dataset = DatasetBuilder.readPieDataset(parse("""
                 <?xml-stylesheet href="x"?><!-- before -->
                 <PieDataset><!-- c --><?pi x?>
@@ -97,7 +97,7 @@ public class DatasetBuilderTest {
     }
 
     @Test
-    public void namespaceAndOtherAttributesAreAllowed() throws Exception {
+    void namespaceAndOtherAttributesAreAllowed() throws Exception {
         final CategoryDataset dataset = DatasetBuilder.readCategoryDataset(parse("""
                 <c:CategoryDataset xmlns:c="http://example.org"><c:Series id="1" name="s">
                     <c:Item><c:Key>k</c:Key><c:Value>1</c:Value></c:Item>
@@ -107,7 +107,7 @@ public class DatasetBuilderTest {
     }
 
     @Test
-    public void valuesThatAreNotNumbersAreMissingValues() throws Exception {
+    void valuesThatAreNotNumbersAreMissingValues() throws Exception {
         final CategoryDataset category = DatasetBuilder.readCategoryDataset(parse("""
                 <CategoryDataset><Series name="s">
                     <Item><Key>empty</Key><Value/></Item>
@@ -130,7 +130,7 @@ public class DatasetBuilderTest {
     }
 
     @Test
-    public void emptyDatasets() throws Exception {
+    void emptyDatasets() throws Exception {
         assertEquals(0, DatasetBuilder.readPieDataset(parse("<PieDataset/>")).getItemCount());
         assertEquals(0, DatasetBuilder.readCategoryDataset(parse("<CategoryDataset/>")).getRowCount());
         assertEquals(0, DatasetBuilder.readXYDataset(parse("<XYDataset/>")).getSeriesCount());
@@ -138,13 +138,13 @@ public class DatasetBuilderTest {
     }
 
     @Test
-    public void unknownElementsInPieDatasetAreIgnored() throws Exception {
+    void unknownElementsInPieDatasetAreIgnored() throws Exception {
         assertEquals(1, DatasetBuilder.readPieDataset(parse("""
                 <PieDataset><meta><Item/></meta><Item><Key>k</Key><Value>1</Value></Item></PieDataset>""")).getItemCount());
     }
 
     @Test
-    public void invalidDataIsReported() {
+    void invalidDataIsReported() {
         assertInvalid("Expected <CategoryDataset> in the chart data, but found <PieDataset>.", "BarChart",
                 "<PieDataset/>");
         assertInvalid("Expected <Series> in the chart data, but found <Item>.", "XYLineChart",
@@ -162,16 +162,15 @@ public class DatasetBuilderTest {
     }
 
     private static void assertInvalid(final String message, final String chartType, final String xml) {
-        final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> JFreeChartFactory.createJFreeChart(chartType, new Configuration(), parse(xml)));
+        final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> JFreeChartFactory.createJFreeChart(chartType, new Configuration(), parse(xml)));
         assertEquals(message, ex.getMessage());
     }
 
     private static void assertXY(final XYDataset dataset, final int series, final double[][] expected) {
         assertEquals(expected.length, dataset.getItemCount(series));
         for (int item = 0; item < expected.length; item++) {
-            assertEquals(expected[item][0], dataset.getXValue(series, item), 0);
-            assertEquals(expected[item][1], dataset.getYValue(series, item), 0);
+            assertEquals(expected[item][0], dataset.getXValue(series, item));
+            assertEquals(expected[item][1], dataset.getYValue(series, item));
         }
     }
 

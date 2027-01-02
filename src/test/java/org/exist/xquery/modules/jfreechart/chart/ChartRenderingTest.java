@@ -9,11 +9,9 @@ import org.exist.xquery.modules.jfreechart.config.Configuration;
 import org.exist.xquery.modules.jfreechart.exist.NodeReader;
 import org.exist.xquery.modules.jfreechart.render.RendererFactory;
 import org.jfree.chart.JFreeChart;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameter;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import javax.imageio.ImageIO;
 import javax.xml.stream.XMLStreamReader;
@@ -26,17 +24,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Renders the example datasets as each chart type, in each image format.
  */
-@RunWith(Parameterized.class)
+@ParameterizedClass(name = "{0}")
+@MethodSource("chartTypes")
 public class ChartRenderingTest {
 
-    @Parameters(name = "{0}")
     public static Object[][] chartTypes() {
         return new Object[][]{
                 {"AreaChart", "categorydata.xml"},
@@ -105,29 +103,31 @@ public class ChartRenderingTest {
         };
     }
 
-    @Parameter
-    public String chartType;
+    private final String chartType;
+    private final String dataFile;
 
-    @Parameter(1)
-    public String dataFile;
+    ChartRenderingTest(final String chartType, final String dataFile) {
+        this.chartType = chartType;
+        this.dataFile = dataFile;
+    }
 
     @Test
-    public void png() throws Exception {
+    void png() throws Exception {
         assertImage(render("png"));
     }
 
     @Test
-    public void jpg() throws Exception {
+    void jpg() throws Exception {
         assertImage(render("jpg"));
     }
 
     @Test
-    public void svg() throws Exception {
+    void svg() throws Exception {
         assertSvg(render("svg"));
     }
 
     @Test
-    public void svgz() throws Exception {
+    void svgz() throws Exception {
         try (final InputStream is = new GZIPInputStream(new ByteArrayInputStream(render("svgz")))) {
             assertSvg(is.readAllBytes());
         }
@@ -152,9 +152,9 @@ public class ChartRenderingTest {
         final String svg = new String(data, StandardCharsets.UTF_8);
         final Matcher root = Pattern.compile("<svg[^>]*>").matcher(svg);
         assertTrue(root.find());
-        assertTrue(root.group(), root.group().contains("viewBox=\"0 0 400 300\""));
-        assertTrue(root.group(), root.group().contains(" width=\"400\""));
-        assertTrue(root.group(), root.group().contains(" height=\"300\""));
+        assertTrue(root.group().contains("viewBox=\"0 0 400 300\""), root.group());
+        assertTrue(root.group().contains(" width=\"400\""), root.group());
+        assertTrue(root.group().contains(" height=\"300\""), root.group());
         // Batik puts a line break inside the closing tag
         assertTrue(svg.matches("(?s).*</svg\\s*>\\s*"));
     }

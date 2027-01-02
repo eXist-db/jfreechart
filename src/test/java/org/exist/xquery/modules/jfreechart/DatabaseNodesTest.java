@@ -23,9 +23,13 @@ import org.exist.xquery.value.BinaryValue;
 import org.exist.xquery.value.NodeValue;
 import org.exist.xquery.value.Sequence;
 import org.jfree.data.xy.XYDataset;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -46,16 +50,16 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.zip.GZIPInputStream;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Uses nodes from a running database as chart data.
  */
-public class DatabaseNodesTest {
+class DatabaseNodesTest {
 
     private static final String SERIES = """
             <Series name="a"><Item><X>1</X><Y>10</Y></Item><Item><X>2</X><Y>20</Y></Item></Series>,
@@ -67,11 +71,12 @@ public class DatabaseNodesTest {
             import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
             jfreechart:render("PieChart", %s, doc("/db/piedata.xml"))""";
 
-    @ClassRule
-    public static final ExistEmbeddedServer SERVER = new ExistEmbeddedServer(true, true);
+    // a rule of JUnit 4, that also works when it is started and stopped here
+    private static final ExistEmbeddedServer SERVER = new ExistEmbeddedServer(true, true);
 
-    @BeforeClass
-    public static void storeData() throws Exception {
+    @BeforeAll
+    static void startDatabase() throws Exception {
+        SERVER.startDb();
         query("""
                 let $data := <XYDataset>{%s}</XYDataset>
                 return (
@@ -85,48 +90,53 @@ public class DatabaseNodesTest {
         }
     }
 
+    @AfterAll
+    static void stopDatabase() {
+        SERVER.stopDb();
+    }
+
     @Test
-    public void storedDocument() throws Exception {
+    void storedDocument() throws Exception {
         assertDataset(true, "doc('/db/data.xml')");
     }
 
     @Test
-    public void storedElement() throws Exception {
+    void storedElement() throws Exception {
         assertDataset(true, "doc('/db/data.xml')/XYDataset");
     }
 
     @Test
-    public void storedElementBetweenSiblings() throws Exception {
+    void storedElementBetweenSiblings() throws Exception {
         assertDataset(true, "doc('/db/nested.xml')/charts/XYDataset[2]");
     }
 
     @Test
-    public void inMemoryDocument() throws Exception {
+    void inMemoryDocument() throws Exception {
         assertDataset(false, "document { comment { 'before' }, <XYDataset>{" + SERIES + "}</XYDataset> }");
     }
 
     @Test
-    public void inMemoryElement() throws Exception {
+    void inMemoryElement() throws Exception {
         assertDataset(false, "<XYDataset>{" + SERIES + "}</XYDataset>");
     }
 
     @Test
-    public void inMemoryElementBetweenSiblings() throws Exception {
+    void inMemoryElementBetweenSiblings() throws Exception {
         assertDataset(false, "<charts>{" + OTHER + ", <XYDataset>{" + SERIES + "}</XYDataset>, " + OTHER + "}</charts>/XYDataset[2]");
     }
 
     @Test
-    public void inMemoryElementWithStoredNodes() throws Exception {
+    void inMemoryElementWithStoredNodes() throws Exception {
         assertDataset(false, "<XYDataset>{doc('/db/data.xml')//Series}</XYDataset>");
     }
 
     @Test
-    public void inMemoryDocumentWithStoredNodes() throws Exception {
+    void inMemoryDocumentWithStoredNodes() throws Exception {
         assertDataset(false, "document { doc('/db/data.xml')/XYDataset }");
     }
 
     @Test
-    public void inMemoryElementAfterStoredNodes() throws Exception {
+    void inMemoryElementAfterStoredNodes() throws Exception {
         assertDataset(false, """
                 <charts>{doc('/db/nested.xml')//p, doc('/db/nested.xml')//XYDataset[1], <XYDataset>{
                     doc('/db/data.xml')//Series[1], <Series name="b"><Item><X>3</X><Y>30</Y></Item></Series>
@@ -134,7 +144,7 @@ public class DatabaseNodesTest {
     }
 
     @Test
-    public void updatedStoredDocument() throws Exception {
+    void updatedStoredDocument() throws Exception {
         query("""
                 xmldb:store("/db", "updated.xml", <XYDataset><Series name="a"><Item><X>1</X><Y>10</Y></Item></Series></XYDataset>)""",
                 (broker, result) -> null);
@@ -145,56 +155,52 @@ public class DatabaseNodesTest {
         assertDataset(true, "doc('/db/updated.xml')");
     }
 
-    @Test
-    public void nodeThatIsNotAnElement() {
-        for (final String node : List.of("text { 'x' }", "document { 'x' }", "doc('/db/data.xml')//@name")) {
-            assertThrows(node, IllegalArgumentException.class,
-                    () -> query(node, (broker, result) -> NodeReader.open(broker, (NodeValue) result.itemAt(0))));
-        }
+    @ParameterizedTest
+    @ValueSource(strings = {"text { 'x' }", "document { 'x' }", "doc('/db/data.xml')//@name"})
+    void nodeThatIsNotAnElement(final String node) {
+        assertThrows(IllegalArgumentException.class,
+                () -> query(node, (broker, result) -> NodeReader.open(broker, (NodeValue) result.itemAt(0))));
     }
 
-    @Test
-    public void renderFromXQuery() throws Exception {
-        for (final String[] chart : new String[][]{{"PieChart", "piedata.xml"}, {"BarChart", "categorydata.xml"},
-                {"XYLineChart", "xydata.xml"}, {"BubbleChart", "xyzdata.xml"}, {"TimeSeriesChart", "timeseriesdata.xml"}}) {
-            final byte[] stored = render(chart[0], "doc('/db/" + chart[1] + "')");
-            final byte[] inMemory = render(chart[0], "<data>{doc('/db/" + chart[1] + "')}</data>/*");
+    @ParameterizedTest
+    @CsvSource({"PieChart, piedata.xml", "BarChart, categorydata.xml", "XYLineChart, xydata.xml", "BubbleChart, xyzdata.xml",
+            "TimeSeriesChart, timeseriesdata.xml"})
+    void renderFromXQuery(final String chartType, final String dataFile) throws Exception {
+        final byte[] stored = render(chartType, "doc('/db/" + dataFile + "')");
+        final byte[] inMemory = render(chartType, "<data>{doc('/db/" + dataFile + "')}</data>/*");
 
-            final BufferedImage image = ImageIO.read(new ByteArrayInputStream(stored));
-            assertEquals(400, image.getWidth());
-            assertEquals(300, image.getHeight());
-            assertArrayEquals(chart[0], stored, inMemory);
-        }
+        final BufferedImage image = ImageIO.read(new ByteArrayInputStream(stored));
+        assertEquals(400, image.getWidth());
+        assertEquals(300, image.getHeight());
+        assertArrayEquals(stored, inMemory);
     }
 
-    @Test
-    public void configurationMaps() throws Exception {
-        for (final String config : List.of(
-                "map { 'width': 640, 'height': 200 }",
-                "map { 'width': '640', 'height': 200.0, 'title': (), 'legend': true() }",
-                "map { 'width': xs:double(640), 'height': <h>200</h>, 'seriesColors': ('red', 'blue') }",
-                "parse-json('{\"width\": 640, \"height\": 200, \"legend\": false, \"title\": null, \"seriesColors\": [\"red\", \"blue\"]}')",
-                // the old XML structure
-                "map:merge(<configuration><width>640</width><height>200</height></configuration>/* ! map:entry(local-name(.), string(.)))")) {
-            assertSvgz(config, 640, 200, query(PIE_CHART.formatted(config), DatabaseNodesTest::readBinary));
-        }
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "map { 'width': 640, 'height': 200 }",
+            "map { 'width': '640', 'height': 200.0, 'title': (), 'legend': true() }",
+            "map { 'width': xs:double(640), 'height': <h>200</h>, 'seriesColors': ('red', 'blue') }",
+            "parse-json('{\"width\": 640, \"height\": 200, \"legend\": false, \"title\": null, \"seriesColors\": [\"red\", \"blue\"]}')",
+            // the old XML structure
+            "map:merge(<configuration><width>640</width><height>200</height></configuration>/* ! map:entry(local-name(.), string(.)))"})
+    void configurationMaps(final String config) throws Exception {
+        assertSvgz(640, 200, query(PIE_CHART.formatted(config), DatabaseNodesTest::readBinary));
     }
 
-    @Test
-    public void chartTypesForTests() {
-        for (final String call : List.of("render('PieChart3D', map {}, doc('/db/piedata.xml'))", "stream-render('PieChart3D', map {}, doc('/db/piedata.xml'))",
-                "render('OverlayChart', map { 'charts': (map { 'type': 'BarChart3D' }, map { 'type': 'LineChart' }) }, doc('/db/climatedata.xml'))")) {
-            final XPathException ex = assertThrows(call, XPathException.class, () -> query(
-                    "import module namespace jfreechart = 'http://exist-db.org/xquery/jfreechart'; jfreechart:" + call, DatabaseNodesTest::readBinary));
-            assertTrue(ex.getMessage(), ex.getMessage().contains("3D' is not available"));
-        }
+    @ParameterizedTest
+    @ValueSource(strings = {"render('PieChart3D', map {}, doc('/db/piedata.xml'))", "stream-render('PieChart3D', map {}, doc('/db/piedata.xml'))",
+            "render('OverlayChart', map { 'charts': (map { 'type': 'BarChart3D' }, map { 'type': 'LineChart' }) }, doc('/db/climatedata.xml'))"})
+    void chartTypesForTests(final String call) {
+        final XPathException ex = assertThrows(XPathException.class, () -> query(
+                "import module namespace jfreechart = 'http://exist-db.org/xquery/jfreechart'; jfreechart:" + call, DatabaseNodesTest::readBinary));
+        assertTrue(ex.getMessage().contains("3D' is not available"), ex.getMessage());
     }
 
     /**
      * The example application shows these, so it must be possible to copy them to a query.
      */
     @Test
-    public void examplesOfOptions() throws Exception {
+    void examplesOfOptions() throws Exception {
         final Matcher option = Pattern.compile("<option name=\"(\\w+)\"[^>]* example='([^']+)'").matcher(
                 Files.readString(Path.of("src/main/xar-resources/options.xml")));
         int count = 0;
@@ -210,51 +216,52 @@ public class DatabaseNodesTest {
     }
 
     @Test
-    public void valuesOfConfigurationMap() throws Exception {
+    void valuesOfConfigurationMap() throws Exception {
         assertEquals(Map.of("text", List.of("a"), "number", List.of("1.5"), "boolean", List.of("true"), "empty", List.of(),
-                        "sequence", List.of("a", "2"), "array", List.of("a", "b", "c"), "map", List.of(Map.of("k", List.of("v")))),
-                query("""
+                        "sequence", List.of("a", "2"), "array", List.of("a", "b", "c"), "map", List.of(Map.of("k", List.of("v")))), query("""
                         map { "text": "a", "number": 1.5, "boolean": true(), "empty": (), "sequence": ("a", 2),
                               "array": ["a", ("b", "c")], "map": map { "k": "v" } }""",
                         (broker, result) -> MapReader.read((AbstractMapType) result.itemAt(0))));
     }
 
-    @Test
-    public void invalidConfigurations() {
-        // the type of the parameter
-        for (final String config : List.of("<configuration><width>640</width></configuration>", "'width'", "()", "(map {}, map {})")) {
-            final XPathException ex = assertThrows(config, XPathException.class,
-                    () -> query(PIE_CHART.formatted(config), DatabaseNodesTest::readBinary));
-            assertTrue(ex.getMessage(), ex.getMessage().contains("XPTY0004"));
-        }
-        final XPathException ex = assertThrows(XPathException.class,
-                () -> query(PIE_CHART.formatted("map { 'widht': 640 }"), DatabaseNodesTest::readBinary));
-        assertTrue(ex.getMessage(), ex.getMessage().contains("widht"));
+    /** The type of the parameter is a map. */
+    @ParameterizedTest
+    @ValueSource(strings = {"<configuration><width>640</width></configuration>", "'width'", "()", "(map {}, map {})"})
+    void configurationsThatAreNotAMap(final String config) {
+        final XPathException ex = assertThrows(XPathException.class, () -> query(PIE_CHART.formatted(config), DatabaseNodesTest::readBinary));
+        assertTrue(ex.getMessage().contains("XPTY0004"), ex.getMessage());
     }
 
     @Test
-    public void invalidTypesFromXQuery() {
+    void unknownOption() {
+        final XPathException ex = assertThrows(XPathException.class,
+                () -> query(PIE_CHART.formatted("map { 'widht': 640 }"), DatabaseNodesTest::readBinary));
+        assertTrue(ex.getMessage().contains("widht"), ex.getMessage());
+    }
+
+    @Test
+    void invalidTypesFromXQuery() {
         final XPathException chartType = assertThrows(XPathException.class, () -> render("Nonsense", "doc('/db/xydata.xml')"));
-        assertTrue(chartType.getMessage(), chartType.getMessage().contains("Unknown chart type 'Nonsense'."));
+        assertTrue(chartType.getMessage().contains("Unknown chart type 'Nonsense'."), chartType.getMessage());
 
         final XPathException imageType = assertThrows(XPathException.class, () -> query("""
                 import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
                 jfreechart:render("PieChart", map { "imageType": "gif" }, doc("/db/piedata.xml"))""",
                 DatabaseNodesTest::readBinary));
-        assertTrue(imageType.getMessage(), imageType.getMessage().contains("Unknown image type 'gif'."));
+        assertTrue(imageType.getMessage().contains("Unknown image type 'gif'."), imageType.getMessage());
     }
 
     @Test
-    public void errorInJFreeChart() throws Exception {
+    void errorInJFreeChart() throws Exception {
         // the renderer of JFreeChart throws a NullPointerException for a line that goes back
         final String data = Files.readString(InMemoryNodes.EXAMPLES.resolve("splinedata.xml")).replaceFirst("(?s)^.*?(?=<XYDataset)", "")
                 .replaceFirst("<X>[^<]*</X>", "<X>1E18</X>");
         final XPathException ex = assertThrows(XPathException.class, () -> render("XYBezierChart", data));
-        assertTrue(ex.getMessage(), ex.getMessage().contains("Unable to create the XYBezierChart with this configuration and data"));
+        assertTrue(ex.getMessage().contains("Unable to create the XYBezierChart with this configuration and data"), ex.getMessage());
     }
 
     @Test
-    public void timeSeriesFromXQueryDates() throws Exception {
+    void timeSeriesFromXQueryDates() throws Exception {
         query("""
                 <XYDataset><Series name="s">{
                     for $day in 0 to 2
@@ -263,36 +270,39 @@ public class DatabaseNodesTest {
             final XYDataset dataset = DatasetBuilder.readTimeSeriesDataset(
                     NodeReader.open(broker, (NodeValue) result.itemAt(0)), TimeZone.getTimeZone("UTC"));
             assertEquals(3, dataset.getItemCount(0));
-            assertEquals(Instant.parse("2027-01-01T00:00:00Z").toEpochMilli(), dataset.getXValue(0, 2), 0);
+            assertEquals(Instant.parse("2027-01-01T00:00:00Z").toEpochMilli(), dataset.getXValue(0, 2));
             return null;
         });
     }
 
-    @Test
-    public void examples() throws Exception {
+    @ParameterizedTest
+    @MethodSource("exampleQueries")
+    void examples(final String file) throws Exception {
+        final String example = Files.readString(InMemoryNodes.EXAMPLES.resolve(file))
+                .replace("jfreechart:stream-render(", "jfreechart:render(")
+                .replace("doc(\"", "doc(\"/db/")
+                .replace("doc('", "doc('/db/");
+        final String asPng = example.replace("request:get-parameter(\"imageType\", \"svgz\")", "\"png\"");
+        assertNotEquals(example, asPng);
+        final BufferedImage image = ImageIO.read(new ByteArrayInputStream(query(asPng, DatabaseNodesTest::readBinary)));
+        assertTrue(example.contains("\"width\": " + image.getWidth()));
+        assertTrue(example.contains("\"height\": " + image.getHeight()));
+        assertSvgz(image.getWidth(), image.getHeight(), query(example, DatabaseNodesTest::readBinary));
+    }
+
+    private static List<String> exampleQueries() throws IOException {
         final List<String> examples = listExamples(".xq");
         assertTrue(examples.size() > 20);
-        for (final String file : examples) {
-            final String example = Files.readString(InMemoryNodes.EXAMPLES.resolve(file))
-                    .replace("jfreechart:stream-render(", "jfreechart:render(")
-                    .replace("doc(\"", "doc(\"/db/")
-                    .replace("doc('", "doc('/db/");
-            final String asPng = example.replace("request:get-parameter(\"imageType\", \"svgz\")", "\"png\"");
-            assertNotEquals(file, example, asPng);
-            final BufferedImage image = ImageIO.read(new ByteArrayInputStream(query(asPng, DatabaseNodesTest::readBinary)));
-            assertTrue(file, example.contains("\"width\": " + image.getWidth()));
-            assertTrue(file, example.contains("\"height\": " + image.getHeight()));
-            assertSvgz(file, image.getWidth(), image.getHeight(), query(example, DatabaseNodesTest::readBinary));
-        }
+        return examples;
     }
 
     /** Compressed SVG is the default image type. */
-    private static void assertSvgz(final String message, final int width, final int height, final byte[] image) throws IOException {
+    private static void assertSvgz(final int width, final int height, final byte[] image) throws IOException {
         try (final InputStream is = new GZIPInputStream(new ByteArrayInputStream(image))) {
             final String svg = new String(is.readAllBytes(), StandardCharsets.UTF_8);
-            assertTrue(message, svg.contains("viewBox=\"0 0 " + width + " " + height + "\""));
+            assertTrue(svg.contains("viewBox=\"0 0 " + width + " " + height + "\""));
             // Batik writes a line break before the last character
-            assertTrue(message, svg.replaceAll("\\s", "").endsWith("</svg>"));
+            assertTrue(svg.replaceAll("\\s", "").endsWith("</svg>"));
         }
     }
 
@@ -303,9 +313,9 @@ public class DatabaseNodesTest {
     }
 
     @Test
-    public void invalidDataFromXQuery() {
+    void invalidDataFromXQuery() {
         final XPathException ex = assertThrows(XPathException.class, () -> render("PieChart", "doc('/db/xydata.xml')"));
-        assertTrue(ex.getMessage(), ex.getMessage().contains("Expected <PieDataset> in the chart data, but found <XYDataset>."));
+        assertTrue(ex.getMessage().contains("Expected <PieDataset> in the chart data, but found <XYDataset>."), ex.getMessage());
     }
 
     private static byte[] render(final String chartType, final String data) throws Exception {

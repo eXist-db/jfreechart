@@ -26,23 +26,28 @@ import org.jfree.data.Range;
 import org.jfree.data.statistics.BoxAndWhiskerXYDataset;
 import org.jfree.data.xy.IntervalXYDataset;
 import org.jfree.data.xy.VectorXYDataset;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.awt.Color;
 import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests charts with several datasets, and the charts that only differ in the way that the data is drawn.
  */
-public class CombinedChartsTest {
+class CombinedChartsTest {
 
     private static final String XY = "<XYDataset><Series name='%s'><Item><X>%s</X><Y>%s</Y></Item><Item><X>%s</X><Y>%s</Y></Item></Series></XYDataset>";
     private static final String TWO_XY = combine(XY.formatted("a", 1, 10, 2, 20), XY.formatted("b", 5, 300, 6, 400));
@@ -52,7 +57,7 @@ public class CombinedChartsTest {
     // ---- combined charts
 
     @Test
-    public void combinedDomain() throws Exception {
+    void combinedDomain() throws Exception {
         final JFreeChart chart = createChart("CombinedDomainChart",
                 Map.of("title", "t", "legend", true, "charts", List.of(Map.of("type", "XYLineChart", "weight", 3, "rangeAxisLabel", "first"), Map.of("type", "ScatterPlot"))), TWO_XY);
         final CombinedDomainXYPlot plot = (CombinedDomainXYPlot) chart.getPlot();
@@ -76,7 +81,7 @@ public class CombinedChartsTest {
     }
 
     @Test
-    public void combinedRange() throws Exception {
+    void combinedRange() throws Exception {
         final JFreeChart chart = createChart("CombinedRangeChart",
                 Map.of("charts", List.of(Map.of("type", "XYLineChart"), Map.of("type", "ScatterPlot", "weight", 2))), TWO_XY);
         final CombinedRangeXYPlot plot = (CombinedRangeXYPlot) chart.getPlot();
@@ -91,7 +96,7 @@ public class CombinedChartsTest {
     }
 
     @Test
-    public void overlayWithOwnAxes() throws Exception {
+    void overlayWithOwnAxes() throws Exception {
         final XYPlot xy = createChart("OverlayChart",
                 Map.of("charts", List.of(Map.of("type", "XYLineChart"), Map.of("type", "ScatterPlot"))), TWO_XY).getXYPlot();
         assertEquals(2, xy.getDatasetCount());
@@ -102,13 +107,13 @@ public class CombinedChartsTest {
 
         final CategoryPlot category = createChart("OverlayChart",
                 Map.of("charts", List.of(Map.of("type", "BarChart"), Map.of("type", "LineChart"))), TWO_CATEGORY).getCategoryPlot();
-        assertTrue(category.getRenderer(1) instanceof LineAndShapeRenderer);
+        assertInstanceOf(LineAndShapeRenderer.class, category.getRenderer(1));
         assertTrue(category.getRangeAxis(0).getUpperBound() < 30);
         assertTrue(category.getRangeAxis(1).getUpperBound() >= 300);
     }
 
     @Test
-    public void overlayWithSharedAxis() throws Exception {
+    void overlayWithSharedAxis() throws Exception {
         final JFreeChart chart = createChart("OverlayChart",
                 Map.of("charts", List.of(Map.of("type", "XYLineChart"), Map.of("type", "ScatterPlot", "sharedRangeAxis", true))), TWO_XY);
         final XYPlot xy = chart.getXYPlot();
@@ -124,7 +129,7 @@ public class CombinedChartsTest {
     }
 
     @Test
-    public void invalidCombinations() {
+    void invalidCombinations() {
         final Map<String, ?> two = Map.of("charts", List.of(Map.of("type", "XYLineChart"), Map.of("type", "XYLineChart")));
         assertInvalid("The configuration of a OverlayChart needs \"charts\", with a map for each of the datasets.", "OverlayChart", Map.of(), TWO_XY);
         assertInvalid("There are less datasets in <CombinedDataset> than the 2 that are needed.", "OverlayChart", two, combine(XY.formatted("a", 1, 1, 2, 2)));
@@ -144,12 +149,12 @@ public class CombinedChartsTest {
         for (final Map<String, ?> options : List.of(Map.of("charts", List.of(Map.of())),
                 Map.of("charts", List.of(Map.of("type", "XYLineChart", "weight", 0))), Map.of("charts", List.of(Map.of("type", "XYLineChart", "weight", "x"))),
                 Map.of("charts", List.of(Map.of("type", "XYLineChart", "unknown", 1))))) {
-            assertThrows(options.toString(), XPathException.class, () -> createChart("OverlayChart", options, TWO_XY));
+            assertThrows(XPathException.class, () -> createChart("OverlayChart", options, TWO_XY), options.toString());
         }
     }
 
     @Test
-    public void pieComparison() throws Exception {
+    void pieComparison() throws Exception {
         final String item = "<Item><Key>%s</Key><Value>%s</Value></Item>";
         final PiePlot<?> plot = (PiePlot<?>) createChart("PieComparisonChart", Map.of(), combine(
                 "<PieDataset>" + item.formatted("up", 15) + item.formatted("down", 5) + item.formatted("same", 7) + item.formatted("added", 1) + "</PieDataset>",
@@ -165,7 +170,7 @@ public class CombinedChartsTest {
     // ---- other charts
 
     @Test
-    public void groupsOfStackedBars() throws Exception {
+    void groupsOfStackedBars() throws Exception {
         final String data = """
                 <CategoryDataset>
                     <Series name="a" group="x"><Item><Key>k</Key><Value>10</Value></Item></Series>
@@ -178,7 +183,7 @@ public class CombinedChartsTest {
         assertEquals("x", dataset.createGroupMap().getGroup("c"));
 
         final CategoryPlot plot = createChart("GroupedStackedBarChart", Map.of(), data).getCategoryPlot();
-        assertTrue(plot.getDomainAxis() instanceof SubCategoryAxis);
+        assertInstanceOf(SubCategoryAxis.class, plot.getDomainAxis());
         // the highest stack is 30, all values together are 55
         assertTrue(plot.getRangeAxis().getRange().contains(30));
         assertTrue(plot.getRangeAxis().getUpperBound() < 55);
@@ -186,17 +191,17 @@ public class CombinedChartsTest {
     }
 
     @Test
-    public void vectors() throws Exception {
+    void vectors() throws Exception {
         final String data = "<VectorDataset><Series name='s'><Item><X>1</X><Y>2</Y><DeltaX>3</DeltaX><DeltaY>-4</DeltaY></Item></Series></VectorDataset>";
         final XYPlot plot = createChart("VectorPlot", Map.of(), data).getXYPlot();
-        assertEquals(3, ((VectorXYDataset) plot.getDataset()).getVectorXValue(0, 0), 0);
-        assertEquals(-4, ((VectorXYDataset) plot.getDataset()).getVectorYValue(0, 0), 0);
+        assertEquals(3, ((VectorXYDataset) plot.getDataset()).getVectorXValue(0, 0));
+        assertEquals(-4, ((VectorXYDataset) plot.getDataset()).getVectorYValue(0, 0));
         assertTrue(plot.getDomainAxis().getRange().contains(4));
         assertTrue(plot.getRangeAxis().getRange().contains(-2));
     }
 
     @Test
-    public void boxPlotsAreSortedByDate() throws Exception {
+    void boxPlotsAreSortedByDate() throws Exception {
         final BoxAndWhiskerXYDataset dataset = DatasetBuilder.readBoxAndWhiskerXYDataset(NodeReader.open(null, InMemoryNodes.parse("""
                 <BoxAndWhiskerXYDataset><Series name="s">
                     <Item><X>2026-12-02</X><Value>5</Value></Item>
@@ -215,28 +220,28 @@ public class CombinedChartsTest {
     }
 
     @Test
-    public void widthOfBars() throws Exception {
+    void widthOfBars() throws Exception {
         for (final String chartType : List.of("ClusteredXYBarChart", "StackedXYBarChart")) {
             final IntervalXYDataset dataset = (IntervalXYDataset) createChart(chartType, Map.of(), XY.formatted("s", 10, 1, 20, 2)).getXYPlot().getDataset();
-            assertEquals(chartType, 8, dataset.getEndXValue(0, 0) - dataset.getStartXValue(0, 0), 1e-9);
+            assertEquals(8, dataset.getEndXValue(0, 0) - dataset.getStartXValue(0, 0), 1e-9, chartType);
         }
         final XYPlot plot = createChart("TimeSeriesBarChart", Map.of(), XY.formatted("s", "2026-12-01", 1, "2026-12-02", 2)).getXYPlot();
         final IntervalXYDataset dataset = (IntervalXYDataset) plot.getDataset();
-        assertTrue(plot.getDomainAxis() instanceof DateAxis);
+        assertInstanceOf(DateAxis.class, plot.getDomainAxis());
         assertEquals(0.8 * 24 * 60 * 60 * 1000, dataset.getEndXValue(0, 0) - dataset.getStartXValue(0, 0), 1);
     }
 
     @Test
-    public void rangeOfIntervalBarsHasTheIntervals() throws Exception {
+    void rangeOfIntervalBarsHasTheIntervals() throws Exception {
         final Range range = createChart("XYIntervalBarChart", Map.of(), """
                 <YIntervalDataset><Series name="s">
                     <Item><X>1</X><Y>5</Y><YLow>-3</YLow><YHigh>90</YHigh></Item>
                 </Series></YIntervalDataset>""").getXYPlot().getRangeAxis().getRange();
-        assertTrue(range.toString(), range.contains(-3) && range.contains(90));
+        assertTrue(range.contains(-3) && range.contains(90), range.toString());
     }
 
     @Test
-    public void cyclicAxis() throws Exception {
+    void cyclicAxis() throws Exception {
         final String data = XY.formatted("s", 0, 1, 30, 2);
         final JFreeChart chart = createChart("CyclicXYLineChart", Map.of("domainCyclePeriod", 24), data);
         assertEquals(24, chart.getXYPlot().getDomainAxis().getRange().getLength(), 1e-9);
@@ -246,26 +251,31 @@ public class CombinedChartsTest {
         assertThrows(XPathException.class, () -> createChart("CyclicXYLineChart", Map.of("domainCyclePeriod", 0), data));
     }
 
-    @Test
-    public void chartsWithLittleOrMissingData() throws Exception {
-        final String missing = "<XYDataset><Series name='s'><Item><X>1</X><Y>1</Y></Item><Item><X>2</X><Y/></Item><Item><X>3</X><Y>3</Y></Item></Series></XYDataset>";
-        for (final String chartType : List.of("ClusteredXYBarChart", "FastScatterPlot", "SamplingXYLineChart", "StackedXYBarChart", "XYBezierChart")) {
-            for (final String data : List.of(missing, "<XYDataset><Series name='s'><Item><X>1</X><Y>1</Y></Item></Series></XYDataset>",
-                    "<XYDataset><Series name='s'/></XYDataset>", "<XYDataset/>")) {
-                renderOrFail(chartType, data);
-            }
+    @ParameterizedTest
+    @ValueSource(strings = {"ClusteredXYBarChart", "FastScatterPlot", "SamplingXYLineChart", "StackedXYBarChart", "XYBezierChart"})
+    void littleOrMissingNumbers(final String chartType) {
+        for (final String data : List.of(
+                "<XYDataset><Series name='s'><Item><X>1</X><Y>1</Y></Item><Item><X>2</X><Y/></Item><Item><X>3</X><Y>3</Y></Item></Series></XYDataset>",
+                "<XYDataset><Series name='s'><Item><X>1</X><Y>1</Y></Item></Series></XYDataset>",
+                "<XYDataset><Series name='s'/></XYDataset>", "<XYDataset/>")) {
+            renderOrFail(chartType, data);
         }
-        for (final String chartType : List.of("CategoryStepChart", "LayeredBarChart", "LevelChart", "MinMaxChart")) {
-            for (final String data : List.of("<CategoryDataset/>", CATEGORY.formatted("s", 1), CATEGORY.formatted("s", ""))) {
-                renderOrFail(chartType, data);
-            }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"CategoryStepChart", "LayeredBarChart", "LevelChart", "MinMaxChart"})
+    void littleOrMissingCategories(final String chartType) {
+        for (final String data : List.of("<CategoryDataset/>", CATEGORY.formatted("s", 1), CATEGORY.formatted("s", ""))) {
+            renderOrFail(chartType, data);
         }
-        renderOrFail("GroupedStackedBarChart", "<CategoryDataset/>");
-        renderOrFail("CategoryScatterPlot", "<BoxAndWhiskerDataset/>");
-        renderOrFail("VectorPlot", "<VectorDataset/>");
-        renderOrFail("ColorScatterPlot", "<XYZDataset/>");
-        renderOrFail("DeviationStepChart", "<YIntervalDataset/>");
-        renderOrFail("XYBoxAndWhiskerChart", "<BoxAndWhiskerXYDataset><Series name='s'/></BoxAndWhiskerXYDataset>");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"GroupedStackedBarChart, <CategoryDataset/>", "CategoryScatterPlot, <BoxAndWhiskerDataset/>", "VectorPlot, <VectorDataset/>",
+            "ColorScatterPlot, <XYZDataset/>", "DeviationStepChart, <YIntervalDataset/>",
+            "XYBoxAndWhiskerChart, <BoxAndWhiskerXYDataset><Series name=\"s\"/></BoxAndWhiskerXYDataset>"})
+    void chartsWithoutData(final String chartType, final String data) {
+        renderOrFail(chartType, data);
     }
 
     // ---- helpers
@@ -274,16 +284,12 @@ public class CombinedChartsTest {
         return "<CombinedDataset>" + String.join("\n<!-- next -->", datasets) + "</CombinedDataset>";
     }
 
-    private static void renderOrFail(final String chartType, final String data) throws Exception {
-        try {
-            render(createChart(chartType, Map.of("legend", true), data));
-        } catch (final RuntimeException ex) {
-            throw new AssertionError(chartType + " with " + data, ex);
-        }
+    private static void renderOrFail(final String chartType, final String data) {
+        assertDoesNotThrow(() -> render(createChart(chartType, Map.of("legend", true), data)), data);
     }
 
     private static void assertInvalid(final String message, final String chartType, final Map<String, ?> options, final String data) {
-        assertEquals(message, assertThrows(message, IllegalArgumentException.class, () -> createChart(chartType, options, data)).getMessage());
+        assertEquals(message, assertThrows(IllegalArgumentException.class, () -> createChart(chartType, options, data), message).getMessage());
     }
 
     private static JFreeChart createChart(final String chartType, final Map<String, ?> options, final String data) throws Exception {

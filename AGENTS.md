@@ -61,6 +61,12 @@ versions of eXist-db, and the linters.
 - Never load a class, or open a file or URL, by a name from the configuration or data. Compare the name with a fixed list.
 - Render the complete image before anything is written to the HTTP response.
 
+### Tests
+
+- The tests use JUnit 6: import `org.junit.jupiter`, never `org.junit.Test`. JUnit 4 is on the class path, because the
+  database server for tests of eXist-db needs it, but its tests are not run and nothing reports this.
+- Use a `@ParameterizedTest` instead of a loop, so that a failure has the name of the chart type, file or option.
+
 ### Dependencies
 
 - All versions are in `gradle/libs.versions.toml`, the version of the package is in `gradle.properties`.

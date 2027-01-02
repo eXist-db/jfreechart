@@ -35,7 +35,10 @@ import org.jfree.data.xy.IntervalXYDataset;
 import org.jfree.data.xy.OHLCDataset;
 import org.jfree.data.xy.TableXYDataset;
 import org.jfree.data.xy.WindDataset;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import javax.xml.stream.XMLStreamReader;
 import java.awt.Color;
@@ -48,16 +51,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests the data and the configuration of the chart types that have their own dataset or settings.
  */
-public class AdditionalChartsTest {
+class AdditionalChartsTest {
 
     private static final TimeZone AMSTERDAM = TimeZone.getTimeZone("Europe/Amsterdam");
 
@@ -70,21 +75,21 @@ public class AdditionalChartsTest {
     // ---- datasets
 
     @Test
-    public void pricesAreSortedByDate() throws Exception {
+    void pricesAreSortedByDate() throws Exception {
         final OHLCDataset dataset = DatasetBuilder.readOHLCDataset(read(PRICES.formatted("<Volume>7</Volume>")), AMSTERDAM);
 
         assertEquals(2, dataset.getItemCount(0));
-        assertEquals(millis("2026-11-30T23:00:00Z"), dataset.getXValue(0, 0), 0);
-        assertEquals(0, dataset.getVolumeValue(0, 0), 0);
-        assertEquals(3, dataset.getOpenValue(0, 1), 0);
-        assertEquals(6, dataset.getHighValue(0, 1), 0);
-        assertEquals(2, dataset.getLowValue(0, 1), 0);
-        assertEquals(5, dataset.getCloseValue(0, 1), 0);
-        assertEquals(7, dataset.getVolumeValue(0, 1), 0);
+        assertEquals(millis("2026-11-30T23:00:00Z"), dataset.getXValue(0, 0));
+        assertEquals(0, dataset.getVolumeValue(0, 0));
+        assertEquals(3, dataset.getOpenValue(0, 1));
+        assertEquals(6, dataset.getHighValue(0, 1));
+        assertEquals(2, dataset.getLowValue(0, 1));
+        assertEquals(5, dataset.getCloseValue(0, 1));
+        assertEquals(7, dataset.getVolumeValue(0, 1));
     }
 
     @Test
-    public void wind() throws Exception {
+    void wind() throws Exception {
         final WindDataset dataset = DatasetBuilder.readWindDataset(read("""
                 <WindDataset><Series name="a"/><Series name="b">
                     <Item><X>2026-12-01T10:00:00Z</X><Direction>9</Direction><Force>4.5</Force></Item>
@@ -92,13 +97,13 @@ public class AdditionalChartsTest {
 
         assertEquals(0, dataset.getItemCount(0));
         assertEquals("b", dataset.getSeriesKey(1));
-        assertEquals(millis("2026-12-01T10:00:00Z"), dataset.getXValue(1, 0), 0);
+        assertEquals(millis("2026-12-01T10:00:00Z"), dataset.getXValue(1, 0));
         assertEquals(9.0, dataset.getWindDirection(1, 0));
         assertEquals(4.5, dataset.getWindForce(1, 0));
     }
 
     @Test
-    public void tasks() throws Exception {
+    void tasks() throws Exception {
         final TaskSeriesCollection dataset = DatasetBuilder.readTaskDataset(read("""
                 <TaskDataset><Series name="s">
                     <Item><Key>a</Key><Start>2026-12-01</Start><End>2026-12-03T12:00:00Z</End><PercentComplete>25</PercentComplete></Item>
@@ -113,7 +118,7 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void histogramBinsAreTheSameForAllSeries() throws Exception {
+    void histogramBinsAreTheSameForAllSeries() throws Exception {
         final IntervalXYDataset dataset = DatasetBuilder.readHistogramDataset(read("""
                 <HistogramDataset>
                     <Series name="a"><Value>0</Value><Value>1</Value><Value>4</Value></Series>
@@ -122,27 +127,27 @@ public class AdditionalChartsTest {
 
         for (int series = 0; series < 2; series++) {
             assertEquals(5, dataset.getItemCount(series));
-            assertEquals(0, dataset.getStartXValue(series, 0), 0);
-            assertEquals(2, dataset.getEndXValue(series, 0), 0);
-            assertEquals(10, dataset.getEndXValue(series, 4), 0);
+            assertEquals(0, dataset.getStartXValue(series, 0));
+            assertEquals(2, dataset.getEndXValue(series, 0));
+            assertEquals(10, dataset.getEndXValue(series, 4));
         }
-        assertEquals(2, dataset.getYValue(0, 0), 0);
-        assertEquals(1, dataset.getYValue(0, 2), 0);
-        assertEquals(1, dataset.getYValue(1, 4), 0);
+        assertEquals(2, dataset.getYValue(0, 0));
+        assertEquals(1, dataset.getYValue(0, 2));
+        assertEquals(1, dataset.getYValue(1, 4));
     }
 
     @Test
-    public void histogramOfEqualValues() throws Exception {
+    void histogramOfEqualValues() throws Exception {
         final IntervalXYDataset dataset = DatasetBuilder.readHistogramDataset(read(
                 "<HistogramDataset><Series name='a'><Value>3</Value><Value>3</Value></Series></HistogramDataset>"), 1);
 
-        assertEquals(2, dataset.getYValue(0, 0), 0);
-        assertEquals(2.5, dataset.getStartXValue(0, 0), 0);
-        assertEquals(3.5, dataset.getEndXValue(0, 0), 0);
+        assertEquals(2, dataset.getYValue(0, 0));
+        assertEquals(2.5, dataset.getStartXValue(0, 0));
+        assertEquals(3.5, dataset.getEndXValue(0, 0));
     }
 
     @Test
-    public void boxAndWhiskerStatistics() throws Exception {
+    void boxAndWhiskerStatistics() throws Exception {
         final BoxAndWhiskerCategoryDataset dataset = DatasetBuilder.readBoxAndWhiskerDataset(read("""
                 <BoxAndWhiskerDataset><Series name="s"><Item>
                     <Value>5</Value><Value>1</Value><Key>k</Key><Value>3</Value><Value>2</Value><Value>9</Value>
@@ -155,7 +160,7 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void stackedValuesHaveTheSameX() throws Exception {
+    void stackedValuesHaveTheSameX() throws Exception {
         final TableXYDataset dataset = DatasetBuilder.readTableXYDataset(read("""
                 <XYDataset>
                     <Series name="a"><Item><X>1</X><Y>10</Y></Item><Item><X>3</X><Y>30</Y></Item></Series>
@@ -169,7 +174,7 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void flowsCanBeInAnyOrder() throws Exception {
+    void flowsCanBeInAnyOrder() throws Exception {
         final FlowDataset<String> dataset = DatasetBuilder.readFlowDataset(read("""
                 <FlowDataset>
                     <Item><Stage>1</Stage><Source>b</Source><Destination>c</Destination><Value>4</Value></Item>
@@ -182,7 +187,7 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void invalidData() {
+    void invalidData() {
         final String price = "<Item><X>2026-12-01</X><Open>1</Open><High>4</High><Low>0</Low></Item>";
         assertInvalid("Element <Close> is missing in <Item>.", "HighLowChart",
                 "<OHLCDataset><Series name='s'>" + price + "</Series></OHLCDataset>");
@@ -214,7 +219,7 @@ public class AdditionalChartsTest {
     // ---- charts
 
     @Test
-    public void volumeIsOnlyDrawnWhenThereIsOne() throws Exception {
+    void volumeIsOnlyDrawnWhenThereIsOne() throws Exception {
         final JFreeChart with = createChart("CandlestickChart", Map.of(), PRICES.formatted("<Volume>7</Volume>"));
         assertTrue(((CandlestickRenderer) with.getXYPlot().getRenderer()).getDrawVolume());
 
@@ -224,7 +229,7 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void ganttChartHasATimeAxis() throws Exception {
+    void ganttChartHasATimeAxis() throws Exception {
         final CategoryPlot plot = createExample("GanttChart", "taskdata.xml", Map.of("timeZone", "Europe/Amsterdam", "dateFormat", "yyyy",
                 "seriesColors", List.of("red", "blue"), "timeAxisLabel", "When", "timeAxisColor", "red", "categoryAxisLabel", "What", "orientation", "Vertical")).getCategoryPlot();
         final DateAxis axis = (DateAxis) plot.getRangeAxis();
@@ -238,16 +243,16 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void stepChartHasNumbers() throws Exception {
+    void stepChartHasNumbers() throws Exception {
         final XYPlot plot = createExample("XYStepChart", "stepdata.xml", Map.of("domainAxisLabel", "x")).getXYPlot();
 
-        assertTrue(plot.getDomainAxis() instanceof NumberAxis);
+        assertInstanceOf(NumberAxis.class, plot.getDomainAxis());
         assertEquals("x", plot.getDomainAxis().getLabel());
         assertEquals(plot.getRangeAxis().getLabelFont(), plot.getDomainAxis().getLabelFont());
     }
 
     @Test
-    public void deviationHasTheColorOfTheLine() throws Exception {
+    void deviationHasTheColorOfTheLine() throws Exception {
         final DeviationRenderer renderer = (DeviationRenderer) createExample("DeviationChart", "deviationdata.xml",
                 Map.of("seriesColors", "red")).getXYPlot().getRenderer();
 
@@ -256,7 +261,7 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void polarChartConfiguration() throws Exception {
+    void polarChartConfiguration() throws Exception {
         final PolarPlot plot = (PolarPlot) createExample("PolarChart", "polardata.xml",
                 Map.of("seriesColors", "red", "rangeLowerBound", 1, "rangeUpperBound", 20, "domainGridlinesVisible", true)).getPlot();
 
@@ -266,36 +271,35 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void gaugeConfiguration() throws Exception {
+    void gaugeConfiguration() throws Exception {
         final Map<String, ?> options = Map.of("rangeLowerBound", -10, "rangeUpperBound", 50, "valueAxisLabel", "unit", "seriesColors", "blue");
 
         final MeterPlot meter = (MeterPlot) createExample("MeterChart", "valuedata.xml", options).getPlot();
         assertEquals(new Range(-10, 50), meter.getRange());
         assertEquals("unit", meter.getUnits());
         assertEquals(Color.BLUE, meter.getNeedlePaint());
-        assertEquals(10, meter.getTickSize(), 0);
+        assertEquals(10, meter.getTickSize());
 
         final ThermometerPlot thermometer = (ThermometerPlot) createExample("ThermometerChart", "valuedata.xml", options).getPlot();
         assertEquals(new Range(-10, 50), thermometer.getRangeAxis().getRange());
         assertEquals(Color.BLUE, thermometer.getMercuryPaint());
 
         final DialPlot dial = (DialPlot) createExample("DialChart", "valuedata.xml", options).getPlot();
-        assertEquals(63, dial.getValue(0), 0);
+        assertEquals(63, dial.getValue(0));
     }
 
-    @Test
-    public void gaugesWithUnusualRanges() throws Exception {
-        for (final String chartType : List.of("DialChart", "MeterChart", "ThermometerChart")) {
-            for (final String range : List.of("0 0.001", "0 1000000000", "-5 -1")) {
-                final String[] bounds = range.split(" ");
-                render(createExample(chartType, "valuedata.xml", Map.of("rangeLowerBound", bounds[0], "rangeUpperBound", bounds[1])));
-            }
-            assertThrows(IllegalArgumentException.class, () -> createExample(chartType, "valuedata.xml", Map.of("rangeLowerBound", 100)));
+    @ParameterizedTest
+    @ValueSource(strings = {"DialChart", "MeterChart", "ThermometerChart"})
+    void gaugesWithUnusualRanges(final String chartType) throws Exception {
+        for (final String range : List.of("0 0.001", "0 1000000000", "-5 -1")) {
+            final String[] bounds = range.split(" ");
+            render(createExample(chartType, "valuedata.xml", Map.of("rangeLowerBound", bounds[0], "rangeUpperBound", bounds[1])));
         }
+        assertThrows(IllegalArgumentException.class, () -> createExample(chartType, "valuedata.xml", Map.of("rangeLowerBound", 100)));
     }
 
     @Test
-    public void histogramBinsConfiguration() throws Exception {
+    void histogramBinsConfiguration() throws Exception {
         assertEquals(10, createExample("Histogram", "histogramdata.xml", Map.of()).getXYPlot().getDataset().getItemCount(0));
         assertEquals(3, createExample("Histogram", "histogramdata.xml", Map.of("histogramBins", 3))
                 .getXYPlot().getDataset().getItemCount(0));
@@ -304,32 +308,32 @@ public class AdditionalChartsTest {
         }
     }
 
-    @Test
-    public void chartsWithLittleOrMissingData() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"PolarChart", "StackedXYAreaChart", "XYDifferenceChart", "XYSplineChart", "XYStepAreaChart", "XYStepChart"})
+    void chartsWithLittleOrMissingData(final String chartType) {
         final String missing = """
                 <XYDataset><Series name="a">
                     <Item><X>1</X><Y>1</Y></Item><Item><X>2</X><Y/></Item><Item><X>3</X><Y>3</Y></Item>
                 </Series></XYDataset>""";
         final String single = "<XYDataset><Series name='a'><Item><X>1</X><Y>1</Y></Item></Series></XYDataset>";
         final String none = "<XYDataset><Series name='a'/></XYDataset>";
-        for (final String chartType : List.of("PolarChart", "StackedXYAreaChart", "XYDifferenceChart", "XYSplineChart", "XYStepAreaChart", "XYStepChart")) {
-            for (final String data : List.of(missing, single, none)) {
-                try {
-                    render(createChart(chartType, Map.of(), data));
-                } catch (final RuntimeException ex) {
-                    throw new AssertionError(chartType + " with " + data, ex);
-                }
-            }
+        for (final String data : List.of(missing, single, none)) {
+            assertDoesNotThrow(() -> render(createChart(chartType, Map.of(), data)), data);
         }
-        render(createChart("CandlestickChart", Map.of(), "<OHLCDataset><Series name='a'/></OHLCDataset>"));
-        render(createChart("WindPlot", Map.of(), "<WindDataset/>"));
-        render(createChart("GanttChart", Map.of(), "<TaskDataset/>"));
-        render(createChart("BoxAndWhiskerChart", Map.of(), "<BoxAndWhiskerDataset/>"));
-        render(createChart("DeviationChart", Map.of(), "<YIntervalDataset/>"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"CandlestickChart, <OHLCDataset><Series name=\"a\"/></OHLCDataset>", "WindPlot, <WindDataset/>", "GanttChart, <TaskDataset/>",
+            "BoxAndWhiskerChart, <BoxAndWhiskerDataset/>", "DeviationChart, <YIntervalDataset/>", "StatisticalBarChart, <StatisticalDataset/>",
+            "StatisticalLineChart, <StatisticalDataset/>", "IntervalBarChart, <IntervalDataset/>",
+            "IntervalBarChart, <IntervalDataset><Series name=\"s\"/></IntervalDataset>", "XYErrorChart, <YIntervalDataset/>",
+            "XYIntervalBarChart, <YIntervalDataset/>"})
+    void chartsWithoutData(final String chartType, final String data) throws Exception {
+        render(createChart(chartType, Map.of(), data));
     }
 
     @Test
-    public void waferMapUsesAColorForEachValue() throws Exception {
+    void waferMapUsesAColorForEachValue() throws Exception {
         final WaferMapPlot plot = (WaferMapPlot) createChart("WaferMapChart", Map.of("seriesColors", List.of("red", "green", "blue")),
                 wafer("-1 5 20", "0 5 10", "1 7 20")).getPlot();
 
@@ -343,7 +347,7 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void waferMapUsesRangesForManyValues() throws Exception {
+    void waferMapUsesRangesForManyValues() throws Exception {
         final String data = wafer("1 1 0", "1 2 4", "2 1 5", "2 2 10");
         final JFreeChart chart = createChart("WaferMapChart", Map.of("seriesColors", List.of("red", "blue"), "legend", true), data);
         final WaferMapPlot plot = (WaferMapPlot) chart.getPlot();
@@ -366,7 +370,7 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void waferMapHasDefaultColors() throws Exception {
+    void waferMapHasDefaultColors() throws Exception {
         final WaferMapPlot plot = (WaferMapPlot) createChart("WaferMapChart", Map.of(), wafer("1 1 1", "2 1 2")).getPlot();
         assertEquals(new Color(198, 219, 239), plot.getLegendItems().get(0).getFillPaint());
         assertEquals(new Color(8, 48, 107), plot.getLegendItems().get(1).getFillPaint());
@@ -376,14 +380,14 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void invalidWafers() {
+    void invalidWafers() {
         assertInvalid("The position of a chip must be a whole number, but found <X> 1.5 and <Y> 1.0.", "WaferMapChart", wafer("1.5 1 1"));
         assertInvalid("A wafer can have at most 1000 rows and columns of chips.", "WaferMapChart", wafer("1 1 1", "1 1001 1"));
         assertInvalid("There is more than one <Item> for the chip with <X> 1.0 and <Y> 2.0.", "WaferMapChart", wafer("1 2 1", "1 2 3"));
     }
 
     @Test
-    public void deviations() throws Exception {
+    void deviations() throws Exception {
         final String data = """
                 <StatisticalDataset>
                     <Series name="a"><Item><Key>k</Key><Value>10</Value><Deviation>4</Deviation></Item></Series>
@@ -397,13 +401,13 @@ public class AdditionalChartsTest {
         for (final String chartType : List.of("StatisticalBarChart", "StatisticalLineChart")) {
             final JFreeChart chart = createChart(chartType, Map.of("rangeAutoRangeIncludesZero", false), data);
             final Range range = chart.getCategoryPlot().getRangeAxis().getRange();
-            assertTrue(chartType + " " + range, range.contains(6) && range.contains(20));
+            assertTrue(range.contains(6) && range.contains(20), chartType + " " + range);
             render(chart);
         }
     }
 
     @Test
-    public void intervalsOfDifferentKeys() throws Exception {
+    void intervalsOfDifferentKeys() throws Exception {
         final String data = """
                 <IntervalDataset>
                     <Series name="a"><Item><Key>k</Key><Low>-5</Low><High>3</High></Item></Series>
@@ -418,12 +422,12 @@ public class AdditionalChartsTest {
 
         final JFreeChart chart = createChart("IntervalBarChart", Map.of(), data);
         final Range range = chart.getCategoryPlot().getRangeAxis().getRange();
-        assertTrue(range.toString(), range.contains(-5) && range.contains(7));
+        assertTrue(range.contains(-5) && range.contains(7), range.toString());
         render(chart);
     }
 
     @Test
-    public void xyIntervals() throws Exception {
+    void xyIntervals() throws Exception {
         final String data = """
                 <YIntervalDataset><Series name="s">
                     <Item><X>1</X><Y>5</Y><YLow>2</YLow><YHigh>6</YHigh></Item>
@@ -433,25 +437,25 @@ public class AdditionalChartsTest {
         for (final String chartType : List.of("XYErrorChart", "XYIntervalBarChart")) {
             final XYPlot plot = createChart(chartType, Map.of("rangeAutoRangeIncludesZero", false), data).getXYPlot();
             final Range range = plot.getRangeAxis().getRange();
-            assertTrue(chartType + " " + range, range.contains(2) && range.contains(9));
+            assertTrue(range.contains(2) && range.contains(9), chartType + " " + range);
         }
 
         // the width of the bars is 80% of the smallest distance
         final IntervalXYDataset bars = (IntervalXYDataset) createChart("XYIntervalBarChart", Map.of(), data).getXYPlot().getDataset();
         assertEquals(0.8, bars.getStartXValue(0, 0), 1e-9);
         assertEquals(1.2, bars.getEndXValue(0, 0), 1e-9);
-        assertEquals(4, bars.getStartYValue(0, 1), 0);
-        assertEquals(9, bars.getEndYValue(0, 1), 0);
+        assertEquals(4, bars.getStartYValue(0, 1));
+        assertEquals(9, bars.getEndYValue(0, 1));
     }
 
     @Test
-    public void heatMapColors() throws Exception {
+    void heatMapColors() throws Exception {
         final String data = wafer("0 0 10", "2 0 20", "0 5 30");
         final XYPlot plot = createChart("HeatMapChart", Map.of("seriesColors", List.of("red", "lime", "blue")), data).getXYPlot();
         final XYBlockRenderer renderer = (XYBlockRenderer) plot.getRenderer();
 
-        assertEquals(2, renderer.getBlockWidth(), 0);
-        assertEquals(5, renderer.getBlockHeight(), 0);
+        assertEquals(2, renderer.getBlockWidth());
+        assertEquals(5, renderer.getBlockHeight());
         assertEquals(new Range(-1, 3), plot.getDomainAxis().getRange());
         assertEquals(new Range(-2.5, 7.5), plot.getRangeAxis().getRange());
         assertEquals(Color.RED, renderer.getPaintScale().getPaint(10));
@@ -462,7 +466,7 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void heatMapWithLittleData() throws Exception {
+    void heatMapWithLittleData() throws Exception {
         for (final String data : List.of(wafer("1 1 1"), wafer("1 1 1", "2 1 1"), "<XYZDataset/>")) {
             for (final Map<String, ?> options : List.of(Map.of("legend", true), Map.of("legend", true, "seriesColors", "red"))) {
                 final JFreeChart chart = createChart("HeatMapChart", options, data);
@@ -474,17 +478,7 @@ public class AdditionalChartsTest {
     }
 
     @Test
-    public void emptyIntervals() throws Exception {
-        render(createChart("StatisticalBarChart", Map.of(), "<StatisticalDataset/>"));
-        render(createChart("StatisticalLineChart", Map.of(), "<StatisticalDataset/>"));
-        render(createChart("IntervalBarChart", Map.of(), "<IntervalDataset/>"));
-        render(createChart("IntervalBarChart", Map.of(), "<IntervalDataset><Series name='s'/></IntervalDataset>"));
-        render(createChart("XYErrorChart", Map.of(), "<YIntervalDataset/>"));
-        render(createChart("XYIntervalBarChart", Map.of(), "<YIntervalDataset/>"));
-    }
-
-    @Test
-    public void invalidIntervals() {
+    void invalidIntervals() {
         assertInvalid("Value '-1' of <Deviation> is negative.", "StatisticalBarChart",
                 "<StatisticalDataset><Series name='s'><Item><Key>k</Key><Value>1</Value><Deviation>-1</Deviation></Item></Series></StatisticalDataset>");
         assertInvalid("Element <Deviation> is missing in <Item>.", "StatisticalLineChart",
@@ -521,7 +515,7 @@ public class AdditionalChartsTest {
     }
 
     private static void assertInvalid(final String message, final String chartType, final String xml) {
-        assertEquals(message, assertThrows(message, IllegalArgumentException.class, () -> createChart(chartType, Map.of(), xml)).getMessage());
+        assertEquals(message, assertThrows(IllegalArgumentException.class, () -> createChart(chartType, Map.of(), xml), message).getMessage());
     }
 
     private static JFreeChart createExample(final String chartType, final String file, final Map<String, ?> options) throws Exception {

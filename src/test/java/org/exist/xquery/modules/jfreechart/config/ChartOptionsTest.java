@@ -10,7 +10,9 @@ import org.exist.xquery.modules.jfreechart.chart.JFreeChartFactory;
 import org.exist.xquery.modules.jfreechart.exist.NodeReader;
 import org.exist.xquery.modules.jfreechart.render.RendererFactory;
 import org.jfree.chart.JFreeChart;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -35,10 +37,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Verifies options.xml, the list of options that the example application shows for each chart.
@@ -46,7 +49,7 @@ import static org.junit.Assert.assertTrue;
  * <p>JFreeChart decides which options a chart type has: an option is in the list when it changes the image. The default
  * is the value that gives the same image as a configuration without the option.</p>
  */
-public class ChartOptionsTest {
+class ChartOptionsTest {
 
     private static final Path RESOURCES = Path.of("src/main/xar-resources");
     private static final Path OPTIONS = RESOURCES.resolve("options.xml");
@@ -204,7 +207,7 @@ public class ChartOptionsTest {
     }
 
     @Test
-    public void effects() throws Exception {
+    void effects() throws Exception {
         final Map<String, String> charts = new TreeMap<>();
         for (final Element example : getElements(RESOURCES.resolve("examples.xml"), "example")) {
             charts.putIfAbsent(example.getAttribute("chart"), example.getAttribute("data"));
@@ -237,14 +240,13 @@ public class ChartOptionsTest {
             Files.createDirectories(EXPECTED.getParent());
             Files.writeString(EXPECTED, expected);
         }
-        assertEquals("The charts in options.xml are not correct. Run: java src/test/tools/UpdateExamples.java",
-                expected.toString(), Files.readString(OPTIONS));
+        assertEquals(expected.toString(), Files.readString(OPTIONS), "The charts in options.xml are not correct. Run: java src/test/tools/UpdateExamples.java");
     }
 
     private static void findOptions(final String chartType, final String dataFile, final Map<String, Map<String, Set<String>>> found) {
         try {
             final List<String> variants = createVariants(Files.readString(InMemoryNodes.EXAMPLES.resolve(dataFile)));
-            assertNotNull(chartType + " cannot be created", render(chartType, variants.get(0), getRequiredOptions(chartType)));
+            assertNotNull(render(chartType, variants.get(0), getRequiredOptions(chartType)), chartType + " cannot be created");
             final Map<List<?>, Optional<String>> images = new HashMap<>();
             PROBES.forEach((name, probe) -> {
                 final Map<String, Object> options = new LinkedHashMap<>(getRequiredOptions(chartType));
@@ -350,7 +352,7 @@ public class ChartOptionsTest {
     }
 
     @Test
-    public void allOptions() throws Exception {
+    void allOptions() throws Exception {
         final Set<String> names = new TreeSet<>();
         final Matcher matcher = Pattern.compile("case \"([a-zA-Z]+)\":").matcher(
                 Files.readString(Path.of("src/main/java/org/exist/xquery/modules/jfreechart/config/Configuration.java")));
@@ -359,72 +361,75 @@ public class ChartOptionsTest {
                 names.add(matcher.group(1));
             }
         }
-        final List<String> documented = readOptions().stream().map(option -> option.getAttribute("name")).toList();
+        final List<String> documented = optionNames();
         assertEquals(names, new TreeSet<>(documented));
-        assertEquals("The options must be sorted by name", documented.stream().sorted(String.CASE_INSENSITIVE_ORDER).toList(), documented);
+        assertEquals(documented.stream().sorted(String.CASE_INSENSITIVE_ORDER).toList(), documented, "The options must be sorted by name");
         assertEquals(names.size(), documented.size());
         assertEquals(names, new TreeSet<>(PROBES.keySet()));
     }
 
-    @Test
-    public void types() throws Exception {
-        for (final Element option : readOptions()) {
-            final String name = option.getAttribute("name");
-            final String type = option.getAttribute("type");
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("optionNames")
+    void types(final String name) throws Exception {
+        final Element option = readOptions().stream().filter(element -> name.equals(element.getAttribute("name"))).findFirst().orElseThrow();
+        final String type = option.getAttribute("type");
 
-            // DatabaseNodesTest verifies the examples
-            assertEquals(name, !"boolean".equals(type) && !option.hasAttribute("values") && !option.hasAttribute("minimum") && !option.hasAttribute("above"),
-                    option.hasAttribute("example"));
+        // DatabaseNodesTest verifies the examples
+        assertEquals(!"boolean".equals(type) && !option.hasAttribute("values") && !option.hasAttribute("minimum") && !option.hasAttribute("above"),
+                option.hasAttribute("example"), name);
 
-            if (option.hasAttribute("values")) {
-                for (final String value : option.getAttribute("values").split(" ")) {
-                    assertValid(name, value);
-                }
-                assertInvalid(name, "other");
-                continue;
+        if (option.hasAttribute("values")) {
+            for (final String value : option.getAttribute("values").split(" ")) {
+                assertValid(name, value);
             }
-            switch (type) {
-                case "text", "date" -> assertValid(name, "a");
-                case "boolean" -> {
-                    assertValid(name, true);
-                    assertValid(name, false);
-                    assertInvalid(name, "maybe");
-                }
-                case "integer", "number" -> verifyNumber(option);
-                case "color" -> {
-                    assertValid(name, "orange");
-                    assertValid(name, "1E90FF");
-                    assertInvalid(name, "nocolor");
-                }
-                case "number format" -> {
-                    assertValid(name, "#,##0.00");
-                    assertInvalid(name, "0.0.0");
-                }
-                case "label format" -> {
-                    assertValid(name, "{0} = {2}");
-                    assertInvalid(name, "{");
-                }
-                case "date format" -> {
-                    assertValid(name, "d MMM yyyy");
-                    assertInvalid(name, "b");
-                }
-                case "time zone" -> {
-                    assertValid(name, "Europe/Amsterdam");
-                    assertInvalid(name, "Nowhere");
-                }
-                case "list of colors" -> assertValid(name, List.of("orange", "1E90FF"));
-                case "map or list of colors" -> {
-                    assertValid(name, List.of("orange", "1E90FF"));
-                    assertValid(name, Map.of("a", "orange"));
-                }
-                case "map of numbers" -> {
-                    assertValid(name, Map.of("a", 0.5));
-                    assertInvalid(name, 0.5);
-                }
-                case "list of maps" -> assertInvalid(name, List.of(Map.of("unknown", 1)));
-                default -> throw new AssertionError("Unknown type " + type + " for " + name);
-            }
+            assertInvalid(name, "other");
+            return;
         }
+        switch (type) {
+            case "text", "date" -> assertValid(name, "a");
+            case "boolean" -> {
+                assertValid(name, true);
+                assertValid(name, false);
+                assertInvalid(name, "maybe");
+            }
+            case "integer", "number" -> verifyNumber(option);
+            case "color" -> {
+                assertValid(name, "orange");
+                assertValid(name, "1E90FF");
+                assertInvalid(name, "nocolor");
+            }
+            case "number format" -> {
+                assertValid(name, "#,##0.00");
+                assertInvalid(name, "0.0.0");
+            }
+            case "label format" -> {
+                assertValid(name, "{0} = {2}");
+                assertInvalid(name, "{");
+            }
+            case "date format" -> {
+                assertValid(name, "d MMM yyyy");
+                assertInvalid(name, "b");
+            }
+            case "time zone" -> {
+                assertValid(name, "Europe/Amsterdam");
+                assertInvalid(name, "Nowhere");
+            }
+            case "list of colors" -> assertValid(name, List.of("orange", "1E90FF"));
+            case "map or list of colors" -> {
+                assertValid(name, List.of("orange", "1E90FF"));
+                assertValid(name, Map.of("a", "orange"));
+            }
+            case "map of numbers" -> {
+                assertValid(name, Map.of("a", 0.5));
+                assertInvalid(name, 0.5);
+            }
+            case "list of maps" -> assertInvalid(name, List.of(Map.of("unknown", 1)));
+            default -> throw new AssertionError("Unknown type " + type + " for " + name);
+        }
+    }
+
+    private static List<String> optionNames() throws Exception {
+        return readOptions().stream().map(option -> option.getAttribute("name")).toList();
     }
 
     private static void verifyNumber(final Element option) {
@@ -455,16 +460,12 @@ public class ChartOptionsTest {
     }
 
     private static void assertValid(final String name, final Object value) {
-        try {
-            parse(name, value);
-        } catch (final XPathException | IllegalArgumentException ex) {
-            throw new AssertionError(name + " = " + value, ex);
-        }
+        assertDoesNotThrow(() -> parse(name, value), name + " = " + value);
     }
 
     private static void assertInvalid(final String name, final Object value) {
-        final Exception ex = assertThrows(name + " = " + value, Exception.class, () -> parse(name, value));
-        assertTrue(name + " = " + value, ex instanceof XPathException || ex instanceof IllegalArgumentException);
+        final Exception ex = assertThrows(Exception.class, () -> parse(name, value), name + " = " + value);
+        assertTrue(ex instanceof XPathException || ex instanceof IllegalArgumentException, name + " = " + value);
     }
 
     private static void parse(final String name, final Object value) throws XPathException {

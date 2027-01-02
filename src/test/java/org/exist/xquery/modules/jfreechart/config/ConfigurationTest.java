@@ -18,7 +18,10 @@ import org.jfree.chart.axis.NumberAxis;
 import org.jfree.chart.plot.PiePlot;
 import org.jfree.chart.plot.SpiderWebPlot;
 import org.jfree.chart.plot.XYPlot;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.FieldSource;
 
 import java.awt.Color;
 import java.nio.file.Files;
@@ -30,66 +33,64 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests how the chart type and the configuration are applied to the chart.
  */
-public class ConfigurationTest {
+class ConfigurationTest {
 
     @Test
-    public void unknownChartType() {
-        final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> createChart("PieChrt", "piedata.xml", Map.of()));
-        assertTrue(ex.getMessage(), ex.getMessage().startsWith("Unknown chart type 'PieChrt'. Supported chart types: "));
+    void unknownChartType() {
+        final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> createChart("PieChrt", "piedata.xml", Map.of()));
+        assertTrue(ex.getMessage().startsWith("Unknown chart type 'PieChrt'. Supported chart types: "), ex.getMessage());
     }
 
     @Test
-    public void imageTypes() {
-        assertTrue(RendererFactory.getRenderer(null) instanceof SVGZrenderer);
-        assertTrue(RendererFactory.getRenderer(new Configuration().getImageType()) instanceof SVGZrenderer);
-        assertTrue(RendererFactory.getRenderer("png") instanceof PNGrenderer);
-        assertTrue(RendererFactory.getRenderer("SvgZ") instanceof SVGZrenderer);
+    void imageTypes() {
+        assertInstanceOf(SVGZrenderer.class, RendererFactory.getRenderer(null));
+        assertInstanceOf(SVGZrenderer.class, RendererFactory.getRenderer(new Configuration().getImageType()));
+        assertInstanceOf(PNGrenderer.class, RendererFactory.getRenderer("png"));
+        assertInstanceOf(SVGZrenderer.class, RendererFactory.getRenderer("SvgZ"));
         final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> RendererFactory.getRenderer("gif"));
         assertEquals("Unknown image type 'gif'. Supported image types: png jpg svg svgz.", ex.getMessage());
     }
 
     @Test
-    public void titleColor() throws Exception {
+    void titleColor() throws Exception {
         assertNull(createChart("BarChart", "categorydata.xml", Map.of("titleColor", "red")).getTitle());
         assertEquals(Color.RED, createChart("BarChart", "categorydata.xml",
                 Map.of("title", "t", "titleColor", "red")).getTitle().getPaint());
     }
 
     @Test
-    public void spiderWebChartBounds() throws Exception {
+    void spiderWebChartBounds() throws Exception {
         final JFreeChart chart = createChart("SpiderWebChart", "categorydata.xml",
                 Map.of("rangeLowerBound", 1, "rangeUpperBound", 90));
-        assertEquals(90, ((SpiderWebPlot) chart.getPlot()).getMaxValue(), 0);
+        assertEquals(90, ((SpiderWebPlot) chart.getPlot()).getMaxValue());
         createChart("SpiderWebChart", "categorydata.xml", Map.of("rangeLowerBound", 1));
     }
 
     @Test
-    public void barChartWithNumbers() throws Exception {
+    void barChartWithNumbers() throws Exception {
         final XYPlot plot = createChart("XYBarChart", "xydata.xml", Map.of()).getXYPlot();
-        assertTrue(plot.getDomainAxis() instanceof NumberAxis);
+        assertInstanceOf(NumberAxis.class, plot.getDomainAxis());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"XYLineChart, xydata.xml", "BarChart, categorydata.xml"})
+    void gridlinesAreVisibleOnTheBackground(final String chartType, final String dataFile) throws Exception {
+        assertEquals(Color.LIGHT_GRAY, gridlineColor(createChart(chartType, dataFile, Map.of())));
+        assertEquals(Color.WHITE, gridlineColor(createChart(chartType, dataFile, Map.of("plotBackgroundColor", "gray"))));
     }
 
     @Test
-    public void gridlinesAreVisibleOnTheBackground() throws Exception {
-        for (final String[] type : new String[][]{{"XYLineChart", "xydata.xml"}, {"BarChart", "categorydata.xml"}}) {
-            assertEquals(Color.LIGHT_GRAY, gridlineColor(createChart(type[0], type[1], Map.of())));
-            assertEquals(Color.WHITE, gridlineColor(createChart(type[0], type[1],
-                    Map.of("plotBackgroundColor", "gray"))));
-        }
-    }
-
-    @Test
-    public void documentedParametersExist() {
+    void documentedParametersExist() {
         final String description = ((FunctionParameterSequenceType) JFreeCharting.signatures[0].getArgumentTypes()[1]).getDescription();
         final Set<String> names = new TreeSet<>();
         final Matcher matcher = Pattern.compile("[a-z][A-Za-z]+").matcher(
@@ -104,13 +105,13 @@ public class ConfigurationTest {
                 createChart("BarChart", "categorydata.xml", Map.of(name, 1));
             } catch (final Exception ex) {
                 // the value may be wrong, but the name must be known
-                assertFalse(name, ex.getMessage().contains("Unexpected key"));
+                assertFalse(ex.getMessage().contains("Unexpected key"), name);
             }
         }
     }
 
     @Test
-    public void typesOfValues() throws Exception {
+    void typesOfValues() throws Exception {
         final Configuration config = new Configuration();
         config.parse(Map.of("width", 700, "height", "2.0E2", "legend", true, "tooltips", "yes", "foregroundAlpha", 0.5,
                 "title", List.of("t"), "seriesColors", "red, blue", "rangeAxisLabel", List.of(), "domainAxisLabel", ""));
@@ -118,7 +119,7 @@ public class ConfigurationTest {
         assertEquals(200, config.getImageHeight());
         assertTrue(config.isGenerateLegend());
         assertTrue(config.isGenerateTooltips());
-        assertEquals(0.5f, config.getForegroundAlpha(), 0);
+        assertEquals(0.5f, config.getForegroundAlpha());
         assertEquals("t", config.getTitle());
         assertEquals(List.of("red", "blue"), config.getSeriesColors());
         // the same as options that are not present
@@ -126,28 +127,33 @@ public class ConfigurationTest {
         assertNull(config.getDomainAxisLabel());
     }
 
-    @Test
-    public void invalidOptions() {
-        for (final Map<String, ?> options : List.of(
+    private static final List<Map<String, ?>> INVALID_OPTIONS = List.of(
                 Map.of("widht", 700), Map.of("width", "wide"), Map.of("width", 1.5), Map.of("legend", "maybe"),
                 Map.of("width", List.of(1, 2)), Map.of("title", Map.of("a", "b")), Map.of("type", "BarChart"),
-                Map.of("titleColor", "nocolor"), Map.of("charts", "BarChart"))) {
-            assertThrows(options.toString(), XPathException.class, () -> new Configuration().parse(options));
-        }
+                Map.of("titleColor", "nocolor"), Map.of("charts", "BarChart"));
+
+    @ParameterizedTest
+    @FieldSource("INVALID_OPTIONS")
+    void invalidOptions(final Map<String, ?> options) {
+        assertThrows(XPathException.class, () -> new Configuration().parse(options));
+    }
+
+    private static final List<Map<String, ?>> SECTION_COLORS = List.of(
+            Map.of("sectionColors", Map.of("a", "red", "b", "blue")),
+            Map.of("sectionColors", "a, red, b, blue"),
+            Map.of("sectionColors", List.of("a", "red", "b", "blue")),
+            Map.of("sectionColors", "a; red; b; blue", "sectionColorsDelimiter", ";"));
+
+    @ParameterizedTest
+    @FieldSource("SECTION_COLORS")
+    void sectionColors(final Map<String, ?> options) throws Exception {
+        final PiePlot<?> plot = (PiePlot<?>) createChart("PieChart", "piedata.xml", options).getPlot();
+        assertEquals(Color.RED, plot.getSectionPaint("a"));
+        assertEquals(Color.BLUE, plot.getSectionPaint("b"));
     }
 
     @Test
-    public void sectionColors() throws Exception {
-        for (final Map<String, ?> options : List.of(
-                Map.of("sectionColors", Map.of("a", "red", "b", "blue")),
-                Map.of("sectionColors", "a, red, b, blue"),
-                Map.of("sectionColors", List.of("a", "red", "b", "blue")),
-                Map.of("sectionColors", "a; red; b; blue", "sectionColorsDelimiter", ";"))) {
-            final PiePlot<?> plot = (PiePlot<?>) createChart("PieChart", "piedata.xml", options).getPlot();
-            assertEquals(options.toString(), Color.RED, plot.getSectionPaint("a"));
-            assertEquals(options.toString(), Color.BLUE, plot.getSectionPaint("b"));
-        }
-
+    void sectionColorsOfMultiplePies() throws Exception {
         for (final Object colors : List.of("red,blue", List.of("red", "blue"))) {
             assertEquals(Color.RED, createChart("MultiplePieChart", "salesdata.xml", Map.of("sectionColors", colors))
                     .getPlot().getDrawingSupplier().getNextPaint());
@@ -157,7 +163,7 @@ public class ConfigurationTest {
     }
 
     @Test
-    public void allOptionsAreDocumented() throws Exception {
+    void allOptionsAreDocumented() throws Exception {
         final String description = ((FunctionParameterSequenceType) JFreeCharting.signatures[0].getArgumentTypes()[1]).getDescription();
         final String readme = Files.readString(Path.of("README.md"));
         final String code = Files.readString(Path.of("src/main/java/org/exist/xquery/modules/jfreechart/config/Configuration.java"));
@@ -168,8 +174,8 @@ public class ConfigurationTest {
             // keys of the maps of a combined chart and a marker, and the values of legendPosition
             if (!Set.of("type", "weight", "sharedRangeAxis", "value", "from", "to", "label", "color",
                     "top", "bottom", "left", "right").contains(name)) {
-                assertTrue(name, Pattern.compile("\\b" + name + "\\b").matcher(description).find());
-                assertTrue(name, readme.contains("`" + name + "`"));
+                assertTrue(Pattern.compile("\\b" + name + "\\b").matcher(description).find(), name);
+                assertTrue(readme.contains("`" + name + "`"), name);
                 count++;
             }
         }
