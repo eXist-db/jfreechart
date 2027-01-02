@@ -8,7 +8,6 @@ import org.apache.commons.io.output.ByteArrayOutputStream;
 import org.exist.dom.QName;
 import org.exist.http.servlets.HttpResponseWrapper;
 import org.exist.http.servlets.ResponseWrapper;
-import org.exist.xquery.Cardinality;
 import org.exist.xquery.ErrorCodes;
 import org.exist.xquery.FunctionSignature;
 import org.exist.xquery.XPathException;
@@ -25,10 +24,8 @@ import org.exist.xquery.modules.jfreechart.render.RendererFactory;
 import org.exist.xquery.value.Base64BinaryValueType;
 import org.exist.xquery.value.BinaryValueFromInputStream;
 import org.exist.xquery.value.FunctionParameterSequenceType;
-import org.exist.xquery.value.FunctionReturnSequenceType;
 import org.exist.xquery.value.NodeValue;
 import org.exist.xquery.value.Sequence;
-import org.exist.xquery.value.SequenceType;
 import org.jfree.chart.JFreeChart;
 
 import javax.xml.stream.XMLStreamException;
@@ -36,6 +33,11 @@ import javax.xml.stream.XMLStreamReader;
 import java.io.IOException;
 import java.io.OutputStream;
 
+import static org.exist.xquery.FunctionDSL.functionSignature;
+import static org.exist.xquery.FunctionDSL.param;
+import static org.exist.xquery.FunctionDSL.params;
+import static org.exist.xquery.FunctionDSL.returnsNothing;
+import static org.exist.xquery.FunctionDSL.returnsOpt;
 
 /**
  * JFreechart extension functions.
@@ -46,66 +48,36 @@ import java.io.OutputStream;
  */
 public class JFreeCharting extends StrictResponseFunction {
 
-    private static final String function1Txt =
+    private static final String FUNCTION_1_TXT =
             "Render chart using JFreechart. Check documentation on " +
                     "http://www.jfree.org/jfreechart/ for details about chart types, " +
                     "parameters and data structures.";
 
-    private static final String function2Txt = function1Txt +
+    private static final String FUNCTION_2_TXT = FUNCTION_1_TXT +
             " Output is directly streamed into the servlet output stream.";
 
-    private static final String chartText = "The type of chart to render.  Supported chart types: " + JFreeChartFactory.CHART_TYPES;
-    private static final String dataText = "The dataset for the chart type, supplied as JFreechart XML.";
-    // see wiki? /ljo
-    private static final String parametersText = "The configuration for the chart, for example: " +
-            "map { \"title\": \"Sales\", \"width\": 700, \"legend\": true(), \"seriesColors\": (\"orange\", \"blue\") }.  " +
-            "The sectionColors of a pie are a map with the name and the color of each section.  " +
-            "Combined charts need \"charts\": a sequence with a map for each of the datasets.  These maps have the type of the chart, " +
-            "optionally a weight (relative size) and sharedRangeAxis (true() or false(), for the OverlayChart), and the parameters of the chart.  " +
-            "Markers are a map with a value, or a from and a to, and optionally a label and a color.  " +
-            "Supported parameters: " +
-            "imageType (svgz, svg, png or jpg; default svgz) width height title subtitle fontFamily titleFontSize labelFontSize " +
-            "tickLabelFontSize legendFontSize itemLabelFontSize titleColor textColor orientation legend legendPosition " +
-            "chartBackgroundColor plotBackgroundColor padding borderVisible borderColor outlineVisible outlineColor foregroundAlpha " +
-            "tooltips urls categoryAxisLabel valueAxisLabel timeAxisLabel domainAxisLabel rangeAxisLabel categoryAxisColor " +
-            "timeAxisColor valueAxisColor domainAxisColor rangeAxisColor domainAxisVisible rangeAxisVisible domainInverted " +
-            "rangeInverted domainLogarithmic rangeLogarithmic domainLowerBound domainUpperBound rangeLowerBound rangeUpperBound " +
-            "timeLowerBound timeUpperBound domainLowerMargin domainUpperMargin rangeLowerMargin rangeUpperMargin " +
-            "domainAutoRangeIncludesZero rangeAutoRangeIncludesZero domainTickUnit rangeTickUnit domainIntegerTickUnits " +
-            "rangeIntegerTickUnits domainNumberFormat rangeNumberFormat dateFormat timeZone domainVerticalTickLabels " +
-            "categoryLabelPositions domainGridlinesVisible rangeGridlinesVisible gridlineColor domainZeroBaselineVisible " +
-            "rangeZeroBaselineVisible domainMarkers rangeMarkers useDomainNumberAxis useDomainSymbolAxis useRangeSymbolAxis " +
-            "domainGridbandsVisible rangeGridbandsVisible domainCyclePeriod seriesColors lineWidth lineStyles linesVisible " +
-            "shapesVisible onlyShape itemLabelsVisible itemLabelFormat itemLabelNumberFormat categoryItemLabelGeneratorClass " +
-            "categoryItemLabelGeneratorParameter categoryItemLabelGeneratorNumberFormat barWidth barMargin categoryMargin " +
-            "maximumBarWidth barOutlinesVisible stackedAsPercentages useYInterval dotWidth dotHeight histogramBins sectionColors " +
-            "sectionColorsDelimiter pieLabelsVisible pieSectionLabel pieSectionNumberFormat pieSectionPercentFormat " +
-            "pieExplodedSections pieStartAngle pieSectionOutlinesVisible pieShadowColor ringSectionDepth tableOrder ";
+    private static final String CHART_TEXT = "The type of chart to render.  Supported chart types: " + JFreeChartFactory.CHART_TYPES;
+    private static final String DATA_TEXT = "The dataset for the chart type, supplied as XML. See demo app for file formats.";
+    private static final String PARAMETERS_TEXT = "The configuration for the chart as map. See demo app for details.";
 
-    public static final FunctionSignature[] signatures = {
+    private static final FunctionParameterSequenceType[] PARAMETERS = params(
+            param("chart-type", ExistCompatibility.STRING, CHART_TEXT),
+            param("configuration", ExistCompatibility.MAP, PARAMETERS_TEXT),
+            param("data", ExistCompatibility.NODE, DATA_TEXT)
+    );
 
-            new FunctionSignature(
+    public static final FunctionSignature[] FUNCTION_SIGNATURES = {
+            functionSignature(
                     new QName("render", JFreeChartModule.NAMESPACE_URI, JFreeChartModule.PREFIX),
-                    function1Txt,
-                    new SequenceType[]{
-                            new FunctionParameterSequenceType("chart-type", ExistCompatibility.STRING, Cardinality.EXACTLY_ONE, chartText),
-                            new FunctionParameterSequenceType("configuration", ExistCompatibility.MAP, Cardinality.EXACTLY_ONE, parametersText),
-                            new FunctionParameterSequenceType("data", ExistCompatibility.NODE, Cardinality.EXACTLY_ONE,
-                                    dataText)
-                    },
-                    new FunctionReturnSequenceType(ExistCompatibility.BASE64_BINARY, Cardinality.ZERO_OR_ONE, "the generated image")
+                    FUNCTION_1_TXT,
+                    returnsOpt(ExistCompatibility.BASE64_BINARY, "the generated image"),
+                    PARAMETERS
             ),
-
-            new FunctionSignature(
+            functionSignature(
                     new QName("stream-render", JFreeChartModule.NAMESPACE_URI, JFreeChartModule.PREFIX),
-                    function2Txt,
-                    new SequenceType[]{
-                            new FunctionParameterSequenceType("chart-type", ExistCompatibility.STRING, Cardinality.EXACTLY_ONE, chartText),
-                            new FunctionParameterSequenceType("configuration", ExistCompatibility.MAP, Cardinality.EXACTLY_ONE, parametersText),
-                            new FunctionParameterSequenceType("data", ExistCompatibility.NODE, Cardinality.EXACTLY_ONE,
-                                    dataText)
-                    },
-                    new SequenceType(ExistCompatibility.EMPTY_SEQUENCE, Cardinality.EMPTY_SEQUENCE)
+                    FUNCTION_2_TXT,
+                    returnsNothing(),
+                    PARAMETERS
             )
     };
 
@@ -158,7 +130,7 @@ public class JFreeCharting extends StrictResponseFunction {
             } else {
 
                 if (!(response instanceof HttpResponseWrapper)) {
-                    throw (new XPathException(this, ErrorCodes.XPDY0002, signatures[1] + " can only be used within the EXistServlet or XQueryServlet"));
+                    throw (new XPathException(this, ErrorCodes.XPDY0002, FUNCTION_SIGNATURES[1] + " can only be used within the EXistServlet or XQueryServlet"));
                 }
 
                 writeToResponseWrapper(response, image, renderer);

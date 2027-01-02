@@ -12,6 +12,8 @@ import org.exist.xquery.XPathException;
 import java.util.List;
 import java.util.Map;
 
+import static org.exist.xquery.FunctionDSL.functionDefs;
+
 /**
  * JFreeChart module for eXist.
  *
@@ -25,10 +27,7 @@ public class JFreeChartModule extends AbstractInternalModule {
     public static final String INCLUSION_DATE = "2009-04-13";
     public static final String RELEASED_IN_VERSION = "eXist-1.4";
 
-    public static final FunctionDef[] functions = {
-            new FunctionDef(JFreeCharting.signatures[0], JFreeCharting.class),
-            new FunctionDef(JFreeCharting.signatures[1], JFreeCharting.class),
-    };
+    public static final FunctionDef[] functions = functionDefs(JFreeCharting.class, JFreeCharting.FUNCTION_SIGNATURES);
 
     public static final QName EXCEPTION_QNAME =
             new QName("exception", JFreeChartModule.NAMESPACE_URI, JFreeChartModule.PREFIX);

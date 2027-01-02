@@ -91,7 +91,7 @@ class ConfigurationTest {
 
     @Test
     void documentedParametersExist() {
-        final String description = ((FunctionParameterSequenceType) JFreeCharting.signatures[0].getArgumentTypes()[1]).getDescription();
+        final String description = ((FunctionParameterSequenceType) JFreeCharting.FUNCTION_SIGNATURES[0].getArgumentTypes()[1]).getDescription();
         final Set<String> names = new TreeSet<>();
         final Matcher matcher = Pattern.compile("[a-z][A-Za-z]+").matcher(
                 description.substring(description.indexOf("Supported parameters:") + 21).replaceAll("\\(.*?\\)", ""));
@@ -164,7 +164,7 @@ class ConfigurationTest {
 
     @Test
     void allOptionsAreDocumented() throws Exception {
-        final String description = ((FunctionParameterSequenceType) JFreeCharting.signatures[0].getArgumentTypes()[1]).getDescription();
+        final String description = ((FunctionParameterSequenceType) JFreeCharting.FUNCTION_SIGNATURES[0].getArgumentTypes()[1]).getDescription();
         final String readme = Files.readString(Path.of("README.md"));
         final String code = Files.readString(Path.of("src/main/java/org/exist/xquery/modules/jfreechart/config/Configuration.java"));
         final Matcher matcher = Pattern.compile("case \"([a-zA-Z]+)\":").matcher(code);
