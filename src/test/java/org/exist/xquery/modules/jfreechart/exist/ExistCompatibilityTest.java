@@ -4,6 +4,7 @@
  */
 package org.exist.xquery.modules.jfreechart.exist;
 
+import org.exist.xquery.modules.jfreechart.ConvertFunction;
 import org.exist.xquery.modules.jfreechart.JFreeCharting;
 import org.exist.xquery.value.FunctionParameterSequenceType;
 import org.exist.xquery.value.SequenceType;
@@ -33,6 +34,7 @@ class ExistCompatibilityTest {
         assertEquals("configuration", ((FunctionParameterSequenceType) parameters[1]).getAttributeName());
         assertEquals("xs:base64Binary", Type.getTypeName(JFreeCharting.FUNCTION_SIGNATURES[0].getReturnType().getPrimaryType()));
         assertEquals("empty-sequence()", Type.getTypeName(JFreeCharting.FUNCTION_SIGNATURES[1].getReturnType().getPrimaryType()));
+        assertEquals("document-node()", Type.getTypeName(ConvertFunction.FUNCTION_SIGNATURE.getReturnType().getPrimaryType()));
     }
 
     /**

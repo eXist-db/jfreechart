@@ -37,6 +37,7 @@
             <li>New example application with all charts. Each chart has an example query, the XML data, and a list of all
                 options.</li>
             <li>Charts can be created as SVG, PNG and JPG. The default is now compressed SVG instead of PNG.</li>
+            <li>New function jfreechart:convert, that returns a chart as an SVG document for use in XQuery.</li>
             <li>The configuration is now a map instead of XML. Existing queries must be changed, see the README.</li>
             <li>Removed the 3D charts. Use the same name without 3D, for example BarChart.</li>
             <li>Addressed potential security issues.</li>

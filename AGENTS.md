@@ -31,8 +31,9 @@ versions of eXist-db, and the linters.
 | Path | Contents |
 | --- | --- |
 | `src/main/java/.../jfreechart/JFreeCharting.java` | The XQuery functions `render` and `stream-render`, and their documentation |
+| `src/main/java/.../jfreechart/ConvertFunction.java` | The XQuery function `convert`, that returns an SVG document |
 | `src/main/java/.../jfreechart/config/` | `Configuration.java` reads and validates the options |
-| `src/main/java/.../jfreechart/exist/` | Reads the maps and nodes of eXist-db; `ExistCompatibility.java` has the differences between the versions |
+| `src/main/java/.../jfreechart/exist/` | Reads the maps and nodes of eXist-db, and creates nodes; `ExistCompatibility.java` has the differences between the versions |
 | `src/main/java/.../jfreechart/data/` | `DatasetBuilder.java` creates the datasets of JFreeChart |
 | `src/main/java/.../jfreechart/chart/` | `JFreeChartFactory.java` creates the chart for a chart type, with a separate factory for some of the types |
 | `src/main/java/.../jfreechart/style/` | Applies the options: `PlotStyle.java` for the plot and axes, `ChartStyle.java` for what many chart types have |
@@ -120,7 +121,7 @@ Prompts that start this work:
   documentation, `options.xml` or the example application.
 - Edit the name, type, limits and example of an `<option>` by hand, and keep the options sorted by name. An example is
   XQuery, and is only for an option without limits or fixed values; the test verifies these with `Configuration.java`.
-- `tooltips` and `urls` have no charts, because these have no effect on images.
+- `tooltips`, `urls` and `svgIdPrefix` have no charts, because these have no effect on images.
 
 ### Files
 
