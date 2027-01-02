@@ -36,7 +36,7 @@ function app:image-types($node as node(), $model as map(*), $imageType as xs:str
 };
 
 (:~
- : Replaces each link to a query by its chart, sorted by name.
+ : Shows the charts of examples.xml, sorted by name.
  :
  : The browser loads a chart when it is almost visible. It needs the size for this, all examples have the same one.
  :
@@ -47,20 +47,20 @@ declare
 function app:charts($node as node(), $model as map(*), $imageType as xs:string) {
     <div id="{$node/@id}" class="{$node/@class}">
         {
-            for $link in $node/*:a
-            let $name := normalize-space($link)
+            for $example in $config:examples
+            let $name := string($example/@name)
             order by lower-case($name)
             return
-                <figure class="chart card" data-type="{app:data-type($link/@data-xml)}">
-                    <img class="card-img-top" src="{$link/@href}?imageType={app:image-type($imageType)}" alt="{$name}"
+                <figure class="chart card" data-type="{app:data-type($example/@data)}">
+                    <img class="card-img-top" src="examples/{$example/@query}?imageType={app:image-type($imageType)}" alt="{$name}"
                         width="700" height="500" loading="lazy"/>
                     <figcaption class="card-body">
                         <span class="chart-name" tabindex="0" data-bs-toggle="tooltip"
-                            title="{substring-after($link/@href, "/")}">{$name}</span>
+                            title="{$example/@query}">{$name}</span>
                         <a class="show-source btn btn-sm btn-outline-primary"
-                            href="{replace($link/@href, "^examples/", "sources/")}">Query</a>
-                        <a class="show-source show-data btn btn-sm btn-outline-primary" href="{$link/@data-xml}">Data</a>
-                        <a class="show-source btn btn-sm btn-outline-primary" href="options.xml#{$link/@data-chart}">Options</a>
+                            href="sources/{$example/@query}">Query</a>
+                        <a class="show-source show-data btn btn-sm btn-outline-primary" href="examples/{$example/@data}">Data</a>
+                        <a class="show-source btn btn-sm btn-outline-primary" href="options.xml#{$example/@chart}">Options</a>
                     </figcaption>
                 </figure>
         }
@@ -70,8 +70,8 @@ function app:charts($node as node(), $model as map(*), $imageType as xs:string) 
 (:~
  : Get the type of the data of a chart, this is the name of the root element.
  :)
-declare %private function app:data-type($path as xs:string) as xs:string {
-    local-name(doc($config:app-root || "/" || $path)/*)
+declare %private function app:data-type($document as xs:string) as xs:string {
+    local-name(doc($config:app-root || "/examples/" || $document)/*)
 };
 
 (:~

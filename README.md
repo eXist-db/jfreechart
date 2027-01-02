@@ -224,6 +224,12 @@ The package is assembled by the [Gradle XAR Plugin](https://github.com/eXist-db/
 The code is compiled for Java 8 and eXist-db 6.4, and tested with eXist-db 6.4 and 7. `ExistCompatibility.java` has the
 differences between these: do not use the constants of `Type`, or methods of `DBBroker`, directly.
 
+To update the lists of charts and options of the example application, after a change of an example, chart type or option:
+
+```bash
+java src/test/tools/UpdateExamples.java
+```
+
 To check the example application of an installed package in a running eXist-db:
 
 ```bash

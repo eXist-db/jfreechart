@@ -218,6 +218,8 @@ options.xml%00.png
 options.xml%0a
 optionsxxml
 examples/options.xml
+examples.xml
+examples/../examples.xml
 examples/../options.xml
 options.xml?_query=1
 options.xml?_xsl=/db/apps/jfreechart/repo.xml

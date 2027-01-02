@@ -36,8 +36,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -208,8 +206,8 @@ public class ChartOptionsTest {
     @Test
     public void effects() throws Exception {
         final Map<String, String> charts = new TreeMap<>();
-        for (final Link link : readLinks()) {
-            charts.putIfAbsent(link.chartType(), link.data());
+        for (final Element example : getElements(RESOURCES.resolve("examples.xml"), "example")) {
+            charts.putIfAbsent(example.getAttribute("chart"), example.getAttribute("data"));
         }
 
         // for each option and default, the chart types
@@ -239,7 +237,7 @@ public class ChartOptionsTest {
             Files.createDirectories(EXPECTED.getParent());
             Files.writeString(EXPECTED, expected);
         }
-        assertEquals("The charts in options.xml are not correct. Check the differences with " + EXPECTED + ", and copy it to " + OPTIONS + ".",
+        assertEquals("The charts in options.xml are not correct. Run: java src/test/tools/UpdateExamples.java",
                 expected.toString(), Files.readString(OPTIONS));
     }
 
@@ -475,37 +473,11 @@ public class ChartOptionsTest {
         RendererFactory.getRenderer(config.getImageType());
     }
 
-    /**
-     * The page must show the options of the chart that the query creates.
-     */
-    @Test
-    public void chartTypesOfThePage() throws Exception {
-        final List<Link> links = readLinks();
-        assertFalse(links.isEmpty());
-        for (final Link link : links) {
-            final Matcher query = Pattern.compile("stream-render\\(\"(\\w+)\"").matcher(Files.readString(RESOURCES.resolve(link.query())));
-            assertTrue(link.query(), query.find());
-            assertEquals(link.query(), query.group(1), link.chartType());
-            assertNotEquals(link.query(), "", link.data());
-        }
-    }
-
-    private record Link(String query, String data, String chartType) {
-    }
-
-    private static List<Link> readLinks() throws Exception {
-        final List<Link> links = new ArrayList<>();
-        for (final Element link : getElements(RESOURCES.resolve("index.html"), "a")) {
-            links.add(new Link(link.getAttribute("href"), link.getAttribute("data-xml").replace("examples/", ""), link.getAttribute("data-chart")));
-        }
-        return links;
-    }
-
     private static List<Element> readOptions() throws Exception {
         return getElements(OPTIONS, "option");
     }
 
-    private static List<Element> getElements(final Path file, final String name) throws Exception {
+    static List<Element> getElements(final Path file, final String name) throws Exception {
         final Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file.toFile());
         final NodeList nodes = document.getElementsByTagName(name);
         final List<Element> elements = new ArrayList<>();

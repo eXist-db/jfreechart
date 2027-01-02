@@ -16,7 +16,7 @@ declare variable $exist:root external;
 :)
 declare variable $local:resources := "^/(icon\.png|options\.xml|examples/[a-z-]+\.(xq|xml)|resources/(css|images|js)/[a-z-]+\.(css|js|png))$";
 
-(: The text of an example query: a name without a path. The module checks that the query is on the page. :)
+(: The text of an example query: a name without a path. The module checks that the query is in examples.xml. :)
 declare variable $local:sources := "^/sources/([a-z-]+\.xq)$";
 
 (: Other parameters, like _query and _xsl, have a meaning for eXist-db :)

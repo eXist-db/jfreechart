@@ -6,7 +6,7 @@
     The options of each chart type, with the type, an example and the default of the value. The page shows these for a chart,
     in the same order: sorted by name.
     Do not edit the <charts>: ChartOptionsTest renders all charts to find the options that have an effect, and the
-    defaults. When these are not correct, the test writes a new version of this document to build/options.xml.
+    defaults. To update these: java src/test/tools/UpdateExamples.java
 -->
 <options>
     <option name="barMargin" type="number" minimum="0" maximum="1">

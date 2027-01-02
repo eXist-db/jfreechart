@@ -35,6 +35,9 @@ declare variable $config:app-root :=
 
 declare variable $config:repo-descriptor := doc(concat($config:app-root, "/repo.xml"))/repo:meta;
 
+(: The charts on the page. Only the text of these queries can be shown. :)
+declare variable $config:examples := doc($config:app-root || "/examples.xml")/examples/example;
+
 declare variable $config:expath-descriptor := doc(concat($config:app-root, "/expath-pkg.xml"))/expath:package;
 
 (:~
