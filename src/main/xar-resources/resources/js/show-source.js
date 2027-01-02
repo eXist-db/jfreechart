@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 The eXist-db Project
  * SPDX-License-Identifier: LGPL-2.1-or-later
  *
- * Shows the XML data and the query of a chart in a popup window.
+ * Shows the XML data, the query and the options of a chart in a popup window.
  *
  * Without this script the links just open the document.
  */
@@ -170,6 +170,61 @@
         return result;
     };
 
+    const createElement = (name, className, ...children) => {
+        const element = document.createElement(name);
+        element.className = className;
+        element.append(...children);
+        return element;
+    };
+
+    const createCode = content => createElement("pre", "p-3 mb-0", createElement("code", "", content));
+
+    /** Write a value like in a query: a text has quotes, a number or boolean has not. */
+    const quote = (value, type) => ["boolean", "integer", "number"].includes(type) ? value : `"${value}"`;
+
+    /** Get the possible values of an option, or an example when there are many. */
+    const describeExample = option => {
+        const type = option.getAttribute("type");
+        const above = option.getAttribute("above");
+        const minimum = option.getAttribute("minimum");
+        const values = type === "boolean" ? "true false" : option.getAttribute("values");
+        if (values) {
+            return values.split(" ").map(value => quote(value, type)).join(", ");
+        }
+        if (above) {
+            return `more than ${above}`;
+        }
+        return minimum ? `${minimum} to ${option.getAttribute("maximum")}` : option.getAttribute("example");
+    };
+
+    /** Create a table with the options of a chart type. */
+    const createOptions = (xml, chartType) => {
+        const options = new DOMParser().parseFromString(xml, "application/xml").querySelectorAll("option");
+        const rows = [];
+        for (const option of options) {
+            const charts = [...option.children].find(element => element.textContent.trim().split(/\s+/).includes(chartType));
+            if (charts) {
+                const value = charts.getAttribute("default");
+                rows.push(createElement("tr", "",
+                    createElement("td", "", createElement("code", "", option.getAttribute("name"))),
+                    createElement("td", "", option.getAttribute("type")),
+                    createElement("td", "text-break", createElement("code", "", describeExample(option))),
+                    createElement("td", "", value === null ? "" : createElement("code", "", quote(value, option.getAttribute("type"))))));
+            }
+        }
+        if (!rows.length) {
+            throw new Error(`no options for ${chartType}`);
+        }
+        const titles = ["Name", "Type", "Example", "Default"].map(name => {
+            const title = createElement("th", "", name);
+            title.scope = "col";
+            return title;
+        });
+        return createElement("table", "table table-sm mb-0",
+            createElement("thead", "sticky-top", createElement("tr", "", ...titles)),
+            createElement("tbody", "", ...rows));
+    };
+
     const dialog = document.createElement("dialog");
     dialog.className = "source";
     dialog.setAttribute("aria-labelledby", "source-title");
@@ -178,11 +233,11 @@
             <h2 id="source-title" class="h5 text-break mb-0"></h2>
             <button type="button" class="btn-close" aria-label="Close"></button>
         </header>
-        <pre class="p-3 mb-0" tabindex="0"><code></code></pre>`;
+        <div class="source-content" tabindex="0"></div>`;
     document.body.append(dialog);
 
     const title = dialog.querySelector("h2");
-    const code = dialog.querySelector("code");
+    const body = dialog.querySelector(".source-content");
 
     dialog.querySelector("button").addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", event => {
@@ -196,8 +251,9 @@
 
     const show = async url => {
         current = url;
-        title.textContent = url.split("/").pop();
-        code.textContent = "Loading…";
+        const [name, chartType] = url.split("/").pop().split("#");
+        title.textContent = chartType ? `Options of ${chartType}` : name;
+        body.replaceChildren(createCode("Loading…"));
         dialog.showModal();
         let content;
         try {
@@ -206,14 +262,18 @@
                 throw new Error(`HTTP status ${response.status}`);
             }
             const text = await response.text();
-            content = url.endsWith(".xq") ? highlightXQuery(text) : highlightXml(format(text));
+            if (chartType) {
+                content = createOptions(text, chartType);
+            } else {
+                content = createCode(name.endsWith(".xq") ? highlightXQuery(text) : highlightXml(format(text)));
+            }
         } catch (error) {
-            content = `This cannot be loaded: ${error.message}`;
+            content = createCode(`This cannot be loaded: ${error.message}`);
         }
         // another chart can have been selected in the meantime
         if (current === url) {
-            code.replaceChildren(content);
-            code.parentElement.scrollTop = 0;
+            body.replaceChildren(content);
+            body.scrollTop = 0;
         }
     };
 

@@ -14,7 +14,7 @@ declare variable $exist:root external;
     Only these resources are available. All others are rejected, because eXist-db would resolve a path like
     "examples/../../../data.xml" to a document outside of this application.
 :)
-declare variable $local:resources := "^/(icon\.png|examples/[a-z-]+\.(xq|xml)|resources/(css|images|js)/[a-z-]+\.(css|js|png))$";
+declare variable $local:resources := "^/(icon\.png|options\.xml|examples/[a-z-]+\.(xq|xml)|resources/(css|images|js)/[a-z-]+\.(css|js|png))$";
 
 (: The text of an example query: a name without a path. The module checks that the query is on the page. :)
 declare variable $local:sources := "^/sources/([a-z-]+\.xq)$";

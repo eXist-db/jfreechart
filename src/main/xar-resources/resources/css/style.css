@@ -77,9 +77,9 @@ main {
     display: none;
 }
 
-/* popup window with the XML data or the query of a chart */
+/* popup window with the XML data, the query or the options of a chart */
 .source {
-    width: min(50rem, 90vw);
+    width: min(60rem, 90vw);
     max-height: 85vh;
     padding: 0;
     border: 0;
@@ -95,8 +95,21 @@ main {
     flex-direction: column;
 }
 
+.source-content {
+    overflow: auto;
+}
+
+.source pre {
+    overflow: visible;
+}
+
 .source code {
     color: inherit;
+}
+
+.source th:first-child,
+.source td:first-child {
+    padding-left: 1rem;
 }
 
 .source-tag,

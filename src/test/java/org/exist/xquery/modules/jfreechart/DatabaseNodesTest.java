@@ -15,6 +15,7 @@ import org.exist.xquery.XPathException;
 import org.exist.xquery.XQuery;
 import org.exist.xquery.XQueryContext;
 import org.exist.xquery.functions.map.AbstractMapType;
+import org.exist.xquery.modules.jfreechart.config.Configuration;
 import org.exist.xquery.modules.jfreechart.data.DatasetBuilder;
 import org.exist.xquery.modules.jfreechart.exist.MapReader;
 import org.exist.xquery.modules.jfreechart.exist.NodeReader;
@@ -40,6 +41,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TimeZone;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.zip.GZIPInputStream;
 
@@ -185,6 +188,25 @@ public class DatabaseNodesTest {
                     "import module namespace jfreechart = 'http://exist-db.org/xquery/jfreechart'; jfreechart:" + call, DatabaseNodesTest::readBinary));
             assertTrue(ex.getMessage(), ex.getMessage().contains("3D' is not available"));
         }
+    }
+
+    /**
+     * The example application shows these, so it must be possible to copy them to a query.
+     */
+    @Test
+    public void examplesOfOptions() throws Exception {
+        final Matcher option = Pattern.compile("<option name=\"(\\w+)\"[^>]* example='([^']+)'").matcher(
+                Files.readString(Path.of("src/main/xar-resources/options.xml")));
+        int count = 0;
+        while (option.find()) {
+            final String config = "map { '" + option.group(1) + "': " + option.group(2) + " }";
+            query(config, (broker, result) -> {
+                new Configuration().parse(MapReader.read((AbstractMapType) result.itemAt(0)));
+                return null;
+            });
+            count++;
+        }
+        assertTrue(count > 40);
     }
 
     @Test

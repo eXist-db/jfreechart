@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2027 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    The options of each chart type, with the type, an example and the default of the value. The page shows these for a chart,
+    in the same order: sorted by name.
+    Do not edit the <charts>: ChartOptionsTest renders all charts to find the options that have an effect, and the
+    defaults. When these are not correct, the test writes a new version of this document to build/options.xml.
+-->
+<options>
+    <option name="barMargin" type="number" minimum="0" maximum="1">
+        <charts default="0">ClusteredXYBarChart Histogram StackedXYBarChart TimeSeriesBarChart XYBarChart XYIntervalBarChart</charts>
+        <charts default="0.2">BarChart BoxAndWhiskerChart GanttChart GroupedStackedBarChart IntervalBarChart StatisticalBarChart WaterfallChart</charts>
+    </option>
+    <option name="barOutlinesVisible" type="boolean">
+        <charts default="false">BarChart ClusteredXYBarChart GanttChart GroupedStackedBarChart Histogram IntervalBarChart LayeredBarChart StackedBarChart StackedXYBarChart StatisticalBarChart TimeSeriesBarChart WaterfallChart XYBarChart XYIntervalBarChart</charts>
+    </option>
+    <option name="barWidth" type="number" minimum="0.01" maximum="1">
+        <charts default="0.8">ClusteredXYBarChart StackedXYBarChart TimeSeriesBarChart XYIntervalBarChart</charts>
+        <charts default="1">XYBarChart</charts>
+    </option>
+    <option name="borderColor" type="color" example='"orange"'>
+        <charts default="black">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="borderVisible" type="boolean">
+        <charts default="false">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="categoryAxisColor" type="color" example='"orange"'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart CategoryScatterPlot CategoryStepChart GanttChart GroupedStackedBarChart IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SpiderWebChart StackedAreaChart StackedBarChart StatisticalBarChart StatisticalLineChart WaterfallChart</charts>
+    </option>
+    <option name="categoryAxisLabel" type="text" example='"Quarter"'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart CategoryScatterPlot CategoryStepChart GanttChart GroupedStackedBarChart IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart StackedAreaChart StatisticalBarChart StatisticalLineChart WaterfallChart</charts>
+    </option>
+    <option name="categoryItemLabelGeneratorClass" type="class" values="StandardCategoryItemLabelGenerator IntervalCategoryItemLabelGenerator">
+        <charts>AreaChart BarChart CategoryStepChart GanttChart GroupedStackedBarChart IntervalBarChart LayeredBarChart LevelChart LineChart StackedAreaChart StackedBarChart StatisticalBarChart StatisticalLineChart WaterfallChart</charts>
+    </option>
+    <option name="categoryItemLabelGeneratorNumberFormat" type="number format" example='"#,##0.00"'>
+        <charts default="0">AreaChart BarChart CategoryStepChart GanttChart GroupedStackedBarChart IntervalBarChart LayeredBarChart LevelChart LineChart StackedAreaChart StackedBarChart StatisticalBarChart StatisticalLineChart WaterfallChart</charts>
+    </option>
+    <option name="categoryItemLabelGeneratorParameter" type="label format" example='"{1}: {2}"'>
+        <charts default="{2}">AreaChart BarChart CategoryStepChart GanttChart GroupedStackedBarChart IntervalBarChart LayeredBarChart LevelChart LineChart StackedAreaChart StackedBarChart StatisticalBarChart StatisticalLineChart WaterfallChart</charts>
+    </option>
+    <option name="categoryLabelPositions" type="text" values="UP_45 UP_90 DOWN_45 DOWN_90">
+        <charts>AreaChart BarChart BoxAndWhiskerChart CategoryScatterPlot CategoryStepChart GanttChart GroupedStackedBarChart IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart StackedAreaChart StackedBarChart StatisticalBarChart StatisticalLineChart WaterfallChart</charts>
+    </option>
+    <option name="categoryMargin" type="number" minimum="0" maximum="1">
+        <charts default="0">AreaChart StackedAreaChart WaterfallChart</charts>
+        <charts default="0.2">BarChart BoxAndWhiskerChart CategoryScatterPlot CategoryStepChart GanttChart GroupedStackedBarChart IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart StackedBarChart StatisticalBarChart StatisticalLineChart</charts>
+    </option>
+    <option name="chartBackgroundColor" type="color" example='"orange"'>
+        <charts>SpiderWebChart</charts>
+        <charts default="white">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="charts" type="list of maps" example='(map { "type": "BarChart" }, map { "type": "LineChart" })'>
+        <charts>CombinedDomainChart CombinedRangeChart OverlayChart</charts>
+    </option>
+    <option name="dateFormat" type="date format" example='"d MMM yyyy"'>
+        <charts>CandlestickChart GanttChart HighLowChart TimeSeriesBarChart TimeSeriesChart WindPlot XYBoxAndWhiskerChart</charts>
+    </option>
+    <option name="domainAutoRangeIncludesZero" type="boolean">
+        <charts default="true">BubbleChart ClusteredXYBarChart ColorScatterPlot DeviationChart DeviationStepChart FastScatterPlot Histogram ScatterPlot StackedXYAreaChart StackedXYBarChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart</charts>
+    </option>
+    <option name="domainAxisColor" type="color" example='"orange"'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainAxisLabel" type="text" example='"Distance"'>
+        <charts>BubbleChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot HeatMapChart Histogram SamplingXYLineChart ScatterPlot StackedBarChart StackedXYAreaChart StackedXYBarChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainAxisVisible" type="boolean">
+        <charts default="true">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainCyclePeriod" type="number" above="0">
+        <charts>CyclicXYLineChart</charts>
+    </option>
+    <option name="domainGridbandsVisible" type="boolean">
+        <charts default="false">BubbleChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart HeatMapChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainGridlinesVisible" type="boolean">
+        <charts default="false">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart PolarChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainIntegerTickUnits" type="boolean">
+        <charts default="false">BubbleChart ClusteredXYBarChart ColorScatterPlot DeviationChart DeviationStepChart HeatMapChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainInverted" type="boolean">
+        <charts default="false">BubbleChart CandlestickChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot HeatMapChart HighLowChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart TimeSeriesBarChart TimeSeriesChart VectorPlot WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainLogarithmic" type="boolean">
+        <charts default="false">BubbleChart ClusteredXYBarChart ColorScatterPlot DeviationChart DeviationStepChart HeatMapChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainLowerBound" type="number" example='-10'>
+        <charts>BubbleChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart HeatMapChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainLowerMargin" type="number" example='0.1'>
+        <charts default="0">HeatMapChart StackedXYAreaChart</charts>
+        <charts default="0.02">TimeSeriesChart</charts>
+        <charts default="0.05">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart DeviationChart DeviationStepChart GanttChart GroupedStackedBarChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart ScatterPlot StackedAreaChart StackedBarChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart</charts>
+    </option>
+    <option name="domainMarkers" type="list of maps" example='map { "value": 60, "label": "Target" }'>
+        <charts>BubbleChart CandlestickChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart HeatMapChart HighLowChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart TimeSeriesBarChart TimeSeriesChart VectorPlot WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainNumberFormat" type="number format" example='"#,##0.00"'>
+        <charts>BubbleChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot HeatMapChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainTickUnit" type="number" above="0">
+        <charts>BubbleChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot HeatMapChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainUpperBound" type="number" example='100'>
+        <charts>BubbleChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart HeatMapChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainUpperMargin" type="number" example='0.1'>
+        <charts default="0">HeatMapChart StackedXYAreaChart</charts>
+        <charts default="0.02">TimeSeriesChart</charts>
+        <charts default="0.05">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot DeviationChart DeviationStepChart GanttChart GroupedStackedBarChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainVerticalTickLabels" type="boolean">
+        <charts default="false">BubbleChart CandlestickChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot HeatMapChart HighLowChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart TimeSeriesBarChart TimeSeriesChart VectorPlot WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="domainZeroBaselineVisible" type="boolean">
+        <charts default="true">BubbleChart ClusteredXYBarChart ColorScatterPlot DeviationChart DeviationStepChart HeatMapChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="dotHeight" type="integer" minimum="1" maximum="1000">
+        <charts default="1">BubbleChart CandlestickChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart HeatMapChart HighLowChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart TimeSeriesBarChart TimeSeriesChart VectorPlot WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="dotWidth" type="integer" minimum="1" maximum="1000">
+        <charts default="1">BubbleChart CandlestickChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart HeatMapChart HighLowChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart TimeSeriesBarChart TimeSeriesChart VectorPlot WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="fontFamily" type="text" example='"Serif"'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="foregroundAlpha" type="number" minimum="0" maximum="1">
+        <charts default="0.5">XYAreaChart</charts>
+        <charts default="1">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="gridlineColor" type="color" example='"orange"'>
+        <charts default="silver">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart PolarChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="height" type="integer" minimum="1" maximum="10000">
+        <charts default="300">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="histogramBins" type="integer" minimum="1" maximum="10000">
+        <charts default="10">Histogram</charts>
+    </option>
+    <option name="imageType" type="text" values="svgz svg png jpg">
+        <charts default="svgz">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="itemLabelFontSize" type="number" minimum="1" maximum="200">
+        <charts default="10">CyclicXYLineChart DeviationChart DeviationStepChart HeatMapChart XYBezierChart XYDifferenceChart XYErrorChart XYSplineChart</charts>
+        <charts default="12">AreaChart BarChart BubbleChart CategoryStepChart ClusteredXYBarChart GanttChart GroupedStackedBarChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart WaterfallChart XYBarChart XYIntervalBarChart XYLineChart XYStepChart</charts>
+    </option>
+    <option name="itemLabelFormat" type="label format" example='"{1}: {2}"'>
+        <charts default="{2}">AreaChart BarChart BubbleChart CategoryStepChart ClusteredXYBarChart CyclicXYLineChart DeviationChart DeviationStepChart GanttChart GroupedStackedBarChart HeatMapChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart WaterfallChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepChart</charts>
+    </option>
+    <option name="itemLabelNumberFormat" type="number format" example='"#,##0.00"'>
+        <charts default="0.##">AreaChart BarChart BubbleChart CategoryStepChart ClusteredXYBarChart CyclicXYLineChart DeviationChart DeviationStepChart GanttChart GroupedStackedBarChart HeatMapChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart WaterfallChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepChart</charts>
+    </option>
+    <option name="itemLabelsVisible" type="boolean">
+        <charts default="false">AreaChart BarChart BubbleChart CategoryStepChart ClusteredXYBarChart CyclicXYLineChart DeviationChart DeviationStepChart GanttChart GroupedStackedBarChart HeatMapChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart WaterfallChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepChart</charts>
+    </option>
+    <option name="labelFontSize" type="number" minimum="1" maximum="200">
+        <charts default="10">SpiderWebChart</charts>
+        <charts default="12">MultiplePieChart PieChart PieComparisonChart RingChart</charts>
+        <charts default="14">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="legend" type="boolean">
+        <charts default="false">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CyclicXYLineChart DeviationChart DeviationStepChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="legendFontSize" type="number" minimum="1" maximum="200">
+        <charts default="12">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart CombinedDomainChart CombinedRangeChart CyclicXYLineChart DeviationChart DeviationStepChart GanttChart GroupedStackedBarChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="legendPosition" type="text" values="top bottom left right">
+        <charts default="bottom">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart CombinedDomainChart CombinedRangeChart CyclicXYLineChart DeviationChart DeviationStepChart GanttChart GroupedStackedBarChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+        <charts default="right">ColorScatterPlot HeatMapChart</charts>
+    </option>
+    <option name="lineStyles" type="list of texts" values="solid dashed dotted">
+        <charts>SpiderWebChart</charts>
+        <charts default="solid">AreaChart BoxAndWhiskerChart CandlestickChart CategoryStepChart CyclicXYLineChart DeviationChart DeviationStepChart HighLowChart LevelChart LineChart MinMaxChart PolarChart SamplingXYLineChart StatisticalLineChart TimeSeriesChart VectorPlot WindPlot XYAreaChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="linesVisible" type="boolean">
+        <charts default="false">ScatterPlot XYErrorChart</charts>
+        <charts default="true">CyclicXYLineChart DeviationChart DeviationStepChart LineChart StatisticalLineChart TimeSeriesChart XYBezierChart XYLineChart XYSplineChart</charts>
+    </option>
+    <option name="lineWidth" type="number" minimum="0" maximum="1000">
+        <charts default="0.5">SpiderWebChart</charts>
+        <charts default="1">AreaChart BoxAndWhiskerChart CandlestickChart CategoryStepChart CyclicXYLineChart DeviationChart DeviationStepChart HighLowChart LevelChart LineChart MinMaxChart PolarChart SamplingXYLineChart StatisticalLineChart TimeSeriesChart VectorPlot WindPlot XYAreaChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="maximumBarWidth" type="number" minimum="0" maximum="1">
+        <charts default="1">BarChart BoxAndWhiskerChart GanttChart GroupedStackedBarChart IntervalBarChart LayeredBarChart StackedBarChart StatisticalBarChart WaterfallChart</charts>
+    </option>
+    <option name="onlyShape" type="boolean">
+        <charts default="false">AreaChart BarChart BoxAndWhiskerChart CategoryScatterPlot CategoryStepChart GanttChart GroupedStackedBarChart IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart StackedAreaChart StackedBarChart StatisticalBarChart StatisticalLineChart WaterfallChart</charts>
+    </option>
+    <option name="orientation" type="text" values="Horizontal Vertical">
+        <charts default="Horizontal">AreaChart BarChart BoxAndWhiskerChart BubbleChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart GroupedStackedBarChart HeatMapChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart VectorPlot WaterfallChart XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="outlineColor" type="color" example='"orange"'>
+        <charts default="gray">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart MultiplePieChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="outlineVisible" type="boolean">
+        <charts default="true">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart MultiplePieChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="padding" type="integer" minimum="0" maximum="1000">
+        <charts default="0">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="pieExplodedSections" type="map of numbers" example='map { "Java": 0.2 }'>
+        <charts>PieChart RingChart</charts>
+    </option>
+    <option name="pieLabelsVisible" type="boolean">
+        <charts default="true">MultiplePieChart PieChart PieComparisonChart RingChart</charts>
+    </option>
+    <option name="pieSectionLabel" type="label format" example='"{0}: {2}"'>
+        <charts default="{0}">MultiplePieChart PieChart PieComparisonChart RingChart</charts>
+    </option>
+    <option name="pieSectionNumberFormat" type="number format" example='"#,##0.00"'>
+        <charts default="0">MultiplePieChart PieChart PieComparisonChart RingChart</charts>
+    </option>
+    <option name="pieSectionOutlinesVisible" type="boolean">
+        <charts default="true">MultiplePieChart PieChart PieComparisonChart RingChart</charts>
+    </option>
+    <option name="pieSectionPercentFormat" type="number format" example='"0.0%"'>
+        <charts default="0.0%">MultiplePieChart PieChart PieComparisonChart RingChart</charts>
+    </option>
+    <option name="pieShadowColor" type="color" example='"orange"'>
+        <charts>MultiplePieChart PieChart PieComparisonChart RingChart</charts>
+    </option>
+    <option name="pieStartAngle" type="number" example='90'>
+        <charts default="90">MultiplePieChart PieChart PieComparisonChart RingChart</charts>
+    </option>
+    <option name="plotBackgroundColor" type="color" example='"orange"'>
+        <charts default="white">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeAutoRangeIncludesZero" type="boolean">
+        <charts default="true">AreaChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot HeatMapChart HighLowChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeAxisColor" type="color" example='"orange"'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeAxisLabel" type="text" example='"Speed"'>
+        <charts>BubbleChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot HeatMapChart Histogram SamplingXYLineChart ScatterPlot StackedBarChart StackedXYAreaChart StackedXYBarChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeAxisVisible" type="boolean">
+        <charts default="true">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart PolarChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeGridbandsVisible" type="boolean">
+        <charts default="false">BubbleChart CandlestickChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart HeatMapChart HighLowChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart TimeSeriesBarChart TimeSeriesChart VectorPlot WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeGridlinesVisible" type="boolean">
+        <charts default="false">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart PolarChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeIntegerTickUnits" type="boolean">
+        <charts default="false">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeInverted" type="boolean">
+        <charts default="false">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart PolarChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeLogarithmic" type="boolean">
+        <charts default="false">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeLowerBound" type="number" example='-10'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart DialChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart PolarChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeLowerMargin" type="number" example='0.1'>
+        <charts default="0">HeatMapChart</charts>
+        <charts default="0.05">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart GroupedStackedBarChart HighLowChart IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeMarkers" type="list of maps" example='map { "from": 20, "to": 40, "color": "green" }'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeNumberFormat" type="number format" example='"#,##0.00"'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart PolarChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeTickUnit" type="number" above="0">
+        <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart PolarChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeUpperBound" type="number" example='100'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart DialChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart PolarChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeUpperMargin" type="number" example='0.1'>
+        <charts>CyclicXYLineChart</charts>
+        <charts default="0">HeatMapChart</charts>
+        <charts default="0.05">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot DeviationChart DeviationStepChart GroupedStackedBarChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="rangeZeroBaselineVisible" type="boolean">
+        <charts default="true">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="ringSectionDepth" type="number" minimum="0" maximum="1">
+        <charts default="0.2">RingChart</charts>
+    </option>
+    <option name="sectionColors" type="map or list of colors" example='map { "Java": "orange" }'>
+        <charts>MultiplePieChart PieChart RingChart</charts>
+    </option>
+    <option name="sectionColorsDelimiter" type="text" example='";"'>
+        <charts default=",">MultiplePieChart PieChart RingChart</charts>
+    </option>
+    <option name="seriesColors" type="list of colors" example='("orange", "1E90FF")'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart PolarChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="shapesVisible" type="boolean">
+        <charts default="false">CyclicXYLineChart DeviationChart DeviationStepChart LineChart TimeSeriesChart XYLineChart</charts>
+        <charts default="true">PolarChart ScatterPlot StatisticalLineChart XYBezierChart XYErrorChart XYSplineChart</charts>
+    </option>
+    <option name="stackedAsPercentages" type="boolean">
+        <charts default="false">GroupedStackedBarChart StackedAreaChart StackedBarChart StackedXYBarChart</charts>
+    </option>
+    <option name="subtitle" type="text" example='"First quarter"'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="tableOrder" type="text" values="Column Row">
+        <charts default="Column">MultiplePieChart</charts>
+    </option>
+    <option name="textColor" type="color" example='"orange"'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="tickLabelFontSize" type="number" minimum="1" maximum="200">
+        <charts default="12">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CyclicXYLineChart DeviationChart DeviationStepChart FastScatterPlot GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart OverlayChart PolarChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="timeAxisColor" type="color" example='"orange"'>
+        <charts>CandlestickChart GanttChart HighLowChart TimeSeriesBarChart TimeSeriesChart WindPlot XYBoxAndWhiskerChart</charts>
+    </option>
+    <option name="timeAxisLabel" type="text" example='"Date"'>
+        <charts>CandlestickChart GanttChart HighLowChart TimeSeriesBarChart TimeSeriesChart WindPlot XYBoxAndWhiskerChart</charts>
+    </option>
+    <option name="timeLowerBound" type="date" example='"2026-01-01"'>
+        <charts>CandlestickChart GanttChart HighLowChart TimeSeriesBarChart TimeSeriesChart WindPlot XYBoxAndWhiskerChart</charts>
+    </option>
+    <option name="timeUpperBound" type="date" example='"2026-12-31"'>
+        <charts>CandlestickChart GanttChart HighLowChart TimeSeriesBarChart TimeSeriesChart WindPlot XYBoxAndWhiskerChart</charts>
+    </option>
+    <option name="timeZone" type="time zone" example='"Europe/Amsterdam"'>
+        <charts default="UTC">CandlestickChart GanttChart HighLowChart TimeSeriesBarChart TimeSeriesChart WindPlot XYBoxAndWhiskerChart</charts>
+    </option>
+    <option name="title" type="text" example='"Sales"'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="titleColor" type="color" example='"orange"'>
+        <charts default="black">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="titleFontSize" type="number" minimum="1" maximum="200">
+        <charts default="18">CompassChart DialChart FastScatterPlot FlowChart MeterChart SpiderWebChart ThermometerChart WaferMapChart</charts>
+        <charts default="20">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CyclicXYLineChart DeviationChart DeviationStepChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="tooltips" type="boolean"/>
+    <option name="urls" type="boolean"/>
+    <option name="useDomainNumberAxis" type="boolean">
+        <charts default="false">BubbleChart CandlestickChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart HeatMapChart HighLowChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart TimeSeriesBarChart TimeSeriesChart VectorPlot WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="useDomainSymbolAxis" type="boolean">
+        <charts default="false">BubbleChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart HeatMapChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart VectorPlot XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="useRangeSymbolAxis" type="boolean">
+        <charts default="false">BubbleChart CandlestickChart ClusteredXYBarChart ColorScatterPlot CyclicXYLineChart DeviationChart DeviationStepChart HeatMapChart HighLowChart Histogram SamplingXYLineChart ScatterPlot StackedXYAreaChart StackedXYBarChart TimeSeriesBarChart TimeSeriesChart VectorPlot WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+    <option name="useYInterval" type="boolean">
+        <charts default="false">ClusteredXYBarChart Histogram TimeSeriesBarChart XYBarChart</charts>
+    </option>
+    <option name="valueAxisColor" type="color" example='"orange"'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart CandlestickChart CategoryScatterPlot CategoryStepChart GanttChart GroupedStackedBarChart HighLowChart IntervalBarChart LayeredBarChart LevelChart LineChart MinMaxChart StackedAreaChart StackedBarChart StatisticalBarChart StatisticalLineChart TimeSeriesBarChart TimeSeriesChart WaterfallChart WindPlot XYBoxAndWhiskerChart</charts>
+    </option>
+    <option name="valueAxisLabel" type="text" example='"Sales"'>
+        <charts>AreaChart BarChart BoxAndWhiskerChart CandlestickChart CategoryScatterPlot CategoryStepChart ColorScatterPlot DialChart GroupedStackedBarChart HeatMapChart HighLowChart IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart StackedAreaChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart WaterfallChart WindPlot XYBoxAndWhiskerChart</charts>
+    </option>
+    <option name="width" type="integer" minimum="1" maximum="10000">
+        <charts default="400">AreaChart BarChart BoxAndWhiskerChart BubbleChart CandlestickChart CategoryScatterPlot CategoryStepChart ClusteredXYBarChart ColorScatterPlot CombinedDomainChart CombinedRangeChart CompassChart CyclicXYLineChart DeviationChart DeviationStepChart DialChart FastScatterPlot FlowChart GanttChart GroupedStackedBarChart HeatMapChart HighLowChart Histogram IntervalBarChart LayeredBarChart LevelChart LineChart MeterChart MinMaxChart MultiplePieChart OverlayChart PieChart PieComparisonChart PolarChart RingChart SamplingXYLineChart ScatterPlot SpiderWebChart StackedAreaChart StackedBarChart StackedXYAreaChart StackedXYBarChart StatisticalBarChart StatisticalLineChart ThermometerChart TimeSeriesBarChart TimeSeriesChart VectorPlot WaferMapChart WaterfallChart WindPlot XYAreaChart XYBarChart XYBezierChart XYBoxAndWhiskerChart XYDifferenceChart XYErrorChart XYIntervalBarChart XYLineChart XYSplineChart XYStepAreaChart XYStepChart</charts>
+    </option>
+</options>

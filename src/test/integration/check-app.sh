@@ -143,6 +143,23 @@ for file in "$examples"/*-advanced.xq; do
     fi
 done
 
+# the options that are shown for a chart
+result="$(fetch "$app/options.xml")"
+if [[ "$result" == "200 application/xml"* ]]; then
+    cp "$tmp/body" "$tmp/options.xml"
+    for file in "$examples"/*-advanced.xq; do
+        name="$(basename "$file")"
+        type="$(sed -nE 's/.*stream-render\("([A-Za-z0-9]+)".*/\1/p' "$file")"
+        if grep -q "href=\"options.xml#$type\"" "$tmp/index.html" && grep -qE "[> ]${type}[< ]" "$tmp/options.xml"; then
+            echo "ok      options of $type for $name"
+        else
+            fail "options of $type for $name"
+        fi
+    done
+else
+    fail "options.xml: $result"
+fi
+
 # it must not be possible to get other documents, or to use the parameters of eXist-db
 while read -r path; do
     result="$(curl --silent --path-as-is --max-time 60 --output "$tmp/body" --write-out '%{http_code}' "$app/$path" || true)"
@@ -194,6 +211,17 @@ sources/areachart-advanced.xq/
 sources/areachart-advanced.xq?source=view.xql
 sources/areachart-advanced.xq?_source=yes
 sources/areachart-advanced.xq?_query=1
+options
+options.xml/
+options.xml/../repo.xml
+options.xml%00.png
+options.xml%0a
+optionsxxml
+examples/options.xml
+examples/../options.xml
+options.xml?_query=1
+options.xml?_xsl=/db/apps/jfreechart/repo.xml
+options.xml?chart=AreaChart
 modules/source.xql
 modules/source.xql?source=areachart-advanced.xq
 EOF

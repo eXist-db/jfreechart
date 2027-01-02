@@ -60,6 +60,7 @@ function app:charts($node as node(), $model as map(*), $imageType as xs:string) 
                         <a class="show-source btn btn-sm btn-outline-primary"
                             href="{replace($link/@href, "^examples/", "sources/")}">Query</a>
                         <a class="show-source show-data btn btn-sm btn-outline-primary" href="{$link/@data-xml}">Data</a>
+                        <a class="show-source btn btn-sm btn-outline-primary" href="options.xml#{$link/@data-chart}">Options</a>
                     </figcaption>
                 </figure>
         }

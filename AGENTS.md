@@ -35,6 +35,7 @@ versions of eXist-db, and the linters.
 | `src/main/java/.../jfreechart/style/` | Applies the options: `PlotStyle.java` for the plot and axes, `ChartStyle.java` for what many chart types have |
 | `src/main/java/.../jfreechart/render/` | Writes a chart as PNG, JPG, SVG or compressed SVG |
 | `src/main/xar-resources/` | The example application |
+| `src/main/xar-resources/options.xml` | The options of each chart type, with types and defaults, that the "Options" button of a chart shows |
 | `src/main/xar/changelog.xml` | The changelog, which becomes a part of the package |
 | `src/test/java/` | Unit tests |
 | `src/test/integration/check-app.sh` | Test of the example application |
@@ -52,8 +53,8 @@ versions of eXist-db, and the linters.
 - Read the nodes of eXist-db directly, do not serialize and parse these.
 - Report wrong options and data as an XQuery error with a clear message. Limit everything that can use a lot of memory
   or time, see `RobustnessTest`.
-- Render the complete image before anything is written to the HTTP response.
 - Never load a class, or open a file or URL, by a name from the configuration or data. Compare the name with a fixed list.
+- Render the complete image before anything is written to the HTTP response.
 
 ### Dependencies
 
@@ -69,6 +70,22 @@ versions of eXist-db, and the linters.
 - Do not put the name or path of a document in a request parameter.
 - The page must work with both versions of eXist-db, and scripts may only insert text as text, not as HTML.
 
+### Options of a chart
+
+- `options.xml` must agree with what JFreeChart does. Do not guess which options a chart type has, or what the default is:
+  `ChartOptionsTest` renders each chart type with and without each option. An option belongs to a chart type when the image
+  changes, and a value is the default when the image stays the same.
+- Do not edit the `<charts>` elements. When the test fails it writes a new version to `build/options.xml`: review the
+  differences, and copy it to `src/main/xar-resources/`. An unexpected difference can be a bug in the code, or a probe that
+  does not show the effect, for example because the option needs another option or other data.
+- The test also fails on unexpected exceptions: a chart may only reject an option with an `IllegalArgumentException` or
+  `XPathException` of this project, that has a clear message.
+- The 3D chart types are for tests only. `JFreeChartFactory.verifyAvailable` rejects these for users; do not add them to the
+  documentation, `options.xml` or the example application.
+- Edit the name, type, limits and example of an `<option>` by hand, and keep the options sorted by name. An example is
+  XQuery, and is only for an option without limits or fixed values; the test verifies these with `Configuration.java`.
+- `tooltips` and `urls` have no charts, because these have no effect on images.
+
 ### Files
 
 - New source files start with an SPDX header, with the current year. Copy it from a file of the same type. The text that
@@ -82,7 +99,9 @@ versions of eXist-db, and the linters.
 
 1. Read and validate it in `Configuration.java`, and apply it in the package `style`, or in `JFreeChartFactory.java`.
 2. Describe it in `JFreeCharting.java` and in `README.md`. `ConfigurationTest` fails when one of these is missing.
-3. Add a test, and a line to the changelog.
+3. Add it to `options.xml`, and a probe to `ChartOptionsTest`: a value that changes the image, and the possible defaults.
+   Run the test and copy the result, see [options of a chart](#options-of-a-chart).
+4. Add a test, and a line to the changelog.
 
 ### Add a chart type
 
@@ -90,8 +109,9 @@ versions of eXist-db, and the linters.
 2. Add it to the documentation in `JFreeCharting.java` and to the table of chart types in `README.md`.
 3. Add an example: `examples/NAME-advanced.xq` with an image of 700 x 500, and its data in `examples/NAME.xml`. Use only
    lowercase letters and hyphens in the names.
-4. Add a link to `index.html`, with the data in `data-xml`.
-5. Add tests, and a line to the changelog.
+4. Add a link to `index.html`, with the data in `data-xml` and the chart type in `data-chart`.
+5. Run `ChartOptionsTest` and copy the result, see [options of a chart](#options-of-a-chart).
+6. Add tests, and a line to the changelog.
 
 ## Before you finish
 

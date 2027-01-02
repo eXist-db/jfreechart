@@ -46,6 +46,9 @@ map:merge($xml/* ! map:entry(local-name(.), string(.)))
 
 #### Options
 
+The example application has a button for each chart that shows which of these options the chart type uses, with their type,
+an example or the possible values, and the default.
+
 **Image and texts**
 
 | Option | Description |

@@ -105,8 +105,9 @@ tasks.jar {
 }
 
 tasks.withType<Test>().configureEach {
-    // the tests render the example datasets
+    // the tests render the example datasets, and verify the options that the page shows
     inputs.dir("src/main/xar-resources/examples").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files("src/main/xar-resources/index.html", "src/main/xar-resources/options.xml").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 val testExist6 by tasks.registering(Test::class) {
