@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    From sales to profit: amounts that are added or subtracted.
+    Each <Item> is a bar that starts where the previous one ends. The last <Item> must be the total.
+-->
+<CategoryDataset>
+    <Series name="Result">
+        <Item>
+            <Key>Sales</Key>
+            <Value>120</Value>
+        </Item>
+        <Item>
+            <Key>Services</Key>
+            <Value>45</Value>
+        </Item>
+        <Item>
+            <Key>Salaries</Key>
+            <Value>-70</Value>
+        </Item>
+        <Item>
+            <Key>Housing</Key>
+            <Value>-25</Value>
+        </Item>
+        <Item>
+            <Key>Taxes</Key>
+            <Value>-18</Value>
+        </Item>
+        <Item>
+            <Key>Profit</Key>
+            <Value>52</Value>
+        </Item>
+    </Series>
+</CategoryDataset>

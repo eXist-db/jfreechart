@@ -1,16 +1,22 @@
-(: 
-    Example code for jfreechart module 
-    Load the data files into /db  
-    
-    $Id$ 
-:)
-import module namespace  jfreechart = "http://exist-db.org/xquery/jfreechart";
+xquery version "3.1";
+(:
+ : SPDX-FileCopyrightText: 2009 The eXist-db Project
+ : SPDX-License-Identifier: LGPL-2.1-or-later
+ :
+ : A pie chart with only a few options.
+ :)
 
-let $config := <configuration>
-    <orientation>Horizontal</orientation>
-    <height>500</height>
-    <width>500</width>
-    <title>PieChart</title>
-</configuration>
+import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
+import module namespace request = "http://exist-db.org/xquery/request";
 
-    return jfreechart:stream-render("PieChart", $config, doc('piedata.xml'))
+let $config :=
+    map {
+        "imageType": request:get-parameter("imageType", "svgz"),
+        "orientation": "Horizontal",
+        "height": 500,
+        "width": 500,
+        "title": "PieChart"
+    }
+
+return
+    jfreechart:stream-render("PieChart", $config, doc("piedata.xml"))

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Wind in a harbour for each day.
+    Each <Item> has the date <X>, the <Direction> as an hour of the clock (12 is north) and the <Force>.
+-->
+<WindDataset>
+    <Series name="Harbour">
+        <Item>
+            <X>2026-12-01</X>
+            <Direction>9</Direction>
+            <Force>6</Force>
+        </Item>
+        <Item>
+            <X>2026-12-02</X>
+            <Direction>8</Direction>
+            <Force>7</Force>
+        </Item>
+        <Item>
+            <X>2026-12-03</X>
+            <Direction>10</Direction>
+            <Force>9</Force>
+        </Item>
+        <Item>
+            <X>2026-12-04</X>
+            <Direction>11</Direction>
+            <Force>5</Force>
+        </Item>
+        <Item>
+            <X>2026-12-05</X>
+            <Direction>12</Direction>
+            <Force>4</Force>
+        </Item>
+        <Item>
+            <X>2026-12-06</X>
+            <Direction>2</Direction>
+            <Force>3</Force>
+        </Item>
+        <Item>
+            <X>2026-12-07</X>
+            <Direction>3</Direction>
+            <Force>5</Force>
+        </Item>
+        <Item>
+            <X>2026-12-08</X>
+            <Direction>5</Direction>
+            <Force>4</Force>
+        </Item>
+        <Item>
+            <X>2026-12-09</X>
+            <Direction>7</Direction>
+            <Force>8</Force>
+        </Item>
+    </Series>
+</WindDataset>

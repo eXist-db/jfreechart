@@ -1,0 +1,88 @@
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+-->
+<changelog xmlns="http://exist-db.org/xquery/repo">
+    <change version="0.2">
+        <ul xmlns="http://www.w3.org/1999/xhtml">
+            <li>Adding initial support for two new datasets: XYDataset and XYZDataset.</li>
+            <li>Added XYAreaChart, XYBarChart, ScatterPlot and XYLineChart (XYDataset) and BubbleChart
+                XYZDataset.</li>
+            <li>Added new configuration options for CategoryAxis and NumberAxis: foregroundAlpha, rangeLowerMargin,
+                rangeUpperMargin, domainLowerMargin (NumberAxis only), domainUpperMargin (NumberAxis only),
+                domainLowerBound (NumberAxis only), domainUpperBound (NumberAxis only), rangeAutoRangeIncludesZero,
+                domainAutoRangeIncludesZero (NumberAxis only), rangeZeroBaselineVisible, domainZeroBaselineVisible
+                (NumberAxis only), rangeIntegerTickUnits, domainIntegerTickUnits (NumberAxis only),
+                rangeGridlinesVisible, domainGridlinesVisible, and for ScatterPlot: dotHeight, dotWidth.
+            </li>
+            <li>Added new configuration options for plot: outlineVisible, pieSectionOutlinesVisible,
+                pieShadowColor. Also now possible to set null for pieShadowColor and plotBackgroundColor
+            </li>
+            <li>Switched to Java7.</li>
+        </ul>
+    </change>
+    <change version="0.5.0">
+        <ul xmlns="http://www.w3.org/1999/xhtml">
+            <li>Mavenized build.</li>
+            <li>Switch to Java8.</li>
+            <li>Compatible with eXist-db v4.6 and newer.</li>
+            <li>Made examples to output compressed SVG.</li>
+            <li>Removed deprecated draft map constructor for compatibility with forthcoming eXist 5.0.0-RC8.</li>
+        </ul>
+    </change>
+    <change version="0.6.0">
+        <ul xmlns="http://www.w3.org/1999/xhtml">
+            <li>Compatible with eXist-db v6.4 and newer, including v7. Requires Java 8 or newer.</li>
+            <li>Updated JFreeChart to 1.5.6.</li>
+            <li>Apache Batik is no longer bundled, the version of eXist-db is used.</li>
+            <li>The example application now uses the HTML Templating Library package.</li>
+            <li>The example application uses Bootstrap 5, instead of the shared-resources package.</li>
+            <li>Switched the build from Maven to Gradle.</li>
+            <li>Added TimeSeriesChart, for a XYDataset with xs:dateTime or xs:date values, with the new configuration
+                options timeZone (default UTC) and dateFormat.</li>
+            <li>Added all other charts of JFreeChart: BoxAndWhiskerChart, CandlestickChart, CategoryScatterPlot,
+                CategoryStepChart, ClusteredXYBarChart, ColorScatterPlot, CompassChart, CyclicXYLineChart, DeviationChart,
+                DeviationStepChart, DialChart, FastScatterPlot, FlowChart, GanttChart, GroupedStackedBarChart,
+                HeatMapChart, HighLowChart, Histogram, IntervalBarChart, LayeredBarChart, LevelChart, MeterChart,
+                MinMaxChart, PolarChart, SamplingXYLineChart, StackedXYAreaChart, StackedXYBarChart, StatisticalBarChart,
+                StatisticalLineChart, ThermometerChart, TimeSeriesBarChart, VectorPlot, WaferMapChart, WindPlot,
+                XYBezierChart, XYBoxAndWhiskerChart, XYDifferenceChart, XYErrorChart, XYIntervalBarChart, XYSplineChart,
+                XYStepAreaChart and XYStepChart, with the new configuration options histogramBins and
+                domainCyclePeriod.</li>
+            <li>Added charts that combine several datasets: CombinedDomainChart, CombinedRangeChart, OverlayChart and
+                PieComparisonChart.</li>
+            <li>Added configuration options for fonts, subtitle, legend position, border, axes (logarithmic, inverted, number
+                formats, tick units, time range), markers, line styles, shapes, item labels, bars, percentages and pies. The
+                README has a list of all options.</li>
+            <li>The barWidth has an effect. The lineWidth and the margins are also used for charts with categories.</li>
+            <li>Chart data is read directly from the nodes, without serializing and parsing it. XIncludes in the data
+                are no longer expanded; use util:expand() for this.</li>
+            <li>Fixed: the last item of each series in an XYDataset or XYZDataset was added twice.</li>
+            <li>Invalid chart data, chart types and image types are now always reported as an error.</li>
+            <li>The configuration is a map instead of an XML structure, for example map { "title": "Sales", "width": 700,
+                "legend": true() }. Existing queries must be changed; the README shows how to convert existing XML.</li>
+            <li>Removed the chart types BarChart3D, LineChart3D, MultiplePieChart3D, PieChart3D and StackedBarChart3D. Use the same
+                name without 3D.</li>
+            <li>XYBarChart has numbers instead of dates on the domain axis.</li>
+            <li>Gridlines are visible on a white background.</li>
+            <li>SVG images have a size and a viewBox, so that browsers can scale them.</li>
+            <li>The default imageType is svgz (compressed SVG) instead of png. Add an imageType of png to the configuration
+                to keep the PNG images.</li>
+            <li>The example application can show the charts as SVG, PNG and JPG.</li>
+            <li>The example application can show the XML data and the query of each chart, and loads the charts while scrolling.</li>
+            <li>The example application shows the options of each chart, with the type, an example and the default.</li>
+            <li>A click on a chart of the example application enlarges it, the next click puts it back.</li>
+            <li>The charts of the example application can be searched, and grouped by data type.</li>
+            <li>Fixed: the example application gave access to documents outside of the application.</li>
+            <li>Fixed: errors for a titleColor without title, and for a rangeLowerBound for the SpiderWebChart.</li>
+            <li>Errors in JFreeChart are reported as an XQuery error, and stream-render does not send anything before the
+                image is complete.</li>
+            <li>Configurations and data that could take all memory or time of the server are rejected: the size of the image,
+                numbers like INF, dates that are more than 10000 years apart, and data that is very far outside the bounds of an
+                axis. INF as value in the data is a missing value.</li>
+            <li>The categoryItemLabelGeneratorClass can no longer load Java classes: only the StandardCategoryItemLabelGenerator and
+                IntervalCategoryItemLabelGenerator of JFreeChart are accepted, with or without the package name.</li>
+            <li>Fixed: domainLogarithmic had no effect together with useDomainNumberAxis.</li>
+        </ul>
+    </change>
+</changelog>

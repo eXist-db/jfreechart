@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 
-    Sample data for JFreeChart. 
-    
-    $Id$ 
+<!--
+    SPDX-FileCopyrightText: 2009 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+        Values for four categories in two series.
+    Each <Item> is a bar: <Key> is the category and <Value> is the length.
 -->
 <CategoryDataset>
     <Series name="Series 1">

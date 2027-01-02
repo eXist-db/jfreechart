@@ -1,71 +1,42 @@
 /*
- *  eXist Open Source Native XML Database
- *  Copyright (C) 2011-2015 The eXist-db Project
- *  http://exist-db.org
- *
- *  This program is free software; you can redistribute it and/or
- *  modify it under the terms of the GNU Lesser General Public License
- *  as published by the Free Software Foundation; either version 2
- *  of the License, or (at your option) any later version.
- *
- *  This program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *  GNU Lesser General Public License for more details.
- *
- *  You should have received a copy of the GNU Lesser General Public
- *  License along with this library; if not, write to the Free Software
- *  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
- *
+ * SPDX-FileCopyrightText: 2011-2015 The eXist-db Project
+ * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 package org.exist.xquery.modules.jfreechart.render;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.exist.xquery.modules.jfreechart.config.Configuration;
+
+import java.util.Locale;
 
 /**
- * Renderer factory, defaults to PNG is anything fails.
+ * Renderer factory, defaults to compressed SVG when no type is specified.
  *
  * @author Dannes Wessels (dannes@exist-db.org)
  */
 public class RendererFactory {
 
-    private final static Logger LOG = LogManager.getLogger(RendererFactory.class);
-
-    public static Renderer getRenderer(String type) {
-
-        // Handle for created renderer
-        Renderer retVal = null;
-
-        // Catch for default, make Uppercase
+    /**
+     * Get the renderer for an image type.
+     *
+     * @param type Image type, not case sensitive. NULL for the default.
+     * @return Renderer for the image type.
+     * @throws IllegalArgumentException The image type is not supported.
+     */
+    public static Renderer getRenderer(final String type) {
         if (type == null) {
-            type = "png";
+            return getRenderer(Configuration.DEFAULT_IMAGE_TYPE);
         }
-        type = type.toUpperCase();
-
-
-        // Construct the object
-        try {
-            final String renderer = "org.exist.xquery.modules.jfreechart.render." + type + "renderer";
-            final Class clazz = Class.forName(renderer);
-            final Object obj = clazz.newInstance();
-
-            if (obj instanceof Renderer) {
-                retVal = (Renderer) obj;
-            }
-
-
-        } catch (final ClassNotFoundException | InstantiationException | IllegalAccessException ex) {
-            LOG.error(ex.getMessage());
-
+        switch (type.toLowerCase(Locale.ROOT)) {
+            case "png":
+                return new PNGrenderer();
+            case "jpg":
+                return new JPGrenderer();
+            case "svg":
+                return new SVGrenderer();
+            case "svgz":
+                return new SVGZrenderer();
+            default:
+                throw new IllegalArgumentException("Unknown image type '" + type + "'. Supported image types: png jpg svg svgz.");
         }
-
-        // If no object was consructed, fallback to default.
-        if (retVal == null) {
-            LOG.debug("Fall back to default renderer");
-            retVal = new PNGrenderer();
-        }
-
-        return retVal;
     }
 }

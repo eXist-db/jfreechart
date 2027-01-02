@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Two temperature forecasts, which become less certain each day.
+    Each <Item> has a day <X> and a temperature <Y>; the area from <YLow> to <YHigh> shows the uncertainty.
+-->
+<YIntervalDataset>
+    <Series name="Forecast A">
+        <Item>
+            <X>1</X>
+            <Y>20</Y>
+            <YLow>19.0</YLow>
+            <YHigh>21.0</YHigh>
+        </Item>
+        <Item>
+            <X>2</X>
+            <Y>21</Y>
+            <YLow>19.6</YLow>
+            <YHigh>22.4</YHigh>
+        </Item>
+        <Item>
+            <X>3</X>
+            <Y>23</Y>
+            <YLow>21.2</YLow>
+            <YHigh>24.8</YHigh>
+        </Item>
+        <Item>
+            <X>4</X>
+            <Y>24</Y>
+            <YLow>21.8</YLow>
+            <YHigh>26.2</YHigh>
+        </Item>
+        <Item>
+            <X>5</X>
+            <Y>26</Y>
+            <YLow>23.4</YLow>
+            <YHigh>28.6</YHigh>
+        </Item>
+        <Item>
+            <X>6</X>
+            <Y>27</Y>
+            <YLow>24.0</YLow>
+            <YHigh>30.0</YHigh>
+        </Item>
+        <Item>
+            <X>7</X>
+            <Y>29</Y>
+            <YLow>25.6</YLow>
+            <YHigh>32.4</YHigh>
+        </Item>
+    </Series>
+    <Series name="Forecast B">
+        <Item>
+            <X>1</X>
+            <Y>14</Y>
+            <YLow>13.1</YLow>
+            <YHigh>14.9</YHigh>
+        </Item>
+        <Item>
+            <X>2</X>
+            <Y>14</Y>
+            <YLow>12.8</YLow>
+            <YHigh>15.2</YHigh>
+        </Item>
+        <Item>
+            <X>3</X>
+            <Y>13</Y>
+            <YLow>11.5</YLow>
+            <YHigh>14.5</YHigh>
+        </Item>
+        <Item>
+            <X>4</X>
+            <Y>15</Y>
+            <YLow>13.2</YLow>
+            <YHigh>16.8</YHigh>
+        </Item>
+        <Item>
+            <X>5</X>
+            <Y>14</Y>
+            <YLow>11.9</YLow>
+            <YHigh>16.1</YHigh>
+        </Item>
+        <Item>
+            <X>6</X>
+            <Y>13</Y>
+            <YLow>10.6</YLow>
+            <YHigh>15.4</YHigh>
+        </Item>
+        <Item>
+            <X>7</X>
+            <Y>12</Y>
+            <YLow>9.3</YLow>
+            <YHigh>14.7</YHigh>
+        </Item>
+    </Series>
+</YIntervalDataset>

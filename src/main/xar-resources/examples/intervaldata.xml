@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    The lowest and highest temperature for each month.
+    Each <Item> is a floating bar from <Low> to <High>; <Key> is the month.
+-->
+<IntervalDataset>
+    <Series name="Temperature">
+        <Item>
+            <Key>Jan</Key>
+            <Low>-1</Low>
+            <High>6</High>
+        </Item>
+        <Item>
+            <Key>Feb</Key>
+            <Low>-1</Low>
+            <High>7</High>
+        </Item>
+        <Item>
+            <Key>Mar</Key>
+            <Low>2</Low>
+            <High>10</High>
+        </Item>
+        <Item>
+            <Key>Apr</Key>
+            <Low>4</Low>
+            <High>14</High>
+        </Item>
+        <Item>
+            <Key>May</Key>
+            <Low>8</Low>
+            <High>18</High>
+        </Item>
+        <Item>
+            <Key>Jun</Key>
+            <Low>11</Low>
+            <High>21</High>
+        </Item>
+        <Item>
+            <Key>Jul</Key>
+            <Low>13</Low>
+            <High>23</High>
+        </Item>
+        <Item>
+            <Key>Aug</Key>
+            <Low>13</Low>
+            <High>23</High>
+        </Item>
+        <Item>
+            <Key>Sep</Key>
+            <Low>10</Low>
+            <High>19</High>
+        </Item>
+        <Item>
+            <Key>Oct</Key>
+            <Low>7</Low>
+            <High>14</High>
+        </Item>
+        <Item>
+            <Key>Nov</Key>
+            <Low>3</Low>
+            <High>10</High>
+        </Item>
+        <Item>
+            <Key>Dec</Key>
+            <Low>1</Low>
+            <High>7</High>
+        </Item>
+    </Series>
+</IntervalDataset>

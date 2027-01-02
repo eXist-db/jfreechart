@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Scores of two groups in each season.
+    Each <Item> is a box: <Key> is the season and each <Value> is one score.
+    The chart calculates the median, quartiles and outliers.
+-->
+<BoxAndWhiskerDataset>
+    <Series name="Group 1">
+        <Item>
+            <Key>Spring</Key>
+            <Value>49.6</Value>
+            <Value>57.3</Value>
+            <Value>60.4</Value>
+            <Value>61.3</Value>
+            <Value>45.3</Value>
+            <Value>56.2</Value>
+            <Value>36.9</Value>
+            <Value>42.4</Value>
+            <Value>36.3</Value>
+            <Value>57.5</Value>
+            <Value>41.4</Value>
+            <Value>49.9</Value>
+            <Value>48.7</Value>
+            <Value>49.8</Value>
+        </Item>
+        <Item>
+            <Key>Summer</Key>
+            <Value>49.9</Value>
+            <Value>55.6</Value>
+            <Value>66.5</Value>
+            <Value>54.3</Value>
+            <Value>57.7</Value>
+            <Value>61.0</Value>
+            <Value>52.6</Value>
+            <Value>45.2</Value>
+            <Value>50.1</Value>
+            <Value>61.5</Value>
+            <Value>42.5</Value>
+            <Value>49.8</Value>
+            <Value>61.1</Value>
+            <Value>59.5</Value>
+        </Item>
+        <Item>
+            <Key>Autumn</Key>
+            <Value>58.1</Value>
+            <Value>63.6</Value>
+            <Value>59.2</Value>
+            <Value>49.7</Value>
+            <Value>47.1</Value>
+            <Value>53.5</Value>
+            <Value>64.5</Value>
+            <Value>54.0</Value>
+            <Value>51.7</Value>
+            <Value>52.6</Value>
+            <Value>47.3</Value>
+            <Value>57.2</Value>
+            <Value>49.7</Value>
+            <Value>60.5</Value>
+        </Item>
+    </Series>
+    <Series name="Group 2">
+        <Item>
+            <Key>Spring</Key>
+            <Value>45.5</Value>
+            <Value>64.3</Value>
+            <Value>57.5</Value>
+            <Value>48.4</Value>
+            <Value>67.1</Value>
+            <Value>60.1</Value>
+            <Value>46.4</Value>
+            <Value>55.9</Value>
+            <Value>64.0</Value>
+            <Value>58.8</Value>
+            <Value>67.5</Value>
+            <Value>67.2</Value>
+            <Value>66.7</Value>
+            <Value>64.3</Value>
+        </Item>
+        <Item>
+            <Key>Summer</Key>
+            <Value>75.3</Value>
+            <Value>70.6</Value>
+            <Value>69.2</Value>
+            <Value>51.4</Value>
+            <Value>72.3</Value>
+            <Value>75.2</Value>
+            <Value>63.9</Value>
+            <Value>62.7</Value>
+            <Value>79.6</Value>
+            <Value>53.7</Value>
+            <Value>69.3</Value>
+            <Value>83.0</Value>
+            <Value>59.5</Value>
+            <Value>70.8</Value>
+        </Item>
+        <Item>
+            <Key>Autumn</Key>
+            <Value>83.2</Value>
+            <Value>69.2</Value>
+            <Value>73.9</Value>
+            <Value>76.3</Value>
+            <Value>63.7</Value>
+            <Value>69.4</Value>
+            <Value>72.0</Value>
+            <Value>75.8</Value>
+            <Value>69.8</Value>
+            <Value>68.6</Value>
+            <Value>62.9</Value>
+            <Value>67.5</Value>
+            <Value>76.2</Value>
+            <Value>70.7</Value>
+        </Item>
+    </Series>
+</BoxAndWhiskerDataset>

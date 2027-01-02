@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Number of orders for each day.
+    Each <Item> is a bar: <X> is the date and <Y> is the number of orders.
+-->
+<XYDataset>
+    <Series name="Orders">
+        <Item>
+            <X>2026-12-01</X>
+            <Y>34</Y>
+        </Item>
+        <Item>
+            <X>2026-12-02</X>
+            <Y>41</Y>
+        </Item>
+        <Item>
+            <X>2026-12-03</X>
+            <Y>38</Y>
+        </Item>
+        <Item>
+            <X>2026-12-04</X>
+            <Y>52</Y>
+        </Item>
+        <Item>
+            <X>2026-12-05</X>
+            <Y>47</Y>
+        </Item>
+        <Item>
+            <X>2026-12-06</X>
+            <Y>21</Y>
+        </Item>
+        <Item>
+            <X>2026-12-07</X>
+            <Y>18</Y>
+        </Item>
+        <Item>
+            <X>2026-12-08</X>
+            <Y>39</Y>
+        </Item>
+        <Item>
+            <X>2026-12-09</X>
+            <Y>44</Y>
+        </Item>
+        <Item>
+            <X>2026-12-10</X>
+            <Y>49</Y>
+        </Item>
+        <Item>
+            <X>2026-12-11</X>
+            <Y>55</Y>
+        </Item>
+        <Item>
+            <X>2026-12-12</X>
+            <Y>51</Y>
+        </Item>
+        <Item>
+            <X>2026-12-13</X>
+            <Y>25</Y>
+        </Item>
+        <Item>
+            <X>2026-12-14</X>
+            <Y>20</Y>
+        </Item>
+    </Series>
+</XYDataset>

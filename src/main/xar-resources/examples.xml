@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2027 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    The charts on the page: the name, the query and the data in the collection "examples", and the chart type of the query.
+    The text of a query can only be shown when the query is in this list. ExamplesTest compares the list with the queries.
+    To update this document: java src/test/tools/UpdateExamples.java
+-->
+<examples>
+    <example name="Area chart" query="areachart-advanced.xq" chart="AreaChart" data="salesdata.xml"/>
+    <example name="Bar chart" query="categorydata-advanced.xq" chart="BarChart" data="categorydata-advanced.xml"/>
+    <example name="Bar chart with deviation" query="statisticalbarchart-advanced.xq" chart="StatisticalBarChart" data="statisticaldata.xml"/>
+    <example name="Box and whisker chart" query="boxandwhiskerchart-advanced.xq" chart="BoxAndWhiskerChart" data="boxandwhiskerdata.xml"/>
+    <example name="Bubble chart" query="bubblechart-advanced.xq" chart="BubbleChart" data="xyzdata.xml"/>
+    <example name="Candlestick chart" query="candlestickchart-advanced.xq" chart="CandlestickChart" data="ohlcdata.xml"/>
+    <example name="Category scatter plot" query="categoryscatterplot-advanced.xq" chart="CategoryScatterPlot" data="boxandwhiskerdata.xml"/>
+    <example name="Category step chart" query="categorystepchart-advanced.xq" chart="CategoryStepChart" data="salesdata.xml"/>
+    <example name="Clustered XY bar chart" query="clusteredxybarchart-advanced.xq" chart="ClusteredXYBarChart" data="clusteredxydata.xml"/>
+    <example name="Color scatter plot" query="colorscatterplot-advanced.xq" chart="ColorScatterPlot" data="colorscatterdata.xml"/>
+    <example name="Combined domain chart" query="combineddomainchart-advanced.xq" chart="CombinedDomainChart" data="pricevolumedata.xml"/>
+    <example name="Combined range chart" query="combinedrangechart-advanced.xq" chart="CombinedRangeChart" data="combinedrangedata.xml"/>
+    <example name="Compass" query="compasschart-advanced.xq" chart="CompassChart" data="valuedata.xml"/>
+    <example name="Cyclic XY line chart" query="cyclicxylinechart-advanced.xq" chart="CyclicXYLineChart" data="cyclicdata.xml"/>
+    <example name="Deviation chart" query="deviationchart-advanced.xq" chart="DeviationChart" data="deviationdata.xml"/>
+    <example name="Deviation step chart" query="deviationstepchart-advanced.xq" chart="DeviationStepChart" data="deviationdata.xml"/>
+    <example name="Dial" query="dialchart-advanced.xq" chart="DialChart" data="valuedata.xml"/>
+    <example name="Fast scatter plot" query="fastscatterplot-advanced.xq" chart="FastScatterPlot" data="scatterdata.xml"/>
+    <example name="Flow chart" query="flowchart-advanced.xq" chart="FlowChart" data="flowdata.xml"/>
+    <example name="Gantt chart" query="ganttchart-advanced.xq" chart="GanttChart" data="taskdata.xml"/>
+    <example name="Grouped stacked bar chart" query="groupedstackedbarchart-advanced.xq" chart="GroupedStackedBarChart" data="groupeddata.xml"/>
+    <example name="Heat map" query="heatmapchart-advanced.xq" chart="HeatMapChart" data="heatmapdata.xml"/>
+    <example name="High-low chart" query="highlowchart-advanced.xq" chart="HighLowChart" data="ohlcdata.xml"/>
+    <example name="Histogram" query="histogram-advanced.xq" chart="Histogram" data="histogramdata.xml"/>
+    <example name="Interval bar chart" query="intervalbarchart-advanced.xq" chart="IntervalBarChart" data="intervaldata.xml"/>
+    <example name="Layered bar chart" query="layeredbarchart-advanced.xq" chart="LayeredBarChart" data="salesdata.xml"/>
+    <example name="Level chart" query="levelchart-advanced.xq" chart="LevelChart" data="salesdata.xml"/>
+    <example name="Line chart" query="linechart-advanced.xq" chart="LineChart" data="salesdata.xml"/>
+    <example name="Line chart with deviation" query="statisticallinechart-advanced.xq" chart="StatisticalLineChart" data="statisticaldata.xml"/>
+    <example name="Line chart with markers" query="linechartmarkers-advanced.xq" chart="LineChart" data="salesdata.xml"/>
+    <example name="Meter" query="meterchart-advanced.xq" chart="MeterChart" data="valuedata.xml"/>
+    <example name="Min/max chart" query="minmaxchart-advanced.xq" chart="MinMaxChart" data="salesdata.xml"/>
+    <example name="Multiple pie chart" query="multiplepiechart-advanced.xq" chart="MultiplePieChart" data="salesdata.xml"/>
+    <example name="Overlay chart" query="overlaychart-advanced.xq" chart="OverlayChart" data="climatedata.xml"/>
+    <example name="Pie chart" query="piedata-advanced.xq" chart="PieChart" data="piedata-advanced.xml"/>
+    <example name="Pie comparison chart" query="piecomparisonchart-advanced.xq" chart="PieComparisonChart" data="piecomparisondata.xml"/>
+    <example name="Polar chart" query="polarchart-advanced.xq" chart="PolarChart" data="polardata.xml"/>
+    <example name="Ring chart" query="ringchart-advanced.xq" chart="RingChart" data="piedata-ringchart.xml"/>
+    <example name="Sampling XY line chart" query="samplingxylinechart-advanced.xq" chart="SamplingXYLineChart" data="cyclicdata.xml"/>
+    <example name="Scatter plot" query="scatterplot-advanced.xq" chart="ScatterPlot" data="xydata.xml"/>
+    <example name="Spider web chart" query="spiderwebchart-advanced.xq" chart="SpiderWebChart" data="spiderwebdata.xml"/>
+    <example name="Stacked area chart" query="stackedareachart-advanced.xq" chart="StackedAreaChart" data="salesdata.xml"/>
+    <example name="Stacked bar chart" query="stackedbarchart-advanced.xq" chart="StackedBarChart" data="salesdata.xml"/>
+    <example name="Stacked bar chart with percentages" query="percentagebarchart-advanced.xq" chart="StackedBarChart" data="salesdata.xml"/>
+    <example name="Stacked XY area chart" query="stackedxyareachart-advanced.xq" chart="StackedXYAreaChart" data="stackedxydata.xml"/>
+    <example name="Stacked XY bar chart" query="stackedxybarchart-advanced.xq" chart="StackedXYBarChart" data="clusteredxydata.xml"/>
+    <example name="Thermometer" query="thermometerchart-advanced.xq" chart="ThermometerChart" data="valuedata.xml"/>
+    <example name="Time series bar chart" query="timeseriesbarchart-advanced.xq" chart="TimeSeriesBarChart" data="dailydata.xml"/>
+    <example name="Time series chart" query="timeserieschart-advanced.xq" chart="TimeSeriesChart" data="timeseriesdata.xml"/>
+    <example name="Vector plot" query="vectorplot-advanced.xq" chart="VectorPlot" data="vectordata.xml"/>
+    <example name="Wafer map" query="wafermapchart-advanced.xq" chart="WaferMapChart" data="waferdata.xml"/>
+    <example name="Waterfall chart" query="waterfallchart-advanced.xq" chart="WaterfallChart" data="waterfalldata.xml"/>
+    <example name="Wind plot" query="windplot-advanced.xq" chart="WindPlot" data="winddata.xml"/>
+    <example name="XY area chart" query="xyareachart-advanced.xq" chart="XYAreaChart" data="xydata-xyareachart.xml"/>
+    <example name="XY bar chart" query="xybarchart-advanced.xq" chart="XYBarChart" data="xybardata.xml"/>
+    <example name="XY Bezier chart" query="xybezierchart-advanced.xq" chart="XYBezierChart" data="splinedata.xml"/>
+    <example name="XY box and whisker chart" query="xyboxandwhiskerchart-advanced.xq" chart="XYBoxAndWhiskerChart" data="boxandwhiskerxydata.xml"/>
+    <example name="XY difference chart" query="xydifferencechart-advanced.xq" chart="XYDifferenceChart" data="differencedata.xml"/>
+    <example name="XY error chart" query="xyerrorchart-advanced.xq" chart="XYErrorChart" data="yintervaldata.xml"/>
+    <example name="XY interval bar chart" query="xyintervalbarchart-advanced.xq" chart="XYIntervalBarChart" data="yintervaldata.xml"/>
+    <example name="XY line chart" query="xylinechart-advanced.xq" chart="XYLineChart" data="xylinedata.xml"/>
+    <example name="XY spline chart" query="xysplinechart-advanced.xq" chart="XYSplineChart" data="splinedata.xml"/>
+    <example name="XY step area chart" query="xystepareachart-advanced.xq" chart="XYStepAreaChart" data="stepdata.xml"/>
+    <example name="XY step chart" query="xystepchart-advanced.xq" chart="XYStepChart" data="stepdata.xml"/>
+</examples>

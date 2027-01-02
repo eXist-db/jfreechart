@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Popularity of programming languages, now and before.
+    The chart shows the first dataset, and marks what changed since the second one.
+-->
+<CombinedDataset>
+    <!-- the current values -->
+    <PieDataset>
+        <Item>
+            <Key>Java</Key>
+            <Value>43</Value>
+        </Item>
+        <Item>
+            <Key>Python</Key>
+            <Value>30</Value>
+        </Item>
+        <Item>
+            <Key>C++</Key>
+            <Value>17</Value>
+        </Item>
+        <Item>
+            <Key>PHP</Key>
+            <Value>10</Value>
+        </Item>
+    </PieDataset>
+    <!-- the previous values -->
+    <PieDataset>
+        <Item>
+            <Key>Java</Key>
+            <Value>40</Value>
+        </Item>
+        <Item>
+            <Key>Python</Key>
+            <Value>22</Value>
+        </Item>
+        <Item>
+            <Key>C++</Key>
+            <Value>20</Value>
+        </Item>
+        <Item>
+            <Key>PHP</Key>
+            <Value>12</Value>
+        </Item>
+    </PieDataset>
+</CombinedDataset>

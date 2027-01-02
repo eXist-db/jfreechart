@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Sales of books and music for each quarter in two years.
+    Series with the same "group" are stacked in one bar, here one bar for each year.
+-->
+<CategoryDataset>
+    <Series name="Books 2025" group="2025">
+        <Item>
+            <Key>Q1</Key>
+            <Value>20</Value>
+        </Item>
+        <Item>
+            <Key>Q2</Key>
+            <Value>24</Value>
+        </Item>
+        <Item>
+            <Key>Q3</Key>
+            <Value>22</Value>
+        </Item>
+        <Item>
+            <Key>Q4</Key>
+            <Value>35</Value>
+        </Item>
+    </Series>
+    <Series name="Music 2025" group="2025">
+        <Item>
+            <Key>Q1</Key>
+            <Value>12</Value>
+        </Item>
+        <Item>
+            <Key>Q2</Key>
+            <Value>10</Value>
+        </Item>
+        <Item>
+            <Key>Q3</Key>
+            <Value>14</Value>
+        </Item>
+        <Item>
+            <Key>Q4</Key>
+            <Value>18</Value>
+        </Item>
+    </Series>
+    <Series name="Books 2026" group="2026">
+        <Item>
+            <Key>Q1</Key>
+            <Value>23</Value>
+        </Item>
+        <Item>
+            <Key>Q2</Key>
+            <Value>25</Value>
+        </Item>
+        <Item>
+            <Key>Q3</Key>
+            <Value>29</Value>
+        </Item>
+        <Item>
+            <Key>Q4</Key>
+            <Value>38</Value>
+        </Item>
+    </Series>
+    <Series name="Music 2026" group="2026">
+        <Item>
+            <Key>Q1</Key>
+            <Value>9</Value>
+        </Item>
+        <Item>
+            <Key>Q2</Key>
+            <Value>8</Value>
+        </Item>
+        <Item>
+            <Key>Q3</Key>
+            <Value>12</Value>
+        </Item>
+        <Item>
+            <Key>Q4</Key>
+            <Value>13</Value>
+        </Item>
+    </Series>
+</CategoryDataset>

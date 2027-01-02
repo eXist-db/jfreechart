@@ -1,42 +1,39 @@
 /*
- *  eXist Open Source Native XML Database
- *  Copyright (C) 2009-2015 The eXist-db Project
- *  http://exist-db.org
- *
- *  This program is free software; you can redistribute it and/or
- *  modify it under the terms of the GNU Lesser General Public License
- *  as published by the Free Software Foundation; either version 2
- *  of the License, or (at your option) any later version.
- *
- *  This program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *  GNU Lesser General Public License for more details.
- *
- *  You should have received a copy of the GNU Lesser General Public
- *  License along with this library; if not, write to the Free Software
- *  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
- *
+ * SPDX-FileCopyrightText: 2009-2015 The eXist-db Project
+ * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 package org.exist.xquery.modules.jfreechart;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.apache.commons.io.output.ByteArrayOutputStream;
 import org.exist.dom.QName;
+import org.exist.http.servlets.HttpResponseWrapper;
 import org.exist.http.servlets.ResponseWrapper;
-import org.exist.storage.serializers.Serializer;
-import org.exist.validation.internal.node.NodeInputStream;
-import org.exist.xquery.*;
+import org.exist.xquery.Cardinality;
+import org.exist.xquery.ErrorCodes;
+import org.exist.xquery.FunctionSignature;
+import org.exist.xquery.XPathException;
+import org.exist.xquery.XQueryContext;
+import org.exist.xquery.functions.map.AbstractMapType;
 import org.exist.xquery.functions.response.StrictResponseFunction;
+import org.exist.xquery.modules.jfreechart.chart.JFreeChartFactory;
+import org.exist.xquery.modules.jfreechart.config.Configuration;
+import org.exist.xquery.modules.jfreechart.exist.ExistCompatibility;
+import org.exist.xquery.modules.jfreechart.exist.MapReader;
+import org.exist.xquery.modules.jfreechart.exist.NodeReader;
 import org.exist.xquery.modules.jfreechart.render.Renderer;
 import org.exist.xquery.modules.jfreechart.render.RendererFactory;
-import org.exist.xquery.value.*;
+import org.exist.xquery.value.Base64BinaryValueType;
+import org.exist.xquery.value.BinaryValueFromInputStream;
+import org.exist.xquery.value.FunctionParameterSequenceType;
+import org.exist.xquery.value.FunctionReturnSequenceType;
+import org.exist.xquery.value.NodeValue;
+import org.exist.xquery.value.Sequence;
+import org.exist.xquery.value.SequenceType;
 import org.jfree.chart.JFreeChart;
 
-import javax.annotation.Nonnull;
-import java.io.ByteArrayInputStream;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 
 
@@ -49,8 +46,6 @@ import java.io.OutputStream;
  */
 public class JFreeCharting extends StrictResponseFunction {
 
-    protected static final Logger LOGGER = LogManager.getLogger(JFreeCharting.class);
-
     private static final String function1Txt =
             "Render chart using JFreechart. Check documentation on " +
                     "http://www.jfree.org/jfreechart/ for details about chart types, " +
@@ -59,56 +54,58 @@ public class JFreeCharting extends StrictResponseFunction {
     private static final String function2Txt = function1Txt +
             " Output is directly streamed into the servlet output stream.";
 
-    // Note these enumerations are also in JFreeChartFactory ... /ljo
-    private static final String chartText = "The type of chart to render.  Supported chart types: " +
-            "AreaChart BarChart BarChart3D " +
-            "LineChart LineChart3D " +
-            "MultiplePieChart MultiplePieChart3D PieChart PieChart3D " +
-            "RingChart SpiderWebChart StackedAreaChart StackedBarChart " +
-            "StackedBarChart3D WaterfallChart. " +
-            "XYDataset: ScatterPlot XYAreaChart XYBarChart XYLineChart. " +
-            "XYZDataset: BubbleChart. ";
+    private static final String chartText = "The type of chart to render.  Supported chart types: " + JFreeChartFactory.CHART_TYPES;
+    private static final String dataText = "The dataset for the chart type, supplied as JFreechart XML.";
     // see wiki? /ljo
-    private static final String parametersText = "The configuration for the chart.  The " +
-            "configuration should be supplied as follows: <configuration>" +
-            "<param1>Value1</param1><param2>Value2</param2>/<configuration>.  " +
-            "Supported parameters: width height title categoryAxisLabel timeAxisLabel " +
-            "valueAxisLabel domainAxisLabel rangeAxisLabel pieSectionLabel pieSectionNumberFormat pieSectionPercentFormat orientation " +
-            "titleColor chartBackgroundColor plotBackgroundColor rangeLowerBound rangeUpperBound categoryItemLabelGeneratorClass seriesColors sectionColors sectionColorsDelimiter " +
-            "categoryAxisColor valueAxisColor timeAxisColor " +
-            "order legend tooltips urls " +
-            "domainLowerMargin domainUpperMargin foregroundAlpha dotHeight dotWidth " +
-            "useDomainSymbolAxis useDomainNumberAxis domainGridbandsVisible useRangeSymbolAxis rangeGridbandsVisible lineWidth " +
-            "outlineVisible pieSectionOutlineVisible domainGridlinesVisible rangeGridlinesVisible lineWidth " +
-            "onlyShape rangeAutoRangeIncludesZero domainAutoRangeIncludesZero " +
-            "rangeZeroBaselineVisible domainZeroBaselineVisible rangeIntegerTickUnits domainIntegerTickUnits ";
+    private static final String parametersText = "The configuration for the chart, for example: " +
+            "map { \"title\": \"Sales\", \"width\": 700, \"legend\": true(), \"seriesColors\": (\"orange\", \"blue\") }.  " +
+            "The sectionColors of a pie are a map with the name and the color of each section.  " +
+            "Combined charts need \"charts\": a sequence with a map for each of the datasets.  These maps have the type of the chart, " +
+            "optionally a weight (relative size) and sharedRangeAxis (true() or false(), for the OverlayChart), and the parameters of the chart.  " +
+            "Markers are a map with a value, or a from and a to, and optionally a label and a color.  " +
+            "Supported parameters: " +
+            "imageType (svgz, svg, png or jpg; default svgz) width height title subtitle fontFamily titleFontSize labelFontSize " +
+            "tickLabelFontSize legendFontSize itemLabelFontSize titleColor textColor orientation legend legendPosition " +
+            "chartBackgroundColor plotBackgroundColor padding borderVisible borderColor outlineVisible outlineColor foregroundAlpha " +
+            "tooltips urls categoryAxisLabel valueAxisLabel timeAxisLabel domainAxisLabel rangeAxisLabel categoryAxisColor " +
+            "timeAxisColor valueAxisColor domainAxisColor rangeAxisColor domainAxisVisible rangeAxisVisible domainInverted " +
+            "rangeInverted domainLogarithmic rangeLogarithmic domainLowerBound domainUpperBound rangeLowerBound rangeUpperBound " +
+            "timeLowerBound timeUpperBound domainLowerMargin domainUpperMargin rangeLowerMargin rangeUpperMargin " +
+            "domainAutoRangeIncludesZero rangeAutoRangeIncludesZero domainTickUnit rangeTickUnit domainIntegerTickUnits " +
+            "rangeIntegerTickUnits domainNumberFormat rangeNumberFormat dateFormat timeZone domainVerticalTickLabels " +
+            "categoryLabelPositions domainGridlinesVisible rangeGridlinesVisible gridlineColor domainZeroBaselineVisible " +
+            "rangeZeroBaselineVisible domainMarkers rangeMarkers useDomainNumberAxis useDomainSymbolAxis useRangeSymbolAxis " +
+            "domainGridbandsVisible rangeGridbandsVisible domainCyclePeriod seriesColors lineWidth lineStyles linesVisible " +
+            "shapesVisible onlyShape itemLabelsVisible itemLabelFormat itemLabelNumberFormat categoryItemLabelGeneratorClass " +
+            "categoryItemLabelGeneratorParameter categoryItemLabelGeneratorNumberFormat barWidth barMargin categoryMargin " +
+            "maximumBarWidth barOutlinesVisible stackedAsPercentages useYInterval dotWidth dotHeight histogramBins sectionColors " +
+            "sectionColorsDelimiter pieLabelsVisible pieSectionLabel pieSectionNumberFormat pieSectionPercentFormat " +
+            "pieExplodedSections pieStartAngle pieSectionOutlinesVisible pieShadowColor ringSectionDepth tableOrder ";
 
-    // barWidth useYInterval (no effect with current datasets) /ljo
-
-    public final static FunctionSignature[] signatures = {
+    public static final FunctionSignature[] signatures = {
 
             new FunctionSignature(
                     new QName("render", JFreeChartModule.NAMESPACE_URI, JFreeChartModule.PREFIX),
                     function1Txt,
                     new SequenceType[]{
-                            new FunctionParameterSequenceType("chart-type", Type.STRING, Cardinality.EXACTLY_ONE, chartText),
-                            new FunctionParameterSequenceType("configuration", Type.NODE, Cardinality.EXACTLY_ONE, parametersText),
-                            new FunctionParameterSequenceType("data", Type.NODE, Cardinality.EXACTLY_ONE,
-                                    "The CategoryDataset or PieDataset, supplied as JFreechart XML.")
+                            new FunctionParameterSequenceType("chart-type", ExistCompatibility.STRING, Cardinality.EXACTLY_ONE, chartText),
+                            new FunctionParameterSequenceType("configuration", ExistCompatibility.MAP, Cardinality.EXACTLY_ONE, parametersText),
+                            new FunctionParameterSequenceType("data", ExistCompatibility.NODE, Cardinality.EXACTLY_ONE,
+                                    dataText)
                     },
-                    new FunctionReturnSequenceType(Type.BASE64_BINARY, Cardinality.ZERO_OR_ONE, "the generated PNG image file")
+                    new FunctionReturnSequenceType(ExistCompatibility.BASE64_BINARY, Cardinality.ZERO_OR_ONE, "the generated image")
             ),
 
             new FunctionSignature(
                     new QName("stream-render", JFreeChartModule.NAMESPACE_URI, JFreeChartModule.PREFIX),
                     function2Txt,
                     new SequenceType[]{
-                            new FunctionParameterSequenceType("chart-type", Type.STRING, Cardinality.EXACTLY_ONE, chartText),
-                            new FunctionParameterSequenceType("configuration", Type.NODE, Cardinality.EXACTLY_ONE, parametersText),
-                            new FunctionParameterSequenceType("data", Type.NODE, Cardinality.EXACTLY_ONE,
-                                    "The CategoryDataset or PieDataset, supplied as JFreechart XML.")
+                            new FunctionParameterSequenceType("chart-type", ExistCompatibility.STRING, Cardinality.EXACTLY_ONE, chartText),
+                            new FunctionParameterSequenceType("configuration", ExistCompatibility.MAP, Cardinality.EXACTLY_ONE, parametersText),
+                            new FunctionParameterSequenceType("data", ExistCompatibility.NODE, Cardinality.EXACTLY_ONE,
+                                    dataText)
                     },
-                    new SequenceType(Type.EMPTY, Cardinality.EMPTY)
+                    new SequenceType(ExistCompatibility.EMPTY_SEQUENCE, Cardinality.EMPTY_SEQUENCE)
             )
     };
 
@@ -117,9 +114,9 @@ public class JFreeCharting extends StrictResponseFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final ResponseWrapper response) throws XPathException {
+    public Sequence eval(final Sequence[] args, final ResponseWrapper response) throws XPathException {
 
-        //was an image and a mime-type specified
+        // without configuration or data there is no chart
         if (args[1].isEmpty() || args[2].isEmpty()) {
             return Sequence.EMPTY_SEQUENCE;
         }
@@ -128,45 +125,43 @@ public class JFreeCharting extends StrictResponseFunction {
             // Get chart type
             final String chartType = args[0].getStringValue();
 
-            // Get configuration
             final Configuration config = new Configuration();
-            config.parse(((NodeValue) args[1].itemAt(0)).getNode());
-
-            // Get datastream
-            @SuppressWarnings("resource")
-            final Serializer serializer = context.getBroker().getSerializer();
-
-            final NodeValue node = (NodeValue) args[2].itemAt(0);
-            final InputStream is = new NodeInputStream(context.getDatabase(), serializer, node);
-
-            // get chart
-            final JFreeChart chart;
+            final Renderer renderer;
+            final ByteArrayOutputStream image;
             try {
-                chart = JFreeChartFactory.createJFreeChart(chartType, config, is);
+                // Get configuration
+                config.parse(MapReader.read((AbstractMapType) args[1].itemAt(0)));
+                JFreeChartFactory.verifyAvailable(chartType, config);
+                renderer = RendererFactory.getRenderer(config.getImageType());
+
+                // Get chart
+                // read the data directly from the node
+                final XMLStreamReader reader = NodeReader.open(context.getBroker(), (NodeValue) args[2].itemAt(0));
+                final JFreeChart chart = JFreeChartFactory.createJFreeChart(chartType, config, reader);
+
+                // render the image completely before anything is written to the response, because this can fail too
+                image = renderer.render(chart, config);
 
             } catch (final IllegalArgumentException ex) {
                 throw new XPathException(this, ex.getMessage());
-            }
 
-            // Verify if chart is present
-            if (chart == null) {
-                throw new XPathException(this, "Unable to create chart '" + chartType + "'");
+            } catch (final RuntimeException ex) {
+                // JFreeChart does not check all combinations of data and options
+                LOG.error("Unable to create a {}", chartType, ex);
+                throw new XPathException(this, "Unable to create the " + chartType + " with this configuration and data: " + ex);
             }
-
-            final Renderer renderer = RendererFactory.getRenderer(config.getImageType());
 
             // Render output
             if (isCalledAs("render")) {
-                final byte[] image = renderer.render(chart, config);
-                return BinaryValueFromInputStream.getInstance(context, new Base64BinaryValueType(), new ByteArrayInputStream(image));
+                return BinaryValueFromInputStream.getInstance(context, new Base64BinaryValueType(), image.toInputStream(), this);
 
             } else {
 
-                if (!"org.exist.http.servlets.HttpResponseWrapper".equals(response.getClass().getName())) {
+                if (!(response instanceof HttpResponseWrapper)) {
                     throw (new XPathException(this, ErrorCodes.XPDY0002, signatures[1] + " can only be used within the EXistServlet or XQueryServlet"));
                 }
 
-                writeToResponseWrapper(config, response, chart, renderer);
+                writeToResponseWrapper(response, image, renderer);
             }
 
 
@@ -174,7 +169,7 @@ public class JFreeCharting extends StrictResponseFunction {
             LOG.error(ex);
             throw ex;
 
-        } catch (final IOException ex) {
+        } catch (final IOException | XMLStreamException ex) {
             LOG.error(ex);
             throw new XPathException(this, ex.getMessage());
         }
@@ -184,11 +179,11 @@ public class JFreeCharting extends StrictResponseFunction {
 
 
     /**
-     * Writes chart to response wrapper as PNG image.
+     * Writes the rendered image to the response.
      *
-     * @throws XPathException Thrown when an IO exception is thrown,
+     * @throws XPathException Thrown when an IO exception is thrown.
      */
-    private void writeToResponseWrapper(final Configuration config, final ResponseWrapper response, final JFreeChart chart, final Renderer renderer)
+    private void writeToResponseWrapper(final ResponseWrapper response, final ByteArrayOutputStream image, final Renderer renderer)
             throws XPathException {
 
         response.setContentType(renderer.getContentType());
@@ -198,8 +193,8 @@ public class JFreeCharting extends StrictResponseFunction {
             response.setHeader("Content-Encoding", contentEncoding);
         }
 
-        try (OutputStream os = response.getOutputStream()) {
-            renderer.render(chart, config, os);
+        try (final OutputStream os = response.getOutputStream()) {
+            image.writeTo(os);
 
         } catch (final IOException ex) {
             LOG.error(ex);

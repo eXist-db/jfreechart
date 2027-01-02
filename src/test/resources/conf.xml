@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
+    SPDX-FileCopyrightText: 2019 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
     This is the central configuration file for the database. If the database
     is running in a servlet-context, the configuration file will be read from
     the WEB-INF directory of the web application. Otherwise, the configuration
     is read from the directory specified by the exist.home system property.
-    
+
     Structure of this xml document:
-    
+
         exist
             db-connection
                 startup
@@ -28,33 +31,32 @@
                 builtin-modules
                     module
             xupdate
-    
-    Any unique attributes specified can also be overridden using a Java system 
+
+    Any unique attributes specified can also be overridden using a Java system
     property, typically specified on the command line, of the form:
-    
+
         org.element.element....attribute
-        
-    where the nesting of the element names follows the structure of the 
+
+    where the nesting of the element names follows the structure of the
     XML configuration document, as was shown above.
-        
+
     For example, to override the value of the cache size to be 128MB you could
     specify:
-    
+
         -Dorg.exist.db-connection.cacheSize=128M
-        
-    on your JVM startup command line or options.  Note that this only works 
-    for unique, non-repeating elements, so you can't override things like 
-    the transformer attribute element values or the XQuery module builtin 
+
+    on your JVM startup command line or options.  Note that this only works
+    for unique, non-repeating elements, so you can't override things like
+    the transformer attribute element values or the XQuery module builtin
     definitions, since they are not unique.
-    
+
     For detailed and latest information please consult the eXist documentation:
-    
+
         - http://exist-db.org/exist/apps/doc/configuration.xml
         - http://exist-db.org/exist/apps/doc/documentation.xml
         - http://atomic.exist-db.org/
-        
-    Version: 3.3.0-SNAPSHOT
 
+    Version: 3.3.0-SNAPSHOT
 -->
 <exist xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="schema/conf.xsd">
 
@@ -720,7 +722,10 @@
             raise-error-on-failed-retrieval="no">
 
         <builtin-modules>
-            <module uri="https://my-organisation.com/exist-db/ns/app/my-java-module" class="org.exist.xquery.modules.jfreechart.ExampleModule"/>
+            <module uri="http://www.w3.org/2005/xpath-functions/map" class="org.exist.xquery.functions.map.MapModule"/>
+            <module uri="http://exist-db.org/xquery/xmldb" class="org.exist.xquery.functions.xmldb.XMLDBModule"/>
+            <module uri="http://exist-db.org/xquery/request" class="org.exist.xquery.functions.request.RequestModule"/>
+            <module uri="http://exist-db.org/xquery/jfreechart" class="org.exist.xquery.modules.jfreechart.JFreeChartModule"/>
         </builtin-modules>
     </xquery>
 

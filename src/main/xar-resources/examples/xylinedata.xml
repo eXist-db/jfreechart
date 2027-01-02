@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Height of two trees over the years, not measured every year.
+    Each <Item> is a point of the line: <X> is the year and <Y> is the height.
+-->
+<XYDataset>
+    <Series name="Tree 1">
+        <Item>
+            <X>1</X>
+            <Y>0.8</Y>
+        </Item>
+        <Item>
+            <X>2</X>
+            <Y>1.5</Y>
+        </Item>
+        <Item>
+            <X>4</X>
+            <Y>3.1</Y>
+        </Item>
+        <Item>
+            <X>5</X>
+            <Y>3.6</Y>
+        </Item>
+        <Item>
+            <X>8</X>
+            <Y>5.2</Y>
+        </Item>
+        <Item>
+            <X>10</X>
+            <Y>5.9</Y>
+        </Item>
+    </Series>
+    <Series name="Tree 2">
+        <Item>
+            <X>1</X>
+            <Y>0.5</Y>
+        </Item>
+        <Item>
+            <X>3</X>
+            <Y>1.4</Y>
+        </Item>
+        <Item>
+            <X>4</X>
+            <Y>1.7</Y>
+        </Item>
+        <Item>
+            <X>6</X>
+            <Y>3.0</Y>
+        </Item>
+        <Item>
+            <X>9</X>
+            <Y>5.6</Y>
+        </Item>
+        <Item>
+            <X>10</X>
+            <Y>6.7</Y>
+        </Item>
+    </Series>
+</XYDataset>

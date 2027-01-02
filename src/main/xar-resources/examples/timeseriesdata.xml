@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Temperatures of a CPU and a GPU, measured every two hours.
+    Each <Item> is a point of the line: <X> is the time and <Y> is the temperature.
+    An empty <Y> is a missing measurement, and gives a gap in the line.
+-->
+<XYDataset>
+    <Series name="CPU">
+        <Item>
+            <X>2026-12-30T00:00:00Z</X>
+            <Y>45.2</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T02:00:00Z</X>
+            <Y>44.8</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T04:00:00Z</X>
+            <Y>44.1</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T06:00:00Z</X>
+            <Y>46.9</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T08:00:00Z</X>
+            <Y>53.4</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T10:00:00Z</X>
+            <Y>58.7</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T12:00:00Z</X>
+            <Y>61.2</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T14:00:00Z</X>
+            <Y>59.8</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T16:00:00Z</X>
+            <Y>56.3</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T18:00:00Z</X>
+            <Y>51.5</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T20:00:00Z</X>
+            <Y>48.0</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T22:00:00Z</X>
+            <Y>46.1</Y>
+        </Item>
+    </Series>
+    <Series name="GPU">
+        <Item>
+            <X>2026-12-30T00:00:00Z</X>
+            <Y>42.1</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T02:00:00Z</X>
+            <Y>41.8</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T04:00:00Z</X>
+            <Y>41.5</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T06:00:00Z</X>
+            <Y>43.5</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T08:00:00Z</X>
+            <Y>49.2</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T10:00:00Z</X>
+            <Y></Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T12:00:00Z</X>
+            <Y>57.9</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T14:00:00Z</X>
+            <Y>58.4</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T16:00:00Z</X>
+            <Y>52.7</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T18:00:00Z</X>
+            <Y>47.6</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T20:00:00Z</X>
+            <Y>44.9</Y>
+        </Item>
+        <Item>
+            <X>2026-12-30T22:00:00Z</X>
+            <Y>43.0</Y>
+        </Item>
+    </Series>
+</XYDataset>

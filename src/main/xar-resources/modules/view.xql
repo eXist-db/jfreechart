@@ -1,3 +1,8 @@
+(:
+ : SPDX-FileCopyrightText: 2014 The eXist-db Project
+ : SPDX-License-Identifier: LGPL-2.1-or-later
+ :)
+
 (:~
  : This is the main XQuery which will (by default) be called by controller.xql
  : to process any URI ending with ".html". It receives the HTML from
@@ -5,7 +10,7 @@
  :)
 xquery version "3.0";
 
-import module namespace templates="http://exist-db.org/xquery/templates" ;
+import module namespace templates="http://exist-db.org/xquery/html-templating" ;
 
 (: 
  : The following modules provide functions which will be called by the 
@@ -26,7 +31,7 @@ let $config := map {
  : module cannot see the application modules, but the inline function
  : below does see them.
  :)
-let $lookup := function($functionName as xs:string, $arity as xs:int) {
+let $lookup := function($functionName as xs:string, $arity as xs:integer) {
     try {
         function-lookup(xs:QName($functionName), $arity)
     } catch * {

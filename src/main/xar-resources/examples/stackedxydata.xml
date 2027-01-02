@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Power from three sources during the day.
+    Each <Item> has the hour <X> and the power <Y>; the areas are stacked to show the total.
+-->
+<XYDataset>
+    <Series name="Solar">
+        <Item>
+            <X>6</X>
+            <Y>0</Y>
+        </Item>
+        <Item>
+            <X>9</X>
+            <Y>3</Y>
+        </Item>
+        <Item>
+            <X>12</X>
+            <Y>6</Y>
+        </Item>
+        <Item>
+            <X>15</X>
+            <Y>5</Y>
+        </Item>
+        <Item>
+            <X>18</X>
+            <Y>1</Y>
+        </Item>
+        <Item>
+            <X>21</X>
+            <Y>0</Y>
+        </Item>
+    </Series>
+    <Series name="Wind">
+        <Item>
+            <X>6</X>
+            <Y>4</Y>
+        </Item>
+        <Item>
+            <X>9</X>
+            <Y>3</Y>
+        </Item>
+        <Item>
+            <X>12</X>
+            <Y>3</Y>
+        </Item>
+        <Item>
+            <X>15</X>
+            <Y>4</Y>
+        </Item>
+        <Item>
+            <X>18</X>
+            <Y>5</Y>
+        </Item>
+        <Item>
+            <X>21</X>
+            <Y>6</Y>
+        </Item>
+    </Series>
+    <Series name="Gas">
+        <Item>
+            <X>6</X>
+            <Y>5</Y>
+        </Item>
+        <Item>
+            <X>9</X>
+            <Y>6</Y>
+        </Item>
+        <Item>
+            <X>12</X>
+            <Y>3</Y>
+        </Item>
+        <Item>
+            <X>15</X>
+            <Y>4</Y>
+        </Item>
+        <Item>
+            <X>18</X>
+            <Y>7</Y>
+        </Item>
+        <Item>
+            <X>21</X>
+            <Y>5</Y>
+        </Item>
+    </Series>
+</XYDataset>

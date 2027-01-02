@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Number of visitors for each hour.
+    Each <Item> is a bar: <X> is the hour and <Y> is the number of visitors.
+-->
+<XYDataset>
+    <Series name="Visitors">
+        <Item>
+            <X>9</X>
+            <Y>12</Y>
+        </Item>
+        <Item>
+            <X>10</X>
+            <Y>15</Y>
+        </Item>
+        <Item>
+            <X>11</X>
+            <Y>19</Y>
+        </Item>
+        <Item>
+            <X>12</X>
+            <Y>8</Y>
+        </Item>
+        <Item>
+            <X>13</X>
+            <Y>10</Y>
+        </Item>
+        <Item>
+            <X>14</X>
+            <Y>17</Y>
+        </Item>
+        <Item>
+            <X>15</X>
+            <Y>22</Y>
+        </Item>
+        <Item>
+            <X>16</X>
+            <Y>25</Y>
+        </Item>
+        <Item>
+            <X>17</X>
+            <Y>24</Y>
+        </Item>
+        <Item>
+            <X>18</X>
+            <Y>29</Y>
+        </Item>
+    </Series>
+</XYDataset>

@@ -1,0 +1,80 @@
+# This workflow will build a Java project with Gradle, and cache/restore any dependencies to improve the workflow execution time
+# For more information see: https://docs.github.com/en/actions/tutorials/build-and-test-code/java-with-gradle
+
+name: Java CI with Gradle
+
+on:
+  push:
+    branches: [ develop ]
+  pull_request:
+    branches: [ develop ]
+
+permissions:
+  contents: read
+
+jobs:
+  # compiles, runs the tests with eXist-db 6 and 7, and creates the XAR
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Set up JDK 21
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: gradle
+    - name: Build with Gradle
+      run: ./gradlew build
+    - name: Keep the XAR for the server tests
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: xar
+        path: build/libs/*.xar
+        if-no-files-found: error
+
+  # checks the example application of the same XAR in each version of eXist-db
+  server-test:
+
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # names of the eXist-db versions in gradle/libs.versions.toml
+        exist: [ exist6, exist7 ]
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Get the XAR
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: xar
+        path: build/libs
+
+    # The Java module of a package is loaded when eXist-db starts, so the XAR is added before starting the container.
+    - name: Start eXist-db with the XAR installed
+      run: |
+        version="$(sed -n 's/^${{ matrix.exist }} = "\(.*\)"$/\1/p' gradle/libs.versions.toml)"
+        docker create --name exist --publish 8080:8080 "existdb/existdb:${version:?}"
+        docker cp build/libs/jfreechart-*.xar exist:/exist/autodeploy/
+        docker start exist
+        for _ in $(seq 60); do
+          if curl --silent --fail --output /dev/null http://localhost:8080/exist/apps/jfreechart/index.html; then
+            exit 0
+          fi
+          sleep 3
+        done
+        echo "The example application is not available"
+        exit 1
+    - name: Check the example application
+      run: src/test/integration/check-app.sh http://localhost:8080/exist
+    - name: Show the log of eXist-db
+      if: failure()
+      run: docker logs exist

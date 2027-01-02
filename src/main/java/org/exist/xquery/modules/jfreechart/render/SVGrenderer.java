@@ -1,35 +1,19 @@
 /*
- *  eXist Open Source Native XML Database
- *  Copyright (C) 2011 The eXist Project
- *  http://exist-db.org
- *
- *  This program is free software; you can redistribute it and/or
- *  modify it under the terms of the GNU Lesser General Public License
- *  as published by the Free Software Foundation; either version 2
- *  of the License, or (at your option) any later version.
- *
- *  This program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *  GNU Lesser General Public License for more details.
- *
- *  You should have received a copy of the GNU Lesser General Public
- *  License along with this library; if not, write to the Free Software
- *  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
- *
- *  $Id$
+ * SPDX-FileCopyrightText: 2011 The eXist Project
+ * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 package org.exist.xquery.modules.jfreechart.render;
 
 import org.apache.batik.dom.GenericDOMImplementation;
 import org.apache.batik.svggen.SVGGraphics2D;
-import org.apache.commons.io.output.ByteArrayOutputStream;
-import org.exist.xquery.modules.jfreechart.Configuration;
+import org.exist.xquery.modules.jfreechart.config.Configuration;
 import org.jfree.chart.JFreeChart;
+import org.jspecify.annotations.Nullable;
 import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 
-import java.awt.*;
+import java.awt.Rectangle;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
@@ -59,8 +43,14 @@ public class SVGrenderer implements Renderer {
         // draw the chart in the SVG generator
         chart.draw(svgGenerator, bounds);
 
+        // browsers need the size and the view box to scale the image
+        final Element root = svgGenerator.getRoot();
+        root.setAttributeNS(null, "width", String.valueOf(bounds.width));
+        root.setAttributeNS(null, "height", String.valueOf(bounds.height));
+        root.setAttributeNS(null, "viewBox", "0 0 " + bounds.width + " " + bounds.height);
+
         final Writer out = new OutputStreamWriter(os, StandardCharsets.UTF_8);
-        svgGenerator.stream(out, true /* use css */);
+        svgGenerator.stream(root, out, true /* use css */, false);
         os.flush();
         os.close();
     }
@@ -71,14 +61,7 @@ public class SVGrenderer implements Renderer {
     }
 
     @Override
-    public String getContentEncoding() {
+    public @Nullable String getContentEncoding() {
         return null;
-    }
-
-    @Override
-    public byte[] render(final JFreeChart chart, final Configuration config) throws IOException {
-        final ByteArrayOutputStream os = new ByteArrayOutputStream();
-        render(chart, config, os);
-        return os.toByteArray();
     }
 }

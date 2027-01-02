@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Planned and actual periods for the tasks of a project.
+    Each <Item> is a bar from <Start> to <End>; <Key> is the task and <PercentComplete> is the progress.
+-->
+<TaskDataset>
+    <Series name="Planned">
+        <Item>
+            <Key>Design</Key>
+            <Start>2026-09-01</Start>
+            <End>2026-09-11</End>
+        </Item>
+        <Item>
+            <Key>Development</Key>
+            <Start>2026-09-14</Start>
+            <End>2026-10-30</End>
+        </Item>
+        <Item>
+            <Key>Testing</Key>
+            <Start>2026-10-05</Start>
+            <End>2026-11-13</End>
+        </Item>
+        <Item>
+            <Key>Documentation</Key>
+            <Start>2026-10-26</Start>
+            <End>2026-11-20</End>
+        </Item>
+        <Item>
+            <Key>Release</Key>
+            <Start>2026-11-23</Start>
+            <End>2026-11-25</End>
+        </Item>
+    </Series>
+    <Series name="Actual">
+        <Item>
+            <Key>Design</Key>
+            <Start>2026-09-01</Start>
+            <End>2026-09-15</End>
+            <PercentComplete>100</PercentComplete>
+        </Item>
+        <Item>
+            <Key>Development</Key>
+            <Start>2026-09-14</Start>
+            <End>2026-11-10</End>
+            <PercentComplete>80</PercentComplete>
+        </Item>
+        <Item>
+            <Key>Testing</Key>
+            <Start>2026-10-12</Start>
+            <End>2026-11-24</End>
+            <PercentComplete>45</PercentComplete>
+        </Item>
+        <Item>
+            <Key>Documentation</Key>
+            <Start>2026-11-02</Start>
+            <End>2026-11-30</End>
+            <PercentComplete>20</PercentComplete>
+        </Item>
+        <Item>
+            <Key>Release</Key>
+            <Start>2026-12-01</Start>
+            <End>2026-12-04</End>
+            <PercentComplete>0</PercentComplete>
+        </Item>
+    </Series>
+</TaskDataset>

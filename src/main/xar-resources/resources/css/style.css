@@ -1,1 +1,173 @@
-/* Application styles could go here */
+/*
+ * SPDX-FileCopyrightText: 2014 The eXist-db Project
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ *
+ * Additions to Bootstrap
+ */
+
+:root {
+    --bs-code-color: var(--bs-secondary-color);
+}
+
+body > header {
+    border-bottom: 3px solid #0e86cd;
+}
+
+main {
+    max-width: 110rem;
+}
+
+.toolbar {
+    background: var(--bs-tertiary-bg);
+}
+
+#filter-text {
+    flex: 1 1 14rem;
+    max-width: 24rem;
+}
+
+#filter-type {
+    width: auto;
+    max-width: 100%;
+}
+
+.charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: 1.5rem;
+}
+
+.chart {
+    margin: 0;
+}
+
+.chart img {
+    max-width: 100%;
+    height: auto;
+    padding: 0.75rem 0.75rem 0;
+}
+
+.chart figcaption {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+/* the buttons are at the right */
+.chart-name {
+    margin-right: auto;
+    font-weight: 500;
+    cursor: default;
+}
+
+/* the charts of one document, that has a single link to the data */
+.data-set {
+    overflow: hidden;
+}
+
+.data-set-large {
+    grid-column: 1 / -1;
+}
+
+.data-set .chart {
+    border: 0;
+}
+
+.data-set .chart .show-data {
+    display: none;
+}
+
+/* the script makes the charts buttons, that enlarge the chart */
+.chart img[role="button"] {
+    cursor: zoom-in;
+}
+
+.chart img.is-enlarged {
+    visibility: hidden;
+}
+
+.enlarged {
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+}
+
+/* as large as possible: all charts are 700 x 500 */
+.enlarged img {
+    display: block;
+    width: min(94vw, 94vh * 7 / 5);
+    height: auto;
+    transform-origin: 0 0;
+    cursor: zoom-out;
+}
+
+.enlarged::backdrop {
+    background: rgb(0 0 0 / 60%);
+}
+
+.enlarged.is-closing::backdrop {
+    background: none;
+}
+
+/* popup window with the XML data, the query or the options of a chart */
+.source {
+    width: min(60rem, 90vw);
+    max-height: 85vh;
+    padding: 0;
+    border: 0;
+    border-radius: var(--bs-border-radius-lg);
+}
+
+.source::backdrop {
+    background: rgb(0 0 0 / 50%);
+}
+
+.source[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.source-content {
+    overflow: auto;
+}
+
+.source pre {
+    overflow: visible;
+}
+
+.source code {
+    color: inherit;
+}
+
+.source th:first-child,
+.source td:first-child {
+    padding-left: 1rem;
+}
+
+.source-tag,
+.source-keyword {
+    color: #0b5a8a;
+}
+
+.source-name {
+    color: #8a3b00;
+}
+
+.source-value {
+    color: #1c6b2c;
+}
+
+.source-variable {
+    color: #7a1f7a;
+}
+
+.source-function {
+    color: #5a4a00;
+}
+
+.source-comment {
+    color: #666;
+}

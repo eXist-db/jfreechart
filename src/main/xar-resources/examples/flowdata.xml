@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Energy that flows from sources, through electricity and heat, to the users.
+    Each <Item> is a flow of size <Value> from <Source> to <Destination>.
+    <Stage> is the position of the flow in the chart, 0 is the first.
+-->
+<FlowDataset>
+    <Item>
+        <Stage>0</Stage>
+        <Source>Coal</Source>
+        <Destination>Electricity</Destination>
+        <Value>30</Value>
+    </Item>
+    <Item>
+        <Stage>0</Stage>
+        <Source>Gas</Source>
+        <Destination>Electricity</Destination>
+        <Value>25</Value>
+    </Item>
+    <Item>
+        <Stage>0</Stage>
+        <Source>Gas</Source>
+        <Destination>Heat</Destination>
+        <Value>35</Value>
+    </Item>
+    <Item>
+        <Stage>0</Stage>
+        <Source>Sun</Source>
+        <Destination>Electricity</Destination>
+        <Value>20</Value>
+    </Item>
+    <Item>
+        <Stage>1</Stage>
+        <Source>Electricity</Source>
+        <Destination>Homes</Destination>
+        <Value>30</Value>
+    </Item>
+    <Item>
+        <Stage>1</Stage>
+        <Source>Electricity</Source>
+        <Destination>Industry</Destination>
+        <Value>45</Value>
+    </Item>
+    <Item>
+        <Stage>1</Stage>
+        <Source>Heat</Source>
+        <Destination>Homes</Destination>
+        <Value>25</Value>
+    </Item>
+    <Item>
+        <Stage>1</Stage>
+        <Source>Heat</Source>
+        <Destination>Industry</Destination>
+        <Value>10</Value>
+    </Item>
+</FlowDataset>

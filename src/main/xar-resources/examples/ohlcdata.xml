@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 The eXist-db Project
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+    Prices of a share for each trading day.
+    Each <Item> has the date <X>, the prices <Open>, <High>, <Low> and <Close>, and the traded <Volume>.
+-->
+<OHLCDataset>
+    <Series name="eXist">
+        <Item>
+            <X>2026-12-01</X>
+            <Open>102</Open>
+            <High>108</High>
+            <Low>100</Low>
+            <Close>106</Close>
+            <Volume>3200</Volume>
+        </Item>
+        <Item>
+            <X>2026-12-02</X>
+            <Open>106</Open>
+            <High>111</High>
+            <Low>104</Low>
+            <Close>110</Close>
+            <Volume>4100</Volume>
+        </Item>
+        <Item>
+            <X>2026-12-03</X>
+            <Open>110</Open>
+            <High>112</High>
+            <Low>105</Low>
+            <Close>107</Close>
+            <Volume>3900</Volume>
+        </Item>
+        <Item>
+            <X>2026-12-04</X>
+            <Open>107</Open>
+            <High>109</High>
+            <Low>99</Low>
+            <Close>101</Close>
+            <Volume>5600</Volume>
+        </Item>
+        <Item>
+            <X>2026-12-07</X>
+            <Open>101</Open>
+            <High>105</High>
+            <Low>98</Low>
+            <Close>104</Close>
+            <Volume>4300</Volume>
+        </Item>
+        <Item>
+            <X>2026-12-08</X>
+            <Open>104</Open>
+            <High>113</High>
+            <Low>103</Low>
+            <Close>112</Close>
+            <Volume>6100</Volume>
+        </Item>
+        <Item>
+            <X>2026-12-09</X>
+            <Open>112</Open>
+            <High>118</High>
+            <Low>110</Low>
+            <Close>117</Close>
+            <Volume>6800</Volume>
+        </Item>
+        <Item>
+            <X>2026-12-10</X>
+            <Open>117</Open>
+            <High>119</High>
+            <Low>112</Low>
+            <Close>114</Close>
+            <Volume>4700</Volume>
+        </Item>
+        <Item>
+            <X>2026-12-11</X>
+            <Open>114</Open>
+            <High>116</High>
+            <Low>108</Low>
+            <Close>109</Close>
+            <Volume>5200</Volume>
+        </Item>
+        <Item>
+            <X>2026-12-14</X>
+            <Open>109</Open>
+            <High>115</High>
+            <Low>107</Low>
+            <Close>114</Close>
+            <Volume>4400</Volume>
+        </Item>
+        <Item>
+            <X>2026-12-15</X>
+            <Open>114</Open>
+            <High>121</High>
+            <Low>113</Low>
+            <Close>120</Close>
+            <Volume>7100</Volume>
+        </Item>
+        <Item>
+            <X>2026-12-16</X>
+            <Open>120</Open>
+            <High>122</High>
+            <Low>115</Low>
+            <Close>116</Close>
+            <Volume>4900</Volume>
+        </Item>
+    </Series>
+</OHLCDataset>

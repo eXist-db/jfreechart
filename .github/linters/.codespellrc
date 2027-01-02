@@ -1,0 +1,5 @@
+[codespell]
+# wrong names in the tests, and an annotation of JUnit
+ignore-words-list = widht,caf,afterall
+# a copy of the configuration of eXist-db
+skip = *conf.xml

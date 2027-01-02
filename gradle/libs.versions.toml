@@ -1,0 +1,37 @@
+[versions]
+# the XAR works with eXist-db 6.4 and 7: compile against the oldest one, and test with both
+exist6 = "6.4.2"
+exist7 = "7.0.0-beta5"
+# minimum eXist-db version for the XAR
+exist-processor-min = "6.4.0"
+# minimum version of the HTML Templating Library package for the XAR
+html-templating-min = "1.1.0"
+
+# provided by eXist-db: the versions that exist6 and exist7 ship with
+batik-exist6 = "1.16"
+batik-exist7 = "1.19"
+jfreechart = "1.5.6"
+jspecify = "1.0.1"
+junit = "6.1.3"
+
+xar-plugin = "1.0.0"
+
+[libraries]
+exist6-core = { module = "org.exist-db:exist-core", version.ref = "exist6" }
+exist7-core = { module = "org.exist-db:exist-core", version.ref = "exist7" }
+# no version: these get the version that exist-core uses
+commons-io = { module = "commons-io:commons-io" }
+log4j-api = { module = "org.apache.logging.log4j:log4j-api" }
+
+batik-exist6-dom = { module = "org.apache.xmlgraphics:batik-dom", version.ref = "batik-exist6" }
+batik-exist6-svggen = { module = "org.apache.xmlgraphics:batik-svggen", version.ref = "batik-exist6" }
+batik-exist7-dom = { module = "org.apache.xmlgraphics:batik-dom", version.ref = "batik-exist7" }
+batik-exist7-svggen = { module = "org.apache.xmlgraphics:batik-svggen", version.ref = "batik-exist7" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+jfreechart = { module = "org.jfree:jfreechart", version.ref = "jfreechart" }
+
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit" }
+
+[plugins]
+xar = { id = "org.exist-db.plugin.xar", version.ref = "xar-plugin" }

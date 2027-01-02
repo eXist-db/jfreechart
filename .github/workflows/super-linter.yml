@@ -11,19 +11,43 @@ on:
     branches: [ develop ]
   pull_request:
     branches: [ develop ]
+
+permissions: {}
+
 jobs:
   run-lint:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      # to report the result of each linter
+      statuses: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full git history is needed to get a proper list of changed files within `super-linter`
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Lint Code Base
-        uses: github/super-linter@v4
+        uses: super-linter/super-linter@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
         env:
           VALIDATE_ALL_CODEBASE: false
           DEFAULT_BRANCH: develop
+          # The formatters, and the Java rules of Sun, need another code style than this project has
+          VALIDATE_BIOME_FORMAT: false
+          VALIDATE_CSS_PRETTIER: false
+          VALIDATE_GOOGLE_JAVA_FORMAT: false
+          VALIDATE_HTML_PRETTIER: false
+          VALIDATE_JAVA: false
+          VALIDATE_JAVASCRIPT_PRETTIER: false
+          VALIDATE_KOTLIN: false
+          VALIDATE_MARKDOWN_PRETTIER: false
+          VALIDATE_SHELL_SHFMT: false
+          VALIDATE_YAML_PRETTIER: false
+          # The pages are templates of eXist-db: XML, and not always a complete document
+          VALIDATE_HTML: false
+          # The examples and license headers are similar on purpose
+          VALIDATE_JSCPD: false
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
