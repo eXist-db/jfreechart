@@ -1,0 +1,29 @@
+# Creates pull requests for new versions of the libraries, the plugins of Gradle and the GitHub actions.
+# See https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    # wait, so that a faulty or malicious release can be found first
+    cooldown:
+      default-days: 7
+    ignore:
+      # the tests need both eXist-db 6 and 7, so do not replace 6 by 7
+      - dependency-name: "org.exist-db:exist-core"
+        update-types: [ "version-update:semver-major" ]
+      # must be the versions that eXist-db 6 and 7 ship with: update these together with exist6 and exist7
+      - dependency-name: "org.apache.xmlgraphics:*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    # one pull request for all actions
+    groups:
+      github-actions:
+        patterns: [ "*" ]

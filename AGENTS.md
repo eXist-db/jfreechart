@@ -70,6 +70,8 @@ versions of eXist-db, and the linters.
 ### Dependencies
 
 - All versions are in `gradle/libs.versions.toml`, the version of the package is in `gradle.properties`.
+- Dependabot creates pull requests for new versions, see `.github/dependabot.yml`. It does not update Batik: after an update of
+  `exist6` or `exist7`, set `batik-exist6` or `batik-exist7` to the version that this eXist-db ships with.
 - Libraries that eXist-db provides, such as Batik, Commons IO and Log4j, are `compileOnly` and not in the XAR. Only the
   JAR of this project and the one of JFreeChart are bundled.
 
