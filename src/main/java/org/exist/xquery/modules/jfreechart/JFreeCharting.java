@@ -56,8 +56,8 @@ public class JFreeCharting extends StrictResponseFunction {
     private static final String FUNCTION_2_TXT = FUNCTION_1_TXT +
             " Output is directly streamed into the servlet output stream.";
 
-    private static final String CHART_TEXT = "The type of chart to render.  Supported chart types: " + JFreeChartFactory.CHART_TYPES;
-    private static final String DATA_TEXT = "The dataset for the chart type, supplied as XML. See demo app for file formats.";
+    private static final String CHART_TEXT = "The type of chart to render. See demo app for supported chart types.";
+    private static final String DATA_TEXT = "The XML dataset for the chart. See demo app for file formats.";
     private static final String PARAMETERS_TEXT = "The configuration for the chart as map. See demo app for details.";
 
     private static final FunctionParameterSequenceType[] PARAMETERS = params(

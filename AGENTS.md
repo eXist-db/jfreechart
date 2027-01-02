@@ -142,7 +142,7 @@ Prompts that start this work:
 ### Add a chart type
 
 1. Add it to `JFreeChartFactory.java`, and add a new data format to `DatasetBuilder.java` if it needs one.
-2. Add it to the documentation in `JFreeCharting.java` and to the table of chart types in `README.md`.
+2. Add it to the table of chart types in `README.md`.
 3. Add an example: `examples/NAME-advanced.xq` with an image of 700 x 500, and its data in `examples/NAME.xml`. Use only
    lowercase letters and hyphens in the names.
 4. [Update examples.xml and options.xml](#update-examplesxml-and-optionsxml), and check the name of the example.
