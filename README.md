@@ -235,3 +235,22 @@ To check the example application of an installed package in a running eXist-db:
 ```bash
 src/test/integration/check-app.sh http://localhost:8080/exist
 ```
+
+## Release
+
+1. Check that the changelog has an entry for the version.
+2. Add a tag to a commit on the `develop` branch, and push it:
+
+   ```bash
+   git tag v0.6.0
+   git push origin v0.6.0
+   ```
+
+   GitHub builds and tests this version, and creates a draft release with the XAR and the changes. The version is the one
+   of the tag, `gradle.properties` is not used.
+3. Check the draft on the [releases](../../releases) page and publish it. The XAR is then uploaded to the public
+   repository of eXist-db, except for a prerelease like `v0.6.0-beta.1`. This only works for a version that GitHub has built
+   and tested, not for a release that is made by hand.
+4. Set the next version in `gradle.properties`, for example `0.7.0-SNAPSHOT`.
+
+When the upload fails, run the workflow *Publish to the public repository* again, and select the tag.

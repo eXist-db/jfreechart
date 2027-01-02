@@ -1,0 +1,57 @@
+# Uploads the XAR of a published release to the public repository of eXist-db.
+# To repeat a failed upload: run this workflow by hand, and select the tag of the release instead of a branch.
+name: Publish to the public repository
+
+on:
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Upload the XAR to exist-db.org
+    # a prerelease is only available on GitHub
+    if: github.ref_type == 'tag' && !contains(github.ref_name, '-') && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # to find the run of the release workflow
+      actions: read
+    steps:
+      # a release can also be made by hand, with a XAR that is not tested
+      - name: Check that the release workflow succeeded
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow release.yml --event push --branch "$GITHUB_REF_NAME" \
+            --commit "$GITHUB_SHA" --status success --json databaseId --jq length)"
+          if [[ "$runs" -eq 0 ]]; then
+            echo "::error::The release workflow did not succeed for $GITHUB_REF_NAME, so this version is not tested"
+            exit 1
+          fi
+      - name: Download the XAR of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease \
+            --jq '.isDraft or .isPrerelease')"
+          if [[ "$state" != false ]]; then
+            echo "::error::$GITHUB_REF_NAME is a draft or a prerelease"
+            exit 1
+          fi
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern "jfreechart-${GITHUB_REF_NAME#v}.xar"
+      - name: Upload the XAR
+        env:
+          USERNAME: ${{ vars.PUBLIC_REPO_USERNAME }}
+          PASSWORD: ${{ secrets.PUBLIC_REPO_PASSWORD }}
+        run: |
+          xar="jfreechart-${GITHUB_REF_NAME#v}.xar"
+          status="$(curl --silent --show-error --max-time 300 --user "$USERNAME:$PASSWORD" --form "files[]=@$xar" \
+            --output response.json --write-out '%{http_code}' https://exist-db.org/exist/apps/public-repo/publish)"
+          cat response.json
+          if [[ "$status" != 2* ]] || ! jq --exit-status '.files[0].name' response.json > /dev/null; then
+            echo "::error::The upload failed with HTTP status $status"
+            exit 1
+          fi

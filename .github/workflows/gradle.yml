@@ -8,6 +8,13 @@ on:
     branches: [ develop ]
   pull_request:
     branches: [ develop ]
+  # used by the release workflow, so that a release has the same checks
+  workflow_call:
+    inputs:
+      version:
+        description: Version of the release, instead of the one in gradle.properties
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -27,14 +34,31 @@ jobs:
       with:
         java-version: '21'
         distribution: 'temurin'
-        cache: gradle
+        # a release does not use files of other builds
+        cache: ${{ inputs.version == '' && 'gradle' || '' }}
     - name: Build with Gradle
-      run: ./gradlew build
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        if [[ -n "$VERSION" ]]; then
+          ./gradlew build releaseNotes "-Pversion=$VERSION"
+        else
+          ./gradlew build
+        fi
     - name: Keep the XAR for the server tests
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: xar
         path: build/libs/*.xar
+        if-no-files-found: error
+    - name: Keep the files of the release
+      if: inputs.version != ''
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: release
+        path: |
+          build/libs/*.xar
+          build/release-notes.html
         if-no-files-found: error
 
   # checks the example application of the same XAR in each version of eXist-db
