@@ -71,6 +71,7 @@
             <li>The example application can show the charts as SVG, PNG and JPG.</li>
             <li>The example application can show the XML data and the query of each chart, and loads the charts while scrolling.</li>
             <li>The example application shows the options of each chart, with the type, an example and the default.</li>
+            <li>A click on a chart of the example application enlarges it, the next click puts it back.</li>
             <li>The charts of the example application can be searched, and grouped by data type.</li>
             <li>Fixed: the example application gave access to documents outside of the application.</li>
             <li>Fixed: errors for a titleColor without title, and for a rangeLowerBound for the SpiderWebChart.</li>

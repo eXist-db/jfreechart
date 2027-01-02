@@ -77,6 +77,41 @@ main {
     display: none;
 }
 
+/* the script makes the charts buttons, that enlarge the chart */
+.chart img[role="button"] {
+    cursor: zoom-in;
+}
+
+.chart img.is-enlarged {
+    visibility: hidden;
+}
+
+.enlarged {
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+}
+
+.enlarged img {
+    display: block;
+    /* as large as possible: all charts are 700 x 500 */
+    width: min(94vw, 94vh * 7 / 5);
+    height: auto;
+    transform-origin: 0 0;
+    cursor: zoom-out;
+}
+
+.enlarged::backdrop {
+    background: rgb(0 0 0 / 60%);
+}
+
+.enlarged.is-closing::backdrop {
+    background: none;
+}
+
 /* popup window with the XML data, the query or the options of a chart */
 .source {
     width: min(60rem, 90vw);
