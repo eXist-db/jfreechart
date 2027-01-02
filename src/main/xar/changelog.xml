@@ -77,7 +77,8 @@
             <li>Configurations and data that could take all memory or time of the server are rejected: the size of the image,
                 numbers like INF, dates that are more than 10000 years apart, and data that is very far outside the bounds of an
                 axis. INF as value in the data is a missing value.</li>
-            <li>The categoryItemLabelGeneratorClass can no longer load other Java classes than label generators.</li>
+            <li>The categoryItemLabelGeneratorClass can no longer load Java classes: only the StandardCategoryItemLabelGenerator and
+                IntervalCategoryItemLabelGenerator of JFreeChart are accepted, with or without the package name.</li>
             <li>Fixed: domainLogarithmic had no effect together with useDomainNumberAxis.</li>
         </ul>
     </change>

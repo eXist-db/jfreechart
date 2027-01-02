@@ -13,6 +13,7 @@ import org.exist.xquery.modules.jfreechart.exist.NodeReader;
 import org.exist.xquery.modules.jfreechart.render.RendererFactory;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.LogarithmicAxis;
+import org.jfree.chart.labels.StandardCategoryItemLabelGenerator;
 import org.junit.Test;
 
 import java.nio.file.Files;
@@ -125,12 +126,26 @@ public class RobustnessTest {
     public void labelGeneratorDoesNotRunOtherClasses() {
         final XPathException ex = assertThrows(XPathException.class,
                 () -> create("BarChart", Map.of("categoryItemLabelGeneratorClass", OtherClass.class.getName()), Files.readString(InMemoryNodes.EXAMPLES.resolve("salesdata.xml"))));
-        assertTrue(ex.getMessage(), ex.getMessage().contains("the class is not a CategoryItemLabelGenerator"));
+        assertTrue(ex.getMessage(), ex.getMessage().contains("Wrong value for \"categoryItemLabelGeneratorClass\""));
         assertFalse(System.getProperties().containsKey(OtherClass.PROPERTY));
     }
 
-    /** The static initializer must not run. */
-    public static class OtherClass {
+    @Test
+    public void labelGeneratorNames() throws Exception {
+        for (final String name : List.of("StandardCategoryItemLabelGenerator", "IntervalCategoryItemLabelGenerator")) {
+            for (final String prefix : List.of("", "org.jfree.chart.labels.")) {
+                final Configuration config = new Configuration();
+                config.parse(Map.of("categoryItemLabelGeneratorClass", prefix + name));
+                assertEquals(name, config.getCategoryItemLabelGeneratorClass());
+            }
+            for (final String prefix : List.of("org.example.", "org.jfree.chart.labels.org.jfree.chart.labels.", ".")) {
+                assertThrows(XPathException.class, () -> new Configuration().parse(Map.of("categoryItemLabelGeneratorClass", prefix + name)));
+            }
+        }
+    }
+
+    /** A valid generator that is not in the list: the static initializer must not run. */
+    public static class OtherClass extends StandardCategoryItemLabelGenerator {
         // a constant, reading it does not initialize the class
         static final String PROPERTY = "jfreechart.test.initialized";
 

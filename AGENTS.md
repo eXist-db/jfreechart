@@ -53,6 +53,7 @@ versions of eXist-db, and the linters.
 - Report wrong options and data as an XQuery error with a clear message. Limit everything that can use a lot of memory
   or time, see `RobustnessTest`.
 - Render the complete image before anything is written to the HTTP response.
+- Never load a class, or open a file or URL, by a name from the configuration or data. Compare the name with a fixed list.
 
 ### Dependencies
 

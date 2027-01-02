@@ -42,6 +42,12 @@ public class Configuration {
     // Image type
     public static final String DEFAULT_IMAGE_TYPE = "svgz";
 
+    // The only values for the categoryItemLabelGeneratorClass. A class must never be loaded by a name from the configuration
+    public static final String STANDARD_LABEL_GENERATOR = "StandardCategoryItemLabelGenerator";
+    public static final String INTERVAL_LABEL_GENERATOR = "IntervalCategoryItemLabelGenerator";
+    // optional, for existing configurations
+    private static final String LABEL_GENERATOR_PACKAGE = "org.jfree.chart.labels.";
+
     // Limits, so that a configuration cannot use all memory of the server
     private static final int MAX_IMAGE_SIZE = 10_000;
     private static final int MAX_PIXELS = 25_000_000;
@@ -1151,7 +1157,12 @@ public class Configuration {
                 break;
 
             case "categoryItemLabelGeneratorClass":
-                categoryItemLabelGeneratorClass = value;
+                final String generator = value.startsWith(LABEL_GENERATOR_PACKAGE) ? value.substring(LABEL_GENERATOR_PACKAGE.length()) : value;
+                if (!STANDARD_LABEL_GENERATOR.equals(generator) && !INTERVAL_LABEL_GENERATOR.equals(generator)) {
+                    throw new XPathException(MessageFormat.format("Wrong value for \"{0}\", it must be {1} or {2}",
+                            localName, STANDARD_LABEL_GENERATOR, INTERVAL_LABEL_GENERATOR));
+                }
+                categoryItemLabelGeneratorClass = generator;
                 break;
 
             case "categoryItemLabelGeneratorParameter":

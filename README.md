@@ -112,7 +112,7 @@ map:merge($xml/* ! map:entry(local-name(.), string(.)))
 | `linesVisible` `shapesVisible` | show the lines and the points of line charts |
 | `onlyShape` | points instead of lines or bars, for charts with categories |
 | `itemLabelsVisible` `itemLabelFormat` `itemLabelNumberFormat` | show the values; the default format is `{2}`, with `{0}` for the series, `{1}` for the category or X, and `{2}` for the value |
-| `categoryItemLabelGeneratorClass` `categoryItemLabelGeneratorParameter` `categoryItemLabelGeneratorNumberFormat` | the same, with a Java class that implements `CategoryItemLabelGenerator` of JFreeChart |
+| `categoryItemLabelGeneratorClass` `categoryItemLabelGeneratorParameter` `categoryItemLabelGeneratorNumberFormat` | the same, with a label generator of JFreeChart; the class must be `StandardCategoryItemLabelGenerator` or `IntervalCategoryItemLabelGenerator`, the package name is optional |
 | `barWidth` | width of the bars for X values, as part of the distance between these: 0.01 to 1 |
 | `barMargin` `categoryMargin` `maximumBarWidth` | space between the bars, space between the categories, and largest width: 0 to 1 |
 | `barOutlinesVisible` | |

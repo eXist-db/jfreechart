@@ -4,7 +4,6 @@
  */
 package org.exist.xquery.modules.jfreechart.style;
 
-import org.exist.xquery.XPathException;
 import org.exist.xquery.modules.jfreechart.config.Configuration;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.CategoryLabelPositions;
@@ -13,6 +12,8 @@ import org.jfree.chart.axis.NumberAxis;
 import org.jfree.chart.axis.SymbolAxis;
 import org.jfree.chart.axis.ValueAxis;
 import org.jfree.chart.labels.CategoryItemLabelGenerator;
+import org.jfree.chart.labels.IntervalCategoryItemLabelGenerator;
+import org.jfree.chart.labels.StandardCategoryItemLabelGenerator;
 import org.jfree.chart.plot.CategoryPlot;
 import org.jfree.chart.plot.MultiplePiePlot;
 import org.jfree.chart.plot.PiePlot;
@@ -25,7 +26,6 @@ import org.jfree.chart.renderer.xy.XYBarRenderer;
 import org.jfree.chart.renderer.xy.XYDotRenderer;
 
 import java.awt.Color;
-import java.lang.reflect.Constructor;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -80,7 +80,7 @@ public final class PlotStyle {
         SeriesColors.setSeriesColors(plot.getRenderer(), config.getSeriesColors());
     }
 
-    public static void setCategoryChartParameters(final JFreeChart chart, final Configuration config) throws XPathException {
+    public static void setCategoryChartParameters(final JFreeChart chart, final Configuration config) {
         setPlotAndNumberAxisParameters(chart, config);
         setCategoryRange(chart, config);
         setCategoryItemLabelGenerator(chart, config);
@@ -336,30 +336,16 @@ public final class PlotStyle {
         }
     }
 
-    private static void setCategoryItemLabelGenerator(final JFreeChart chart, final Configuration config) throws XPathException {
+    private static void setCategoryItemLabelGenerator(final JFreeChart chart, final Configuration config) {
         final String className = config.getCategoryItemLabelGeneratorClass();
-        final CategoryItemLabelGenerator generator;
 
         if (className != null) {
-            try {
-                // do not run any code of a class before it is known to be a generator
-                final Class<?> generatorClass = Class.forName(className, false, PlotStyle.class.getClassLoader());
-                if (!CategoryItemLabelGenerator.class.isAssignableFrom(generatorClass)) {
-                    throw new IllegalArgumentException("the class is not a CategoryItemLabelGenerator");
-                }
-
-                final Class[] argsClass = new Class[]{String.class, NumberFormat.class};
-                final String param = config.getCategoryItemLabelGeneratorParameter();
-                final NumberFormat fmt = new DecimalFormat(config.getCategoryItemLabelGeneratorNumberFormat());
-                final Object[] args = new Object[]{param, fmt};
-
-                final Constructor<?> argsConstructor = generatorClass.getConstructor(argsClass);
-
-                generator = (CategoryItemLabelGenerator) argsConstructor.newInstance(args);
-
-            } catch (final ReflectiveOperationException | RuntimeException e) {
-                throw (new XPathException(String.format("Cannot instantiate CategoryItemLabelGeneratorClass: %s, exception: %s", className, e)));
-            }
+            final String format = config.getCategoryItemLabelGeneratorParameter();
+            final NumberFormat numberFormat = new DecimalFormat(config.getCategoryItemLabelGeneratorNumberFormat());
+            // the configuration accepts only these two classes
+            final CategoryItemLabelGenerator generator = Configuration.INTERVAL_LABEL_GENERATOR.equals(className)
+                    ? new IntervalCategoryItemLabelGenerator(format, numberFormat)
+                    : new StandardCategoryItemLabelGenerator(format, numberFormat);
 
             if (chart.getPlot() instanceof SpiderWebPlot) {
                 ((SpiderWebPlot) chart.getPlot()).setLabelGenerator(generator);
