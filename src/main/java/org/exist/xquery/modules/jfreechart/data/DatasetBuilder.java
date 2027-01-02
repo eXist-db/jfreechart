@@ -198,7 +198,7 @@ public final class DatasetBuilder {
      */
     private static final class CurrentElementReader extends StreamReaderDelegate {
 
-        private boolean started = false;
+        private boolean started;
 
         private CurrentElementReader(final XMLStreamReader reader) {
             super(reader);

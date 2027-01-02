@@ -125,31 +125,31 @@ public class Configuration {
     private @Nullable Float foregroundAlpha;
 
     // Misc flags
-    private boolean generateLegend = false;
-    private boolean generateTooltips = false;
-    private boolean generateUrls = false;
+    private boolean generateLegend;
+    private boolean generateTooltips;
+    private boolean generateUrls;
 
-    private boolean onlyShape = false;
+    private boolean onlyShape;
 
     private boolean rangeAutoRangeIncludesZero = true;
     private boolean domainAutoRangeIncludesZero = true;
     private boolean rangeZeroBaselineVisible = true;
     private boolean domainZeroBaselineVisible = true;
-    private boolean rangeIntegerTickUnits = false;
-    private boolean domainIntegerTickUnits = false;
-    private boolean rangeGridlinesVisible = false;
-    private boolean domainGridlinesVisible = false;
-    private boolean rangeGridbandsVisible = false;
-    private boolean domainGridbandsVisible = false;
+    private boolean rangeIntegerTickUnits;
+    private boolean domainIntegerTickUnits;
+    private boolean rangeGridlinesVisible;
+    private boolean domainGridlinesVisible;
+    private boolean rangeGridbandsVisible;
+    private boolean domainGridbandsVisible;
 
     private boolean outlineVisible = true;
     private boolean pieSectionOutlinesVisible = true;
 
     // for XYBarRenderer
-    private boolean useYInterval = false;
-    private boolean useDomainSymbolAxis = false;
-    private boolean useDomainNumberAxis = false;
-    private boolean useRangeSymbolAxis = false;
+    private boolean useYInterval;
+    private boolean useDomainSymbolAxis;
+    private boolean useDomainNumberAxis;
+    private boolean useRangeSymbolAxis;
     private @Nullable Float lineWidth;
 
     // Texts
