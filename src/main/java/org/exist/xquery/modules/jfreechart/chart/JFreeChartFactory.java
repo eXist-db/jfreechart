@@ -77,7 +77,10 @@ import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 import java.awt.Color;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static java.util.Objects.requireNonNull;
 
@@ -96,8 +99,8 @@ public class JFreeChartFactory {
      * Description of the supported chart types.
      */
     public static final String CHART_TYPES = "CategoryDataset: AreaChart BarChart CategoryStepChart GroupedStackedBarChart " +
-            "LayeredBarChart LevelChart LineChart MinMaxChart MultiplePieChart MultiplePieChart3D SpiderWebChart StackedAreaChart StackedBarChart WaterfallChart. " +
-            "PieDataset: PieChart PieChart3D RingChart. " +
+            "LayeredBarChart LevelChart LineChart MinMaxChart MultiplePieChart SpiderWebChart StackedAreaChart StackedBarChart WaterfallChart. " +
+            "PieDataset: PieChart RingChart. " +
             "XYDataset: ClusteredXYBarChart CyclicXYLineChart FastScatterPlot PolarChart SamplingXYLineChart ScatterPlot " +
             "StackedXYAreaChart StackedXYBarChart XYAreaChart XYBarChart XYBezierChart XYDifferenceChart XYLineChart " +
             "XYSplineChart XYStepAreaChart XYStepChart. " +
@@ -115,12 +118,31 @@ public class JFreeChartFactory {
             "VectorDataset: VectorPlot. " +
             "CombinedDataset: CombinedDomainChart CombinedRangeChart OverlayChart PieComparisonChart. " +
             "ValueDataset: CompassChart DialChart MeterChart ThermometerChart. " +
-            "FlowDataset: FlowChart. " +
-            "BarChart3D, LineChart3D and StackedBarChart3D are rendered as the chart without 3D.";
+            "FlowDataset: FlowChart.";
+
+    /**
+     * Chart types that are only available for the tests, the XQuery functions reject these.
+     */
+    public static final Set<String> TEST_CHART_TYPES = Collections.unmodifiableSet(new HashSet<>(
+            Arrays.asList("BarChart3D", "LineChart3D", "MultiplePieChart3D", "PieChart3D", "StackedBarChart3D")));
 
     // Areas of the XYDifferenceChart where the first series is above, and below, the second one
     private static final Color POSITIVE_COLOR = new Color(0, 160, 0, 96);
     private static final Color NEGATIVE_COLOR = new Color(200, 0, 0, 96);
+
+    /**
+     * Verify that users can create a chart type, and the types of the charts of a combined chart.
+     *
+     * @throws IllegalArgumentException Thrown when a chart type is only available for the tests
+     */
+    public static void verifyAvailable(final String chartType, final Configuration conf) {
+        if (TEST_CHART_TYPES.contains(chartType)) {
+            throw new IllegalArgumentException("The chart type '" + chartType + "' is not available, use '" + chartType.replace("3D", "") + "'.");
+        }
+        for (final Configuration.Chart chart : conf.getCharts()) {
+            verifyAvailable(chart.type(), chart.configuration());
+        }
+    }
 
     /**
      * Create JFreeChart graph using the supplied parameters.

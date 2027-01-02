@@ -131,6 +131,7 @@ public class JFreeCharting extends StrictResponseFunction {
             try {
                 // Get configuration
                 config.parse(MapReader.read((AbstractMapType) args[1].itemAt(0)));
+                JFreeChartFactory.verifyAvailable(chartType, config);
                 renderer = RendererFactory.getRenderer(config.getImageType());
 
                 // Get chart

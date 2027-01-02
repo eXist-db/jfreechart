@@ -61,7 +61,8 @@
             <li>Invalid chart data, chart types and image types are now always reported as an error.</li>
             <li>The configuration is a map instead of an XML structure, for example map { "title": "Sales", "width": 700,
                 "legend": true() }. Existing queries must be changed; the README shows how to convert existing XML.</li>
-            <li>BarChart3D, LineChart3D and StackedBarChart3D are rendered as the chart without 3D.</li>
+            <li>Removed the chart types BarChart3D, LineChart3D, MultiplePieChart3D, PieChart3D and StackedBarChart3D. Use the same
+                name without 3D.</li>
             <li>XYBarChart has numbers instead of dates on the domain axis.</li>
             <li>Gridlines are visible on a white background.</li>
             <li>SVG images have a size and a viewBox, so that browsers can scale them.</li>

@@ -131,6 +131,22 @@ public class RobustnessTest {
     }
 
     @Test
+    public void chartTypesForTests() throws Exception {
+        assertEquals(5, JFreeChartFactory.TEST_CHART_TYPES.size());
+        for (final String type : JFreeChartFactory.TEST_CHART_TYPES) {
+            final String message = "The chart type '" + type + "' is not available, use '" + type.replace("3D", "") + "'.";
+            final Configuration part = new Configuration();
+            part.parse(Map.of("charts", List.of(Map.of("type", "BarChart"), Map.of("type", type))));
+            assertEquals(message, assertThrows(IllegalArgumentException.class,
+                    () -> JFreeChartFactory.verifyAvailable(type, new Configuration())).getMessage());
+            assertEquals(message, assertThrows(IllegalArgumentException.class,
+                    () -> JFreeChartFactory.verifyAvailable("OverlayChart", part)).getMessage());
+            assertFalse(JFreeChartFactory.CHART_TYPES.contains(type));
+        }
+        JFreeChartFactory.verifyAvailable("BarChart", new Configuration());
+    }
+
+    @Test
     public void labelGeneratorNames() throws Exception {
         for (final String name : List.of("StandardCategoryItemLabelGenerator", "IntervalCategoryItemLabelGenerator")) {
             for (final String prefix : List.of("", "org.jfree.chart.labels.")) {

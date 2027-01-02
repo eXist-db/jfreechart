@@ -178,6 +178,16 @@ public class DatabaseNodesTest {
     }
 
     @Test
+    public void chartTypesForTests() {
+        for (final String call : List.of("render('PieChart3D', map {}, doc('/db/piedata.xml'))", "stream-render('PieChart3D', map {}, doc('/db/piedata.xml'))",
+                "render('OverlayChart', map { 'charts': (map { 'type': 'BarChart3D' }, map { 'type': 'LineChart' }) }, doc('/db/climatedata.xml'))")) {
+            final XPathException ex = assertThrows(call, XPathException.class, () -> query(
+                    "import module namespace jfreechart = 'http://exist-db.org/xquery/jfreechart'; jfreechart:" + call, DatabaseNodesTest::readBinary));
+            assertTrue(ex.getMessage(), ex.getMessage().contains("3D' is not available"));
+        }
+    }
+
+    @Test
     public void valuesOfConfigurationMap() throws Exception {
         assertEquals(Map.of("text", List.of("a"), "number", List.of("1.5"), "boolean", List.of("true"), "empty", List.of(),
                         "sequence", List.of("a", "2"), "array", List.of("a", "b", "c"), "map", List.of(Map.of("k", List.of("v")))),

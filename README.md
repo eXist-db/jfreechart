@@ -148,8 +148,8 @@ Markers are a line for a value, or an area between two values:
 
 | Data | Contents of an `<Item>` | Chart types |
 | --- | --- | --- |
-| `CategoryDataset` | `Key` `Value` | AreaChart, BarChart, CategoryStepChart, GroupedStackedBarChart (needs `<Series name="..." group="...">`), LayeredBarChart, LevelChart, LineChart, MinMaxChart, MultiplePieChart, MultiplePieChart3D, SpiderWebChart, StackedAreaChart, StackedBarChart, WaterfallChart |
-| `PieDataset` ¹ | `Key` `Value` | PieChart, PieChart3D, RingChart |
+| `CategoryDataset` | `Key` `Value` | AreaChart, BarChart, CategoryStepChart, GroupedStackedBarChart (needs `<Series name="..." group="...">`), LayeredBarChart, LevelChart, LineChart, MinMaxChart, MultiplePieChart, SpiderWebChart, StackedAreaChart, StackedBarChart, WaterfallChart |
+| `PieDataset` ¹ | `Key` `Value` | PieChart, RingChart |
 | `XYDataset` | `X` `Y` | ClusteredXYBarChart, CyclicXYLineChart, FastScatterPlot, PolarChart, SamplingXYLineChart, ScatterPlot, StackedXYAreaChart, StackedXYBarChart, XYAreaChart, XYBarChart, XYBezierChart, XYDifferenceChart, XYLineChart, XYSplineChart, XYStepAreaChart, XYStepChart |
 | `XYDataset` | `X` (date ²) `Y` | TimeSeriesBarChart, TimeSeriesChart |
 | `XYZDataset` | `X` `Y` `Z` | BubbleChart, ColorScatterPlot, HeatMapChart, WaferMapChart |
@@ -192,7 +192,7 @@ map {
 - OverlayChart: the charts are on top of each other. Each one has its own range axis, unless it has
   `"sharedRangeAxis": true()`.
 
-The [example application](src/main/xar-resources/examples) has queries and data for all of the chart types, except the 3D variants.
+The [example application](src/main/xar-resources/examples) has queries and data for all of the chart types.
 
 ## Requirements
 - To build: Java 21 or newer (Gradle is provided by the included wrapper).
