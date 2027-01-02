@@ -224,6 +224,58 @@ class DatabaseNodesTest {
                         (broker, result) -> MapReader.read((AbstractMapType) result.itemAt(0))));
     }
 
+    /** Each query uses the result of the function, as $svg, and must return true. */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "$svg instance of document-node() and count($svg/node()) = 1",
+            "$svg/svg:svg/@viewBox = '0 0 640 200'",
+            "$svg//svg:text = 'Sales'",
+            // browsers do not know svg:svg in HTML, also when the query has this prefix
+            "starts-with(serialize($svg), '<svg ') and not(contains(serialize($svg), 'svg:'))",
+            "serialize(<div>{$svg}</div>) = '<div>' || serialize($svg) || '</div>'",
+            // other data or options have other ids, the same data and options the same ids
+            "let $ids := ($svg, jfreechart:convert('PieChart', map {}, doc('/db/piedata.xml')))//@id return count(distinct-values($ids)) = count($ids)",
+            "deep-equal($svg, jfreechart:convert('PieChart', $config, doc('/db/piedata.xml')))",
+            "every $id in jfreechart:convert('PieChart', map { 'idPrefix': 'sales' }, doc('/db/piedata.xml'))//@id satisfies starts-with($id, 'sales-')",
+            // stored in the database, and read again
+            "deep-equal(doc(xmldb:store('/db', 'chart.svg', $svg)), $svg)",
+            "let $changed := <g xmlns='http://www.w3.org/2000/svg'>{$svg//svg:text}</g> return count($changed/*) = count($svg//svg:text)"})
+    void svgDocument(final String condition) throws Exception {
+        assertEquals("true", query("""
+                declare namespace svg = "http://www.w3.org/2000/svg";
+                import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
+                let $config := map { "title": "Sales", "width": 640, "height": 200, "imageType": "svg" }
+                let $svg := jfreechart:convert("PieChart", $config, doc("/db/piedata.xml"))
+                return\s""" + condition, (broker, result) -> result.getStringValue()));
+    }
+
+    /** For example in a scheduled job. */
+    @Test
+    void svgDocumentWithoutHttpResponse() throws Exception {
+        final BrokerPool pool = SERVER.getBrokerPool();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()))) {
+            final Sequence result = pool.getXQueryService().execute(broker, """
+                    import module namespace jfreechart = "http://exist-db.org/xquery/jfreechart";
+                    jfreechart:convert("PieChart", map {}, doc("/db/piedata.xml"))/*/name()""", null);
+            assertEquals("svg", result.getStringValue());
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "'Nonsense', map {}, doc('/db/piedata.xml') | Unknown chart type 'Nonsense'.",
+            "'PieChart3D', map {}, doc('/db/piedata.xml') | 3D' is not available",
+            "'PieChart', map { 'widht': 640 }, doc('/db/piedata.xml') | widht",
+            "'PieChart', map { 'idPrefix': '2027' }, doc('/db/piedata.xml') | Wrong value for \"idPrefix\"",
+            "'PieChart', map {}, doc('/db/xydata.xml') | Expected <PieDataset> in the chart data, but found <XYDataset>.",
+            "'PieChart', map {}, () | XPTY0004"}, quoteCharacter = '`')
+    void errorsOfSvgDocument(final String arguments, final String message) {
+        final XPathException ex = assertThrows(XPathException.class, () -> query(
+                "import module namespace jfreechart = 'http://exist-db.org/xquery/jfreechart'; jfreechart:convert(" + arguments + ")",
+                (broker, result) -> result));
+        assertTrue(ex.getMessage().contains(message), ex.getMessage());
+    }
+
     /** The type of the parameter is a map. */
     @ParameterizedTest
     @ValueSource(strings = {"<configuration><width>640</width></configuration>", "'width'", "()", "(map {}, map {})"})

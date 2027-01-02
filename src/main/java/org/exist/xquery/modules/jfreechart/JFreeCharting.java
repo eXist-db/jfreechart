@@ -9,6 +9,7 @@ import org.exist.dom.QName;
 import org.exist.http.servlets.HttpResponseWrapper;
 import org.exist.http.servlets.ResponseWrapper;
 import org.exist.xquery.ErrorCodes;
+import org.exist.xquery.Expression;
 import org.exist.xquery.FunctionSignature;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.XQueryContext;
@@ -60,7 +61,7 @@ public class JFreeCharting extends StrictResponseFunction {
     private static final String DATA_TEXT = "The XML dataset for the chart. See demo app for file formats.";
     private static final String PARAMETERS_TEXT = "The configuration for the chart as map. See demo app for details.";
 
-    private static final FunctionParameterSequenceType[] PARAMETERS = params(
+    static final FunctionParameterSequenceType[] PARAMETERS = params(
             param("chart-type", ExistCompatibility.STRING, CHART_TEXT),
             param("configuration", ExistCompatibility.MAP, PARAMETERS_TEXT),
             param("data", ExistCompatibility.NODE, DATA_TEXT)
@@ -94,34 +95,10 @@ public class JFreeCharting extends StrictResponseFunction {
         }
 
         try {
-            // Get chart type
-            final String chartType = args[0].getStringValue();
-
+            // render the image completely before anything is written to the response, because this can fail too
             final Configuration config = new Configuration();
-            final Renderer renderer;
-            final ByteArrayOutputStream image;
-            try {
-                // Get configuration
-                config.parse(MapReader.read((AbstractMapType) args[1].itemAt(0)));
-                JFreeChartFactory.verifyAvailable(chartType, config);
-                renderer = RendererFactory.getRenderer(config.getImageType());
-
-                // Get chart
-                // read the data directly from the node
-                final XMLStreamReader reader = NodeReader.open(context.getBroker(), (NodeValue) args[2].itemAt(0));
-                final JFreeChart chart = JFreeChartFactory.createJFreeChart(chartType, config, reader);
-
-                // render the image completely before anything is written to the response, because this can fail too
-                image = renderer.render(chart, config);
-
-            } catch (final IllegalArgumentException ex) {
-                throw new XPathException(this, ex.getMessage());
-
-            } catch (final RuntimeException ex) {
-                // JFreeChart does not check all combinations of data and options
-                LOG.error("Unable to create a {}", chartType, ex);
-                throw new XPathException(this, "Unable to create the " + chartType + " with this configuration and data: " + ex);
-            }
+            final ByteArrayOutputStream image = createChart(this, context, args, config,
+                    chart -> RendererFactory.getRenderer(config.getImageType()).render(chart, config));
 
             // Render output
             if (isCalledAs("render")) {
@@ -133,22 +110,54 @@ public class JFreeCharting extends StrictResponseFunction {
                     throw (new XPathException(this, ErrorCodes.XPDY0002, FUNCTION_SIGNATURES[1] + " can only be used within the EXistServlet or XQueryServlet"));
                 }
 
-                writeToResponseWrapper(response, image, renderer);
+                writeToResponseWrapper(response, image, RendererFactory.getRenderer(config.getImageType()));
             }
 
 
         } catch (final XPathException ex) {
             LOG.error(ex);
             throw ex;
-
-        } catch (final IOException | XMLStreamException ex) {
-            LOG.error(ex);
-            throw new XPathException(this, ex.getMessage());
         }
 
         return Sequence.EMPTY_SEQUENCE;
     }
 
+    /**
+     * Create a chart from the arguments of a function, and its output.
+     *
+     * @param function The function that is called, for the errors.
+     * @param context  Context of the query.
+     * @param args     The arguments, see {@link #PARAMETERS}.
+     * @param config   A new configuration, that gets the options of the arguments.
+     * @param output   Creates the output from the chart. This is a part of this method, because JFreeChart finds some
+     *                 errors when it draws the chart.
+     * @throws XPathException The arguments are wrong, or are not possible for this chart type.
+     */
+    static <T> T createChart(final Expression function, final XQueryContext context, final Sequence[] args,
+                             final Configuration config, final ChartOutput<T> output) throws XPathException {
+        final String chartType = args[0].getStringValue();
+        try {
+            config.parse(MapReader.read((AbstractMapType) args[1].itemAt(0)));
+            JFreeChartFactory.verifyAvailable(chartType, config);
+
+            // read the data directly from the node
+            final XMLStreamReader reader = NodeReader.open(context.getBroker(), (NodeValue) args[2].itemAt(0));
+            return output.create(JFreeChartFactory.createJFreeChart(chartType, config, reader));
+
+        } catch (final IllegalArgumentException | IOException | XMLStreamException ex) {
+            throw new XPathException(function, ex.getMessage());
+
+        } catch (final RuntimeException ex) {
+            // JFreeChart does not check all combinations of data and options
+            LOG.error("Unable to create a {}", chartType, ex);
+            throw new XPathException(function, "Unable to create the " + chartType + " with this configuration and data: " + ex);
+        }
+    }
+
+    @FunctionalInterface
+    interface ChartOutput<T> {
+        T create(JFreeChart chart) throws IOException;
+    }
 
     /**
      * Writes the rendered image to the response.

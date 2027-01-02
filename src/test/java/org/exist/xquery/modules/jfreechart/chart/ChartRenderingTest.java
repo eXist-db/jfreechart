@@ -4,14 +4,19 @@
  */
 package org.exist.xquery.modules.jfreechart.chart;
 
+import org.exist.dom.memtree.DocumentImpl;
+import org.exist.xquery.XQueryContext;
 import org.exist.xquery.modules.jfreechart.InMemoryNodes;
 import org.exist.xquery.modules.jfreechart.config.Configuration;
 import org.exist.xquery.modules.jfreechart.exist.NodeReader;
+import org.exist.xquery.modules.jfreechart.exist.NodeWriter;
 import org.exist.xquery.modules.jfreechart.render.RendererFactory;
+import org.exist.xquery.modules.jfreechart.render.SVGrenderer;
 import org.jfree.chart.JFreeChart;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.w3c.dom.Node;
 
 import javax.imageio.ImageIO;
 import javax.xml.stream.XMLStreamReader;
@@ -20,11 +25,18 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -133,12 +145,80 @@ public class ChartRenderingTest {
         }
     }
 
+    /** The nodes must be the same as when the text of the SVG is parsed, except for the prefix of the ids. */
+    @Test
+    void svgDocument() throws Exception {
+        // without the document type, because a parser downloads its definition
+        final String svg = new String(render("svg"), StandardCharsets.UTF_8).replaceFirst("<!DOCTYPE[^>]*>", "");
+        final DocumentImpl parsed = (DocumentImpl) InMemoryNodes.parse(svg);
+        final List<String> nodes = createDocument("sales");
+        assertTrue(nodes.size() > 10);
+        assertEquals(describe(parsed), nodes.stream().map(node -> node.replace("sales-", "")).toList());
+
+        // all ids have the prefix, and each reference has an id
+        final Set<String> ids = find("\\{null}id=([^,\\]]*)", nodes);
+        assertFalse(ids.isEmpty());
+        assertTrue(ids.stream().allMatch(id -> id.startsWith("sales-")), ids.toString());
+        final Set<String> references = find("url\\(#([^)]*)\\)|href=#([^,\\]]*)", nodes);
+        assertTrue(ids.containsAll(references), references.toString());
+    }
+
+    @Test
+    void idPrefixes() throws Exception {
+        final List<String> content = createDocument("content");
+        assertTrue(content.toString().matches("(?s).*id=chart-[0-9a-f]{8}-.*"));
+        assertEquals(content, createDocument("content"));
+        final List<String> random = createDocument("random");
+        assertTrue(random.toString().matches("(?s).*id=chart-[0-9a-f]{8}-.*"));
+        assertNotEquals(random, createDocument("random"));
+    }
+
+    private List<String> createDocument(final String idPrefix) throws Exception {
+        final Configuration config = new Configuration();
+        config.parse(Map.of("idPrefix", idPrefix));
+        return describe(NodeWriter.toDocument(new XQueryContext(), SVGrenderer.createStyledSvg(createChart(config), config)));
+    }
+
+    private static Set<String> find(final String pattern, final List<String> nodes) {
+        final Set<String> result = new TreeSet<>();
+        final Matcher matcher = Pattern.compile(pattern).matcher(nodes.toString());
+        while (matcher.find()) {
+            result.add(matcher.group(1) != null ? matcher.group(1) : matcher.group(2));
+        }
+        return result;
+    }
+
+    private static List<String> describe(final DocumentImpl document) {
+        final List<String> result = new ArrayList<>();
+        describe(document.getDocumentElement(), result);
+        return result;
+    }
+
+    private static void describe(final Node node, final List<String> result) {
+        final Set<String> attributes = new TreeSet<>();
+        if (node.getAttributes() != null) {
+            for (int i = 0; i < node.getAttributes().getLength(); i++) {
+                final Node attribute = node.getAttributes().item(i);
+                attributes.add("{" + attribute.getNamespaceURI() + "}" + attribute.getNodeName() + "=" + attribute.getNodeValue());
+            }
+        }
+        result.add(node.getNodeType() + " {" + node.getNamespaceURI() + "}" + node.getNodeName() + " " + node.getNodeValue() + " " + attributes);
+        for (Node child = node.getFirstChild(); child != null; child = child.getNextSibling()) {
+            describe(child, result);
+        }
+        result.add("end");
+    }
+
     private byte[] render(final String imageType) throws Exception {
         final Configuration config = new Configuration();
+        return RendererFactory.getRenderer(imageType).render(createChart(config), config).toByteArray();
+    }
+
+    private JFreeChart createChart(final Configuration config) throws Exception {
         final XMLStreamReader reader = NodeReader.open(null, InMemoryNodes.example(dataFile));
         final JFreeChart chart = JFreeChartFactory.createJFreeChart(chartType, config, reader);
         assertNotNull(chart);
-        return RendererFactory.getRenderer(imageType).render(chart, config).toByteArray();
+        return chart;
     }
 
     private static void assertImage(final byte[] data) throws IOException {

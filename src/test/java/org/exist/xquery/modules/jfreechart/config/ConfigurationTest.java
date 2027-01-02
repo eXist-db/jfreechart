@@ -132,6 +132,34 @@ class ConfigurationTest {
         assertThrows(XPathException.class, () -> new Configuration().parse(options));
     }
 
+    @ParameterizedTest
+    @CsvSource({"content, content", "Content, content", "RANDOM, random", "sales, sales", "Sales_2027-Q1, Sales_2027-Q1", "contents, contents"})
+    void idPrefix(final String value, final String expected) throws Exception {
+        final Configuration config = new Configuration();
+        config.parse(Map.of("idPrefix", value));
+        assertEquals(expected, config.getIdPrefix());
+    }
+
+    @Test
+    void idPrefixWithoutValue() throws Exception {
+        final Configuration config = new Configuration();
+        assertEquals("content", config.getIdPrefix());
+        config.parse(Map.of("idPrefix", ""));
+        assertEquals("content", config.getIdPrefix());
+        config.parse(Map.of("idPrefix", List.of()));
+        assertEquals("content", config.getIdPrefix());
+    }
+
+    private static final List<String> INVALID_ID_PREFIXES = List.of("1a", "-a", "_a", "a b", " ", "a.b", "a:b", "a#b", "a)", "a\"", "a'", "a<b",
+            "a&b", "a;b", "a\n", "é", "a".repeat(51), "a) url(http://example.com/");
+
+    @ParameterizedTest
+    @FieldSource("INVALID_ID_PREFIXES")
+    void invalidIdPrefix(final String value) {
+        final XPathException ex = assertThrows(XPathException.class, () -> new Configuration().parse(Map.of("idPrefix", value)));
+        assertTrue(ex.getMessage().contains("Wrong value for \"idPrefix\""), ex.getMessage());
+    }
+
     private static final List<Map<String, ?>> SECTION_COLORS = List.of(
             Map.of("sectionColors", Map.of("a", "red", "b", "blue")),
             Map.of("sectionColors", "a, red, b, blue"),

@@ -38,6 +38,28 @@ return
 - The default `imageType` is `svgz`, the others are `svg`, `png` and `jpg`.
 - The configuration can also be read from a JSON document: `json-doc("/db/config.json")`.
 
+#### SVG document
+
+The function `jfreechart:convert` has the same parameters, and returns the chart as an SVG document instead of an image. A
+query can change this document, store it, or use it in an HTML page:
+
+```xquery
+<div>{ jfreechart:convert("BarChart", $config, doc("salesdata.xml")) }</div>
+```
+
+It can be used without an HTTP request too, for example in a scheduled job. The option `imageType` has no effect.
+
+The ids in the document have a prefix, because several charts in one HTML page must not have the same ids. The option
+`idPrefix` sets how this prefix is created:
+
+| `idPrefix` | Example of an id | Description |
+| --- | --- | --- |
+| `content` (default) | `chart-3f9a2c1b-clipPath1` | calculated from the chart: the same data and options give the same document |
+| `random` | `chart-9d04e7f2-clipPath1` | different each time |
+| another text, such as `sales` | `sales-clipPath1` | at most 50 letters (a-z), digits, hyphens and underscores, that start with a letter; use another one for each chart in a page |
+
+#### XML configuration of older versions
+
 Before version 0.6 the configuration was an XML structure. To convert an existing one, that has no combined charts:
 
 ```xquery
@@ -54,6 +76,7 @@ an example or the possible values, and the default.
 | Option | Description |
 | --- | --- |
 | `imageType` | `svgz` (default), `svg`, `png` or `jpg` |
+| `idPrefix` | prefix for the ids of an [SVG document](#svg-document): `content` (default), `random`, or your own text; no effect on images |
 | `width` `height` | size of the image in pixels, default 400 x 300; at most 10000 each, and 25 million pixels for `png` and `jpg` |
 | `title` `subtitle` | texts above the chart |
 | `fontFamily` | font for all texts, for example `Serif` |

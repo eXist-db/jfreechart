@@ -22,6 +22,7 @@ public final class ExistCompatibility {
     // using the constants of Type directly gives the wrong types in the version that is not used for compiling.
     public static final int STRING = getType("STRING");
     public static final int NODE = getType("NODE");
+    public static final int DOCUMENT = getType("DOCUMENT");
     public static final int BASE64_BINARY = getType("BASE64_BINARY");
     public static final int MAP = getType("MAP_ITEM", "MAP");
 

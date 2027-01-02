@@ -27,7 +27,10 @@ public class JFreeChartModule extends AbstractInternalModule {
     public static final String INCLUSION_DATE = "2009-04-13";
     public static final String RELEASED_IN_VERSION = "eXist-1.4";
 
-    public static final FunctionDef[] functions = functionDefs(JFreeCharting.class, JFreeCharting.FUNCTION_SIGNATURES);
+    public static final FunctionDef[] functions = functionDefs(
+            functionDefs(JFreeCharting.class, JFreeCharting.FUNCTION_SIGNATURES),
+            functionDefs(ConvertFunction.class, ConvertFunction.FUNCTION_SIGNATURE)
+    );
 
     public static final QName EXCEPTION_QNAME =
             new QName("exception", JFreeChartModule.NAMESPACE_URI, JFreeChartModule.PREFIX);
