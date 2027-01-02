@@ -108,6 +108,9 @@ tasks.jar {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // the tests verify that the options are documented, and read the source code
+    inputs.file("README.md").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("src/main/java").withPathSensitivity(PathSensitivity.RELATIVE)
     // the tests render the example datasets, and verify the options that the page shows
     inputs.dir("src/main/xar-resources/examples").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files("src/main/xar-resources/examples.xml", "src/main/xar-resources/options.xml").withPathSensitivity(PathSensitivity.RELATIVE)
